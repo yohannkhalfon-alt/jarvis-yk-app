@@ -419,7 +419,7 @@ function waDiffusion(centreLabel, dateIso) {
   const dt = new Date(dateIso + 'T12:00:00');
   const jl = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const c = String(centreLabel).charAt(0).toUpperCase() + String(centreLabel).slice(1).toLowerCase();
-  const msg = '⚡ Vacation ophtalmo dispo : ' + jl + ' — ' + c + '.\nPremier arrivé, premier servi 👇\nhttps://jarvis-yk-app.netlify.app/cdd/';
+  const msg = '🩺 Vacation d\u2019ophtalmologie disponible : ' + jl + ' — ' + c + '.\nRéservation en ligne en 1 minute 👇\nhttps://jarvis-yk-app.netlify.app/cdd/';
   return 'https://wa.me/?text=' + encodeURIComponent(msg);
 }
 
@@ -726,7 +726,7 @@ function cddWhatsApp(){
   window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
 function cddMessageToutes(d){
-  const lignes = ["⚡ Vacations ophtalmo disponibles — premier arrivé, premier servi :", ""];
+  const lignes = ["🩺 Vacations d\u2019ophtalmologie à pourvoir dans nos centres :", ""];
   const libres = ((d && d.slots) || []).filter(s => s.libre);
   const parCentre = {};
   for (const s of libres) (parCentre[s.centre] = parCentre[s.centre] || []).push(s.date);
@@ -737,7 +737,7 @@ function cddMessageToutes(d){
     lignes.push("");
   }
   if (!libres.length) lignes.push("(toutes les dates sont pourvues en ce moment)", "");
-  lignes.push("Réservation en 1 minute 👇");
+  lignes.push("Réservation en ligne en 1 minute 👇");
   lignes.push("https://jarvis-yk-app.netlify.app/cdd/");
   return lignes.join("\n");
 }

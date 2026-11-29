@@ -324,7 +324,7 @@ function diffuserTout(){
   if(!libres.length){ alert("Aucune date libre à diffuser."); return; }
   const parCentre = {};
   for (const s of libres) (parCentre[s.centre] = parCentre[s.centre] || []).push(s.date);
-  const lignes = ["⚡ Vacations ophtalmo disponibles — premier arrivé, premier servi :", ""];
+  const lignes = ["🩺 Vacations d\u2019ophtalmologie à pourvoir dans nos centres :", ""];
   for (const c in parCentre) {
     const label = (DATA.centres && DATA.centres[c]) || c;
     lignes.push("📍 " + label.charAt(0) + label.slice(1).toLowerCase());
@@ -335,7 +335,7 @@ function diffuserTout(){
     }).join(" · "));
     lignes.push("");
   }
-  lignes.push("Réservation en 1 minute 👇");
+  lignes.push("Réservation en ligne en 1 minute 👇");
   lignes.push("https://jarvis-yk-app.netlify.app/cdd/");
   window.open("https://wa.me/?text=" + encodeURIComponent(lignes.join("\n")), "_blank");
 }
@@ -345,7 +345,7 @@ function diffuser(centre, date){
   const [a, m, j] = date.split("-").map(Number);
   const jl = new Date(Date.UTC(a, m - 1, j)).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const c = (DATA && DATA.centres && DATA.centres[centre]) || centre;
-  const msg = `⚡ Vacation ophtalmo dispo : ${jl} — ${c}.\nPremier arrivé, premier servi 👇\nhttps://jarvis-yk-app.netlify.app/cdd/`;
+  const msg = `🩺 Vacation d\u2019ophtalmologie disponible : ${jl} — ${c}.\nRéservation en ligne en 1 minute 👇\nhttps://jarvis-yk-app.netlify.app/cdd/`;
   window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
 async function retirer(slotId){
