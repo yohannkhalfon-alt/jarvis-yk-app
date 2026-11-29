@@ -116,23 +116,26 @@
 
   /* Équipe du jour — bandeaux par centre, noms en pastilles */
   #eqZone { display:none; flex-direction:column; gap:8px; animation:fadeUp .3s ease; }
-  .eqC { background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:9px 12px; }
+  .eqC { background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:7px 11px; }
   .eqC.ko { border-color:rgba(255,93,108,.4); }
   .eqC.mid { border-color:rgba(255,180,84,.35); }
   .eqC.ok { border-color:rgba(51,209,122,.3); }
-  .eqH { display:flex; align-items:center; gap:7px; margin-bottom:6px; }
+  .eqH { display:flex; align-items:center; gap:7px; margin-bottom:3px; }
   .eqH b { color:#fff; font-size:13px; letter-spacing:1px; }
   .eqH .nb { margin-left:auto; font-size:12px; font-weight:700; }
   .eqH .chev { color:var(--dim); font-size:16px; line-height:1; }
   a.eqC, a.pa { text-decoration:none; color:inherit; }
-  .eqP { display:flex; flex-direction:column; gap:4px; }
-  .eqL { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
-  .rl { flex:none; width:46px; font-size:9px; letter-spacing:.8px; color:var(--dim); text-transform:uppercase; }
-  .pill { border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:600; font-family:'Rajdhani'; }
-  .pill.oph { background:var(--blue); color:#fff; font-weight:700; }
-  .pill.ort { background:rgba(79,216,235,.15); color:var(--cyan); }
-  .pill.sec { background:rgba(107,124,147,.18); color:var(--txt); }
-  .pill.ren { background:rgba(255,93,108,.2); color:var(--red); font-weight:700; }
+  .eqP { display:flex; flex-direction:column; gap:1px; }
+  .eqL { white-space:nowrap; overflow-x:auto; scrollbar-width:none; font-size:12.5px; line-height:1.55; }
+  .eqL::-webkit-scrollbar { display:none; }
+  .eqL b { font-weight:600; }
+  .eqL.oph b { color:#fff; font-weight:700; }
+  .eqL.ort b { color:var(--cyan); }
+  .eqL.sec b { color:var(--txt); }
+  .eqL.ren b { color:var(--red); font-weight:700; }
+  .eqL i { font-style:normal; font-size:10px; color:var(--dim); margin-left:3px; }
+  .eqL i.sp { color:var(--orange); font-weight:700; }
+  .eqL s { text-decoration:none; color:#2a3850; margin:0 5px; }
   .eqVide { font-size:12px; color:var(--dim); }
   .ok { color:var(--green); } .ko { color:var(--red); } .mid { color:var(--orange); } .wait { color:var(--dim); }
   .spin { display:inline-block; width:13px; height:13px; border-radius:50%; border:2px solid rgba(79,216,235,.25); border-top-color:var(--cyan); animation:spin .9s linear infinite; vertical-align:-2px; }
@@ -459,23 +462,22 @@ async function chargerEquipe() {
       if (!card) return;
       const zp = card.querySelector('.eqP');
       if (d.error || !d.roles) { zp.innerHTML = '<span class="eqVide">planning indisponible</span>'; return; }
+      // Horaire compact : « 9H-19H » → « 9-19 », « 9H-18H30 » → « 9-18h30 » (orange si fin avant 19h)
+      const hCourt = (h) => String(h || '').replace(/H(\d{2})/g, 'h$1').replace(/H/g, '');
+      const estSpec = (h) => { const m = String(h || '').match(/-(\d{1,2})(?:H|h)?(\d{2})?$/); return !!(m && parseInt(m[1], 10) < 19); };
+      // Nom court (nom de famille ; on garde 2 mots si le premier est une particule type Le/Di/Ben)
+      const courtNom = (b) => { const mots = joliNom(b).split(' '); return (mots[0].length <= 3 && mots[1]) ? mots[0] + ' ' + mots[1] : mots[0]; };
       const parRole = { ophta: [], ortho: [], secretaire: [], renfort: [] };
       for (const r of d.roles || []) for (const p of r.personnes || []) {
         const h = p.jours && p.jours[iso];
         if (!h) continue;
-        let nom = joliNom(p.nom);
+        let nom = r.role === 'ophta' ? 'Dr ' + joliNom(p.nom) : courtNom(p.nom);
         if (r.role === 'renfort' && /arous/i.test(p.nom)) nom = 'Raph';
-        (parRole[r.role] || parRole.secretaire).push({ nom, h });
+        (parRole[r.role] || parRole.secretaire).push('<b>' + nom + '</b><i' + (estSpec(h) ? ' class="sp"' : '') + '>' + hCourt(h) + '</i>');
       }
-      const ligne = (lbl, gens, cls, pre) => gens.length
-        ? '<div class="eqL">' + (lbl ? '<span class="rl">' + lbl + '</span>' : '') +
-          gens.map(p => '<span class="pill ' + cls + '" title="' + p.h + '">' + (pre || '') + p.nom + '</span>').join('') + '</div>'
-        : '';
-      const lignes =
-        ligne('', parRole.ophta, 'oph', '🩺 Dr ') +
-        ligne('Orthos', parRole.ortho, 'ort') +
-        ligne('Secrét.', parRole.secretaire, 'sec') +
-        ligne('Renfort', parRole.renfort, 'ren');
+      const ligne = (cls, ic, gens) => gens.length ? '<div class="eqL ' + cls + '">' + ic + ' ' + gens.join('<s>·</s>') + '</div>' : '';
+      const lignes = ligne('oph', '🩺', parRole.ophta) + ligne('ort', '👁', parRole.ortho) +
+        ligne('sec', '🗂', parRole.secretaire) + ligne('ren', '⚡', parRole.renfort);
       zp.innerHTML = lignes || '<span class="eqVide">Fermé — personne au planning ce jour</span>';
     }));
     // Récupérer les couleurs/compteurs si les résultats sont déjà chargés
