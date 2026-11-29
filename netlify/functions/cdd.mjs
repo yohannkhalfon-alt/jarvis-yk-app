@@ -139,7 +139,9 @@ async function alerterDirection(store, resa, origin) {
         htmlContent:
           `<p><b>Dr ${echapHtml(resa.prenom)} ${echapHtml(resa.nom)}</b> vient de réserver : ` +
           `<b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b> (${echapHtml(resa.type || "CDD")}).</p>` +
-          `<p>Documents importés : ${(resa.docs || []).length}.</p>` +
+          (resa.dejaDocs
+            ? `<p>📁 Le praticien indique que <b>tous ses documents sont déjà au dossier</b> (il/elle a déjà travaillé dans le groupe).</p>`
+            : `<p>Documents importés : ${(resa.docs || []).length}.</p>`) +
           `<p><a href="${origin}/cdd/admin.html" style="background:#1B6FD8;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700;">Valider ou refuser →</a></p>` +
           `<p style="color:#888;font-size:12px;">Rien ne part chez la gestionnaire tant que tu n'as pas validé.</p>`,
       }),
@@ -175,6 +177,8 @@ function construireMailDemande(resa, objet, cfg, origin, docsEnPJ) {
     .join("");
   const listeDocs = (resa.docs || []).length
     ? `<p>Documents du praticien ${docsEnPJ ? "en pièces jointes" : `(volumineux, à télécharger depuis le tableau de bord JARVIS CDD : ${origin}/cdd/admin.html)`} : ${resa.docs.map((d) => echapHtml(DOCS.find((x) => x.cle === d.cle)?.label || d.cle)).join(", ")}.</p>`
+    : resa.dejaDocs
+    ? `<p>📁 Le praticien indique que <b>tous ses documents sont déjà au dossier</b> (il/elle a déjà travaillé dans le groupe) : reprendre ceux de son précédent contrat.</p>`
     : `<p style="color:#a60;">Aucun document importé par le praticien, à réclamer.</p>`;
 
   const confirmeLe = resa.confirmedAt ? new Date(resa.confirmedAt) : new Date();
@@ -420,6 +424,7 @@ export default async (req) => {
       civilite, dateNaissance, lieuNaissance, nationalite,
       status: "en_attente", createdAt: new Date().toISOString(),
       upToken: randomBytes(12).toString("hex"), docs: [],
+      dejaDocs: body.dejaDocs === true, // praticien connu : ses documents sont déjà au dossier
     };
 
     const suspendus = await lireSuspendus(store);
