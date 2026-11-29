@@ -275,9 +275,33 @@ async function fichierChoisi(cle, input){
     FICHIERS[cle] = { blob, filename: nomFichier, mime };
     etat.textContent = "✓ Prêt (" + Math.round(blob.size/1024) + " Ko)";
     etat.classList.add("ok");
+    if(cle === "cni" && mime === "image/jpeg") lireCarte(blob);
   }catch(e){
     etat.textContent = "Échec de lecture, réessaie";
   }
+}
+
+// Lecture de la pièce d'identité : la photo part au serveur, l'IA la lit et
+// renvoie les champs — on ne remplit que ceux encore vides, le médecin vérifie.
+async function lireCarte(blob){
+  const etat = document.getElementById("etat-cni");
+  const avant = etat.textContent;
+  etat.textContent = "🔍 Lecture de la carte…";
+  try{
+    const r = await fetch(API, { method:"POST", headers:{"content-type":"application/json"},
+      body: JSON.stringify({ action:"lire-cni", ...(OFFRE ? { cdiId: OFFRE.id } : { slotId: SLOT.id }),
+        mime: "image/jpeg", dataBase64: await base64DeBlob(blob) }) });
+    const rep = await r.json();
+    if(!r.ok || !rep.champs) throw 0;
+    const map = { nom:"f-nom", prenom:"f-prenom", dateNaissance:"f-naissance", lieuNaissance:"f-lieun", nationalite:"f-natio" };
+    let n = 0;
+    for(const k in map){
+      const el = document.getElementById(map[k]);
+      if(rep.champs[k] && el && !el.value.trim()){ el.value = rep.champs[k]; n++; }
+    }
+    if(rep.champs.civilite) document.getElementById("f-civ").value = rep.champs.civilite;
+    etat.textContent = n ? "✓ Carte lue — champs préremplis, vérifie-les" : "✓ Prêt";
+  }catch(e){ etat.textContent = avant; }
 }
 
 const base64DeBlob = (blob) => new Promise((res, rej) => {

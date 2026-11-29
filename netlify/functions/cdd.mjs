@@ -403,6 +403,48 @@ export default async (req) => {
   try { body = await req.json(); } catch { return json({ error: "JSON invalide" }, 400); }
   const action = body.action;
 
+  // ---------- Public : lecture de la pièce d'identité → préremplissage ----------
+  // La photo de la CNI part à Claude (vision) qui renvoie les champs du
+  // formulaire. Anti-abus : il faut viser une date libre ou une offre réelle.
+  if (action === "lire-cni") {
+    if (!process.env.ANTHROPIC_API_KEY) return json({ error: "lecture indisponible" }, 503);
+    const slotsL = await lireSlots(store);
+    const cible = body.cdiId
+      ? (await lireCdi(store)).find((c) => c.id === body.cdiId)
+      : slotsL.find((s) => s.id === body.slotId && s.status === "libre");
+    if (!cible) return json({ error: "date inconnue" }, 400);
+    const b64 = String(body.dataBase64 || "");
+    if (!b64 || b64.length > 5_400_000) return json({ error: "image absente ou trop lourde" }, 400);
+    const mime = ["image/jpeg", "image/png", "image/webp"].includes(body.mime) ? body.mime : "image/jpeg";
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({
+          model: "claude-opus-4-8",
+          max_tokens: 300,
+          messages: [{ role: "user", content: [
+            { type: "image", source: { type: "base64", media_type: mime, data: b64 } },
+            { type: "text", text: 'Photo d\'une pièce d\'identité (CNI, passeport ou titre de séjour). Extrais les informations du titulaire et réponds UNIQUEMENT ce JSON : {"civilite":"M" ou "Mme","nom":"…","prenom":"…","dateNaissance":"AAAA-MM-JJ","lieuNaissance":"…","nationalite":"…"}. nom = nom de famille (nom d\'usage s\'il est indiqué), prenom = premier prénom, nationalite en toutes lettres en français (ex. Française). Champ illisible ou absent : "".' },
+          ] }],
+        }),
+      });
+      const rep = await res.json();
+      const texte = rep?.content?.[0]?.text || "";
+      const m = texte.match(/\{[\s\S]*\}/);
+      if (!m) return json({ error: "lecture impossible" }, 422);
+      const c = JSON.parse(m[0]);
+      return json({ ok: true, champs: {
+        civilite: c.civilite === "Mme" ? "Mme" : c.civilite === "M" ? "M" : "",
+        nom: champ(c.nom, 80), prenom: champ(c.prenom, 80),
+        dateNaissance: /^\d{4}-\d{2}-\d{2}$/.test(c.dateNaissance || "") ? c.dateNaissance : "",
+        lieuNaissance: champ(c.lieuNaissance, 80), nationalite: champ(c.nationalite, 60),
+      } });
+    } catch (e) {
+      return json({ error: "lecture impossible" }, 502);
+    }
+  }
+
   // ---------- Public : réserver une date (CDD) ou postuler à une offre (CDI) ----------
   if (action === "book") {
     const nom = champ(body.nom, 80), prenom = champ(body.prenom, 80);
