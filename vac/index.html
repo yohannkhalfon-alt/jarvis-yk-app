@@ -110,7 +110,8 @@
   #actionsBox .t { padding:9px 13px 5px; font-size:10px; letter-spacing:2px; font-weight:700; color:var(--orange); }
   .act { display:flex; align-items:center; gap:9px; padding:10px 13px; border-top:1px solid rgba(255,180,84,.16); font-size:13.5px; color:var(--txt); text-decoration:none; }
   .act b { color:#fff; }
-  .act .bt { margin-left:auto; background:var(--blue); color:#fff; border-radius:8px; padding:6px 12px; font-weight:700; font-size:11.5px; white-space:nowrap; letter-spacing:.5px; }
+  .act .bt { margin-left:auto; background:var(--blue); color:#fff; border-radius:8px; padding:6px 12px; font-weight:700; font-size:11.5px; white-space:nowrap; letter-spacing:.5px; text-decoration:none; }
+  .act .bt.vert { margin-left:8px; background:#1FAF5E; color:#04140B; }
   .puls { width:9px; height:9px; border-radius:50%; background:var(--orange); box-shadow:0 0 0 3px rgba(255,180,84,.16); flex:none; animation:pulse 1.6s infinite; }
   .puls.r { background:var(--red); box-shadow:0 0 0 3px rgba(255,93,108,.16); }
 
@@ -412,6 +413,16 @@ function majCarteEquipe(id, n, cls) {
   else nb.innerHTML = '<span class="' + (cls === 'ko' ? 'ko' : 'mid') + '">' + n + ' j</span>';
 }
 
+// Message WhatsApp tout prêt pour proposer UNE date sans ophta aux médecins
+// (à envoyer dans la liste de diffusion « Ophtalmos » — chacun le reçoit en privé).
+function waDiffusion(centreLabel, dateIso) {
+  const dt = new Date(dateIso + 'T12:00:00');
+  const jl = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const c = String(centreLabel).charAt(0).toUpperCase() + String(centreLabel).slice(1).toLowerCase();
+  const msg = '⚡ Vacation ophtalmo dispo : ' + jl + ' — ' + c + '.\nPremier arrivé, premier servi 👇\nhttps://jarvis-yk-app.netlify.app/cdd/';
+  return 'https://wa.me/?text=' + encodeURIComponent(msg);
+}
+
 // ---------- Bandeau « actions à faire » ----------
 let actionsCdd = { attente: 0 };
 function majActions() {
@@ -428,9 +439,11 @@ function majActions() {
   proches.sort((a, b) => a.date.localeCompare(b.date));
   for (const p of proches.slice(0, 3)) {
     const dt = new Date(p.date + 'T12:00:00');
-    items.push('<a class="act" href="/cdd/admin.html"><span class="puls"></span><span><b>' +
+    items.push('<div class="act"><span class="puls"></span><span><b>' +
       JOURS_ABR[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') +
-      ' · ' + p.c + '</b> sans ophta — ouvert dans JARVIS CDD</span><span class="bt">Voir ›</span></a>');
+      ' · ' + p.c + '</b> sans ophta</span>' +
+      '<a class="bt" href="' + waDiffusion(p.c, p.date) + '" target="_blank">📣 Diffuser</a>' +
+      '<a class="bt vert" href="/cdd/admin.html">Voir ›</a></div>');
   }
   const box = document.getElementById('actionsBox');
   document.getElementById('actionsList').innerHTML = items.join('');
