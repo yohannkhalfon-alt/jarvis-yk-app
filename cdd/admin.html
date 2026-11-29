@@ -107,7 +107,8 @@ button.vert{background:var(--ok);color:#04140A}
     </div>
 
     <div class="carte">
-      <h2>Toutes les dates</h2>
+      <h2 style="display:flex;align-items:center;gap:10px">Toutes les dates
+        <button class="ghost" style="margin-left:auto;padding:7px 12px;font-size:13px;border-color:#1FAF5E;color:#1FAF5E" onclick="diffuserTout()">📣 Diffuser tout</button></h2>
       <div id="slots" class="vide">…</div>
     </div>
 
@@ -316,6 +317,27 @@ async function deplacerResa(resaId, centreActuel, dateActuelle){
   const d = await r.json();
   if(d.error) alert("Erreur : " + d.error); else alert("✅ Déplacée. Mail praticien : " + (d.mails?.praticien ? "envoyé" : "non envoyé") + (d.mails?.gestionnaire ? " · gestionnaire prévenue" : ""));
   charger();
+}
+function diffuserTout(){
+  // Toutes les dates libres, groupées par centre, dans un seul message WhatsApp.
+  const libres = (DATA.slots||[]).filter(s => s.status === "libre");
+  if(!libres.length){ alert("Aucune date libre à diffuser."); return; }
+  const parCentre = {};
+  for (const s of libres) (parCentre[s.centre] = parCentre[s.centre] || []).push(s.date);
+  const lignes = ["⚡ Vacations ophtalmo disponibles — premier arrivé, premier servi :", ""];
+  for (const c in parCentre) {
+    const label = (DATA.centres && DATA.centres[c]) || c;
+    lignes.push("📍 " + label.charAt(0) + label.slice(1).toLowerCase());
+    lignes.push(parCentre[c].sort().map(d => {
+      const [a,m,j] = d.split("-").map(Number);
+      const t = new Date(Date.UTC(a,m-1,j)).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"UTC"});
+      return t.charAt(0).toUpperCase()+t.slice(1).replace(".","");
+    }).join(" · "));
+    lignes.push("");
+  }
+  lignes.push("Réservation en 1 minute 👇");
+  lignes.push("https://jarvis-yk-app.netlify.app/cdd/");
+  window.open("https://wa.me/?text=" + encodeURIComponent(lignes.join("\n")), "_blank");
 }
 function diffuser(centre, date){
   // Message WhatsApp tout prêt pour cette date — à envoyer dans la liste de
