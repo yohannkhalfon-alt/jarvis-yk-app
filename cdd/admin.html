@@ -208,7 +208,7 @@ function afficher(){
           <span class="cle">Adresse :</span> ${echap(r.adresse)}<br>
           <span class="cle">Contact :</span> ${echap(r.tel || "non renseigné")} · ${echap(r.email || "non renseigné")}
         </div>
-        <div class="docs" style="margin-top:8px">${docs || '<span class="cle" style="font-size:12px">Aucun document importé</span>'}</div>
+        <div class="docs" style="margin-top:8px">${docs || (r.dejaDocs ? '<span style="color:var(--ok);font-size:12px">📁 Documents déjà au dossier (a déjà travaillé chez nous)</span>' : '<span class="cle" style="font-size:12px">Aucun document importé</span>')}</div>
         <div class="actions">
           <button class="vert" onclick="decider('${r.id}','confirm')">✅ Valider → mail ${r.type === "CDI" ? "CDI" : "CDD"}</button>
           <button class="rouge" onclick="decider('${r.id}','reject')">Refuser (libère la date)</button>
