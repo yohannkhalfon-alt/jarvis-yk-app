@@ -465,20 +465,29 @@ async function chargerEquipe() {
       // Horaire compact : « 9H-19H » → « 9-19 », « 9H-18H30 » → « 9-18h30 » (orange si fin avant 19h)
       const hCourt = (h) => String(h || '').replace(/H(\d{2})/g, 'h$1').replace(/H/g, '');
       const estSpec = (h) => { const m = String(h || '').match(/-(\d{1,2})(?:H|h)?(\d{2})?$/); return !!(m && parseInt(m[1], 10) < 19); };
-      // Nom court (nom de famille ; on garde 2 mots si le premier est une particule type Le/Di/Ben)
-      const courtNom = (b) => { const mots = joliNom(b).split(' '); return (mots[0].length <= 3 && mots[1]) ? mots[0] + ' ' + mots[1] : mots[0]; };
+      // Les grilles écrivent « NOM Prénom » : le prénom est le dernier mot.
+      const prenomDe = (b) => { const mots = joliNom(b).split(' '); return mots[mots.length - 1]; };
       const parRole = { ophta: [], ortho: [], secretaire: [], renfort: [] };
       for (const r of d.roles || []) for (const p of r.personnes || []) {
         const h = p.jours && p.jours[iso];
         if (!h) continue;
-        let nom = r.role === 'ophta' ? 'Dr ' + joliNom(p.nom) : courtNom(p.nom);
-        if (r.role === 'renfort' && /arous/i.test(p.nom)) nom = 'Raph';
-        (parRole[r.role] || parRole.secretaire).push('<b>' + nom + '</b><i' + (estSpec(h) ? ' class="sp"' : '') + '>' + hCourt(h) + '</i>');
+        const g = { full: joliNom(p.nom), prenom: prenomDe(p.nom),
+          i: '<i' + (estSpec(h) ? ' class="sp"' : '') + '>' + hCourt(h) + '</i>' };
+        if (r.role === 'ophta') g.full = 'Dr ' + g.full;
+        if (r.role === 'renfort' && /arous/i.test(p.nom)) { g.full = 'Raph'; g.prenom = 'Raph'; }
+        (parRole[r.role] || parRole.secretaire).push(g);
       }
-      const ligne = (cls, ic, gens) => gens.length ? '<div class="eqL ' + cls + '">' + ic + ' ' + gens.join('<s>·</s>') + '</div>' : '';
+      const rend = (gens, prenoms) => gens.map(g => '<b>' + (prenoms ? g.prenom : g.full) + '</b>' + g.i).join('<s>·</s>');
+      const ligne = (cls, ic, gens) => gens.length ? '<div class="eqL ' + cls + '">' + ic + ' <span class="lw">' + rend(gens, false) + '</span></div>' : '';
       const lignes = ligne('oph', '🩺', parRole.ophta) + ligne('ort', '👁', parRole.ortho) +
         ligne('sec', '🗂', parRole.secretaire) + ligne('ren', '⚡', parRole.renfort);
       zp.innerHTML = lignes || '<span class="eqVide">Fermé — personne au planning ce jour</span>';
+      // Nom + prénom si la ligne tient en largeur, sinon prénoms seuls (demande Yohann 29/11)
+      const parCls = { ort: parRole.ortho, sec: parRole.secretaire, ren: parRole.renfort };
+      for (const el of zp.querySelectorAll('.eqL')) {
+        const cls = Object.keys(parCls).find(c => el.classList.contains(c));
+        if (cls && el.scrollWidth > el.clientWidth + 1) el.querySelector('.lw').innerHTML = rend(parCls[cls], true);
+      }
     }));
     // Récupérer les couleurs/compteurs si les résultats sont déjà chargés
     for (const c of centres) if (resultats[c.id]) majChipDepuisResultat(c.id);
