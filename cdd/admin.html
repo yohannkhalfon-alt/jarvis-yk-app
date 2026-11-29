@@ -234,6 +234,7 @@ function afficher(){
       const suppr = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="retirer('${s.id}')">Retirer</button>`
         : s.status === "cdi" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="libererCdi('${s.id}')">Libérer</button>` : "";
       const btnCdi = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="marquerCdi('${s.id}')">Déjà en CDI</button>` : "";
+      const btnDiff = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px;border-color:#1FAF5E;color:#1FAF5E" onclick="diffuser('${s.centre}','${s.date}')">📣 Diffuser</button>` : "";
       const notif = resa?.notif?.sent ? ' <span style="color:var(--ok);font-size:12px">✉️ mail envoyé</span>'
         : resa?.notif?.error ? ` <span style="color:var(--err);font-size:12px">✉️ échec : ${echap(resa.notif.error)}</span>`
         : resa?.notif?.skipped ? ` <span style="color:var(--or);font-size:12px">✉️ non envoyé : ${echap(resa.notif.skipped)}</span>` : "";
@@ -245,7 +246,7 @@ function afficher(){
         : "";
       return `<div class="item"><div class="tete">
         <span><b>${dateFr(s.date)}</b> <span class="centre-tag">${echap(DATA.centres[s.centre]||s.centre)}</span> · ${echap(s.type||"CDD")}${qui}${notif}</span>
-        <span style="display:flex;gap:8px;align-items:center">${badge}${boutons}${btnCdi}${suppr}</span></div></div>`;
+        <span style="display:flex;gap:8px;align-items:center">${badge}${boutons}${btnDiff}${btnCdi}${suppr}</span></div></div>`;
     }).join("");
   }
 
@@ -315,6 +316,15 @@ async function deplacerResa(resaId, centreActuel, dateActuelle){
   const d = await r.json();
   if(d.error) alert("Erreur : " + d.error); else alert("✅ Déplacée. Mail praticien : " + (d.mails?.praticien ? "envoyé" : "non envoyé") + (d.mails?.gestionnaire ? " · gestionnaire prévenue" : ""));
   charger();
+}
+function diffuser(centre, date){
+  // Message WhatsApp tout prêt pour cette date — à envoyer dans la liste de
+  // diffusion « Ophtalmos » (chaque médecin le reçoit en privé).
+  const [a, m, j] = date.split("-").map(Number);
+  const jl = new Date(Date.UTC(a, m - 1, j)).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const c = (DATA && DATA.centres && DATA.centres[centre]) || centre;
+  const msg = `⚡ Vacation ophtalmo dispo : ${jl} — ${c}.\nPremier arrivé, premier servi 👇\nhttps://jarvis-yk-app.netlify.app/cdd/`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
 async function retirer(slotId){
   if(!confirm("Retirer cette date ?")) return;
