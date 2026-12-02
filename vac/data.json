@@ -1,12 +1,7 @@
 {
- "generated_at": "2026-11-30T05:35:40Z",
+ "generated_at": "2026-12-02T05:40:18Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
-  {
-   "mois": 11,
-   "annee": 2026,
-   "nom": "NOVEMBRE"
-  },
   {
    "mois": 12,
    "annee": 2026,
@@ -21,6 +16,11 @@
    "mois": 2,
    "annee": 2027,
    "nom": "FEVRIER"
+  },
+  {
+   "mois": 3,
+   "annee": 2027,
+   "nom": "MARS"
   }
  ],
  "centres": {
@@ -32,178 +32,53 @@
      "weekday": "mercredi",
      "status": "none",
      "hours": null,
-     "note": "Papapostolou ABS AR (retraite au 31/12) — aucun autre ophta, le personnel travaille"
+     "note": "Papapostolou ABS AR (départ retraite au 31/12) — ouvert dans JARVIS CDD"
     },
     {
      "date": "2026-12-31",
      "weekday": "jeudi",
      "status": "none",
      "hours": null,
-     "note": "Papapostolou ABS AR (retraite au 31/12) — aucun autre ophta, le personnel travaille"
+     "note": "Papapostolou ABS AR — ouvert dans JARVIS CDD"
     },
     {
      "date": "2027-01-02",
      "weekday": "samedi",
      "status": "none",
      "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
+     "note": "ouvert dans JARVIS CDD"
     },
     {
      "date": "2027-01-05",
      "weekday": "mardi",
      "status": "none",
      "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
+     "note": "ouvert dans JARVIS CDD"
     },
     {
      "date": "2027-01-06",
      "weekday": "mercredi",
      "status": "none",
      "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
+     "note": "ouvert dans JARVIS CDD"
     },
     {
      "date": "2027-01-07",
      "weekday": "jeudi",
      "status": "none",
      "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
+     "note": "ouvert dans JARVIS CDD"
     },
     {
      "date": "2027-01-08",
      "weekday": "vendredi",
      "status": "none",
      "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
-    },
-    {
-     "date": "2027-01-19",
-     "weekday": "mardi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
-    },
-    {
-     "date": "2027-01-20",
-     "weekday": "mercredi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
-    },
-    {
-     "date": "2027-01-21",
-     "weekday": "jeudi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
-    },
-    {
-     "date": "2027-01-26",
-     "weekday": "mardi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
-    },
-    {
-     "date": "2027-01-27",
-     "weekday": "mercredi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
-    },
-    {
-     "date": "2027-01-28",
-     "weekday": "jeudi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert (restent Slimane, Hajar, Charakidas en partiel)"
-    },
-    {
-     "date": "2027-02-02",
-     "weekday": "mardi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-03",
-     "weekday": "mercredi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-04",
-     "weekday": "jeudi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-09",
-     "weekday": "mardi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-10",
-     "weekday": "mercredi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-11",
-     "weekday": "jeudi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-16",
-     "weekday": "mardi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-17",
-     "weekday": "mercredi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-18",
-     "weekday": "jeudi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-23",
-     "weekday": "mardi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-24",
-     "weekday": "mercredi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
-    },
-    {
-     "date": "2027-02-25",
-     "weekday": "jeudi",
-     "status": "none",
-     "hours": null,
-     "note": "Départ retraite Papapostolou — jour non couvert"
+     "note": "ouvert dans JARVIS CDD"
     }
    ],
    "notes": [
+    "Scan 02/12 : grilles déc/janv/fév réécrites le 30/11. DIAFA ASPASIA enfin dans les grilles : 09H-19H tous les mar/mer/jeu dès le 19/01 (19,20,21,26,27,28/01 + les 12 jours de février) → 25 jours sans ophta tombent à 7. Pousoulidi (nouvelle) couvre mar 12-jeu 14/01 (slots réservés via JARVIS ✓). Papapostolou : FIN DE CONTRAT 31/12 (retraite), ABS AR 30-31/12 = les 2 trous de décembre. Aeshliman absente des grilles janvier (avenant fini au 31/12). Anomalie : Charakidas sem 18-23/01, 5 cellules pour 6 jours (prob. ven 22 + sam 23) — sam 23/01 incertain. Orthos : max 2/jour, pas de sureffectif. Mars pas encore déposé dans Dropbox.",
     "Scan 28/11 : grilles déc/janv/fév réécrites par Laura. 06/02 couvert par Charakidas ✓ (retiré des jours sans ophta). DIAFA ABSENTE de janv ET fév — ses mar/mer/jeu (19-28/01 + tout février) restent les trous. Orthos : jamais >2/jour (1 seule le samedi). Aeshliman disparue des grilles de janvier (départ ?). Papapostolou ABS AR 29-31/12 (retraite).",
     "27/11 (mail Alphika) : le sam 06/02 sera couvert par CHARAKIDAS — il bascule d'Antony vers Argenteuil ce jour-là (sa préférence, actée). Le slot 06/02 Argenteuil a été retiré de l'offre JARVIS CDD (bloqué pour lui). Le jour reste affiché « sans ophta » tant que la grille février n'est pas corrigée par Laura. Dispos Charakidas 2027 côté Alphika : janv 9, 15, 16, 22, 23 ; fév 12, 13, 19, 20 (+5-6 réaffectés), puis mars→déc (2 ven-sam/mois).",
     "Scan 26/11 : ✅ POUSOULIDI reportée au planning janvier — elle couvre les mar 12, mer 13 et jeu 14/01 (9h-19h). Restent 11 jours sans ophta en janvier (02, 05-08, 19-21, 26-28/01) — succession Papapostolou toujours à staffer sur les mar/mer/jeu. Février inchangé (13 jours). Nota : « HAJAR BACHAR » (lun 11 et 25/01) hors liste ophtas connue — à vérifier. Orthos janv : max 2/jour, pas de sureffectif.",
@@ -228,15 +103,16 @@
    ],
    "alertes": [],
    "notes_jour": [
-    "✅ Sam 06/02 couvert par Charakidas (grille corrigée) — reste 25 jours (succession Papapostolou)",
-    "⚠️ Diafa (CDI mar/mer/jeu dès le 19/01) PAS ENCORE dans les grilles janv/fév — son intégration couvrira 17 des 25 jours",
-    "Charakidas : 3 ven + 3 sam en février (contrat 2+2/mois) — à vérifier"
+    "✅ DIAFA intégrée (mar/mer/jeu dès le 19/01) : 18 jours couverts d'un coup — février 100 % couvert",
+    "🔴 Restent 7 jours : 30-31/12 (retraite Papapostolou) + sam 02/01 + sem 05-08/01 — ouverts dans JARVIS CDD",
+    "Charakidas sem 18-23/01 : ligne décalée (5 cases pour 6 jours), sam 23/01 à vérifier"
    ]
   },
   "annecy": {
    "label": "ANNECY",
    "days": [],
    "notes": [
+    "Scan 02/12 : janvier et février 2027 déposés (nouveaux) — 0 jour sans ophta, alternance hebdo Spinean/Lahmar Rahma, CDI Spinean maintenu, tous les vendredis fermés. Bonnard : « ? » résolus, fin de contrat le 21/12 au soir (+1h supp du 30/11 à payer). Bouvier : arrêt ferme jusqu'au 12/12 puis « ARRET ? » jusqu'à fin février — à clarifier. Poullot congé naissance jusqu'au 13/02, reprend le 15/02. Orgebin congé mat 02/01→24/04. Dupont Ambre CDD rempla Bouvier.",
     "Scan 28/11 : cases vides du 01/12 corrigées (Barbotin + Peyravernay 9h-19h) ✓. Décembre entièrement couvert ; centre fermé les sam 05, ven 11, ven 18 et ven 25/12. Bonnard Maeva : « ? » 21-24 et 29-31/12. Poullot : congé naissance à dater.",
     "Scan 19/11 : vigilance — du 16 au 30/11, Spinean Adina est l'UNIQUE ophta d'Annecy (Poullot en congé paternité 18/11→18/12) : aucune marge en cas d'absence. Bouvier prolongée au 12/12.",
     "À noter (17/11) : un dossier « PLANNINGS SIMUL SANS MAEVA » est apparu dans la Dropbox Annecy (simulations déc/jan/fév sans Bonnard Maeva) — fichiers de travail, non comptés dans l'analyse ; les plannings réels sont inchangés.",
@@ -251,15 +127,16 @@
    ],
    "alertes": [],
    "notes_jour": [
-    "✅ Mar 01/12 corrigé : Isabelle Barbotin et Wendy Peyravernay 9h-19h",
-    "Bonnard : cases « ? » les 21-24 et 29-31/12 à résoudre ; Bouvier « arrêt ? » dès le 12/12",
-    "Décembre couvert (Spinean, Karkamani sem 07-12, Pousoulidi sem 14-19) ; fermetures 05, 11, 18/12"
+    "✅ Janvier et février déposés : tout couvert — alternance Spinean / Lahmar Rahma (nouvelle ophta)",
+    "Bonnard : fin de contrat 21/12 ✓ ; Bouvier « arrêt ? » non tranché de mi-déc à fin février",
+    "Orgebin : congé maternité 02/01→24/04 ; vendredis fermés janv-fév"
    ]
   },
   "tremblay": {
    "label": "TREMBLAY",
    "days": [],
    "notes": [
+    "Scan 02/12 : décembre re-modifié — toujours 0 jour sans ophta, 1 seul ophta/jour (Adalla lun/mar/jeu/ven/sam, Slimane mercredis + jeu 31/12, Charakidas sam 05/12, Sebe ABS tout le mois). Max 3 orthos/jour (Oubalkas comptée secrétaire) — pas de sureffectif. Heures sup suspectes : Chemerzelin mar 29/12 et Le Bras mer 30/12 « +9H » (prob. +1H). Sahin : +3h supp oubliées du 30/10. Echi congé patho→mat jusqu'au 31/03. Aeschliman dans INFOS SALARIES (2 mercredis/mois) mais absente de la grille.",
     "Scan 28/11 : anomalie Chemerzelin 25/12 corrigée (FERIE FERMER) ✓. Décembre couvert (Adalla + Slimane mercredis + Charakidas 05/12), zéro marge (Sebe ABS). Sahin CP 07-31/12. Echi congé maternité jusqu'au 31/03. Heures sup : Le Bras +9H 30/12, Chemerzelin +9H 29/12, Oubalkas +1H 26/12 (→ récap paie).",
     "✅ ALERTE SUREFFECTIF RETIRÉE (27/11, confirmation Yohann) : OUBALKAS BASMA est SECRÉTAIRE, pas orthoptiste — son placement dans le bloc secrétaires de la grille est correct. Au comptage réel du bloc orthoptistes, Tremblay ne dépasse jamais 3 orthos (ni fin novembre ni décembre). Mémo pour les prochains scans : ne jamais compter Oubalkas comme orthoptiste.",
     "Scan 27/11 : nouveaux noms au bloc orthoptistes — VELUPILLAI et LE BRAS (à confirmer : orthoptistes ?) ; Oubalkas rangée à tort avec les secrétaires. Echi Maissa : congés patho jusqu'au 09/12 puis CONGÉ MATERNITÉ jusqu'au 31/03. Sebe ABS tout nov ET tout déc → 1 SEUL ophta par jour tout décembre (Adalla 18 j, Slimane 7 j, Charakidas le 05/12) : toute absence imprévue = jour sans ophta. Anomalies grille déc : Chemerzelin marquée 9H-19H le ven 25/12 FÉRIÉ-FERMÉ ; « +9H » suspects Chemerzelin 29/12 et Le Bras 30/12 ; Samak « REMPLA 04/09 » le 12/12.",
@@ -279,8 +156,8 @@
    ],
    "alertes": [],
    "notes_jour": [
-    "✅ Ven 25/12 corrigé (férié-fermé) ; décembre couvert — mais 1 seul ophta/jour (Sebe absent)",
-    "Oubalkas planifiée temps plein malgré « congés naissance en attente » — incohérence à vérifier"
+    "Décembre couvert mais 1 seul ophta/jour (Sebe absent tout le mois) — zéro marge",
+    "Slimane seul les mercredis + jeu 31/12 ; « +9H » Chemerzelin 29/12 et Le Bras 30/12 à vérifier (+1H ?)"
    ]
   },
   "sartrouville": {
@@ -410,29 +287,14 @@
    "alertes": [],
    "notes_jour": [
     "Mar 29/12 toujours sans ophta — ouvert dans JARVIS CDD, 0 demande",
-    "⚠️ Aeshliman : aucun jour travaillé nov-déc (« ABS 9H A » chaque samedi) — avenant samedi à vérifier",
-    "Papapostolou : fin de contrat le 31/12 ; 6 jours de janvier sur ligne « A REMPLACER »"
+    "Papapostolou : retraite au 31/12 — 6 jours de janvier sur ligne « A REMPLACER »"
    ]
   },
   "antony": {
    "label": "ANTONY",
-   "days": [
-    {
-     "date": "2027-01-05",
-     "weekday": "mardi",
-     "status": "none",
-     "hours": null,
-     "note": "ABS Meskini non remplacée (Haffaf Amel ne couvre que lun 04 et jeu 07) — ouvert dans JARVIS CDD"
-    },
-    {
-     "date": "2027-01-06",
-     "weekday": "mercredi",
-     "status": "none",
-     "hours": null,
-     "note": "ABS Sconamiglio non remplacée — ouvert dans JARVIS CDD"
-    }
-   ],
+   "days": [],
    "notes": [
+    "Scan 02/12 : 05-06/01 COUVERTS (Haffaf Amel 09H-19H lun 04→jeu 07, slots CDD retirés) ; jeu 31/12 Ionita CONFIRMÉE (plage ferme, slot CDD retiré) mais seule ophta du jour. ERROR:#NAME? février (sem 22-27, = Meskini) TOUJOURS pas corrigé — ligne = seule ophta des lun 22, mar 23, ven 26/02. Bedez : STC au 05/12 mais replanifiée 27-29/01 (statut à clarifier). Agouni ARRET ? du 11/12 à fin février. Fabre sam 20/02 « 09H 19H? ». Directrice à trouver (poste fictif planifié). Fey congé mat 07/12→28/03. Mars pas déposé (mémo grille : ajouter Sol Benbunan 06/03 et 20/03).",
     "Scan 29/11 : grilles nov-fév réécrites le 28/11. Sam 06/02 COUVERT (Ntovas 9H-19H, ligne ABS AR supprimée). NOUVEAUX trous : mar 05/01 (ABS Meskini) et mer 06/01 (ABS Sconamiglio), Haffaf Amel (nouvelle ophta) ne prend que lun 04 + jeu 07, Ionita sam 09 → slots CDD ouverts, 06/02 retiré. Bedez doublon sem 25-30/01 CORRIGÉ ; nouveau doublon de lignes DIEYE BINTOU sem 16-21/11 (passé). ERROR:#NAME? fév (sem 22-27, = Meskini) toujours là. 31/12 Ionita « ? A CONF » inchangé. Agouni arrêt prolongé 10/12 puis « ARRET ? » ; Bedez absente après le 05/12 (remplacement Kenza non assuré) ; Fabre arrêt 18/11→15/01 ; fins de contrat Dieye 26/11, Fenelon 27/11 ; poste DIRECTRICE A TROUVER vacant janv-fév ; rappel en-tête : ajouter Sol Benbunan 06/03 et 20/03 sur planning mars. Kokkinos (78) vient à Antony les sam 12 et 19/12 — vérifié : pas de doublon, Slimane couvre Sartrouville ces jours-là.",
     "Scan 28/11 : sam 06/02 SANS OPHTA (nom Charakidas retiré, ligne orpheline ABS AR, aucun remplaçant) — date ouverte dans JARVIS CDD la veille. ERROR:#NAME? janvier CORRIGÉ (ligne = Meskini Rania) ; février toujours cassé (sem 22-27). Bedez toujours en double sem 25-30/01 (contradictoire mer vs sam). Nov : 28/11 Ntovas, 30/11 Meskini ✓. Fey congé maternité 07/12→28/03. Agouni « ARRET ? » déc-fév.",
     "27/11 (mail Alphika) : ⚠️ CHARAKIDAS ne fera PAS le sam 06/02 à Antony — il préfère Argenteuil ce jour-là (acté). La grille février Antony doit être corrigée (retirer Charakidas du 06/02) et le samedi 06/02 est À RE-STAFFER à Antony. Dire si tu veux que j'ouvre la date dans JARVIS CDD.",
@@ -456,9 +318,9 @@
    ],
    "alertes": [],
    "notes_jour": [
-    "🔴 Nouveaux : mar 05/01 et mer 06/01 sans ophta (ABS Meskini + Sconamiglio) — ouverts dans JARVIS CDD",
-    "✅ Sam 06/02 réglé (Ntovas placé) ; jeu 31/12 Ionita toujours « à conf » = seule ophta du jour",
-    "ERROR:#NAME? février à corriger ; « DIRECTRICE A TROUVER » vacant dès janvier"
+    "✅ 05-06/01 couverts (Haffaf Amel lun→jeu) et 31/12 Ionita CONFIRMÉE — plus aucun jour sans ophta",
+    "ERROR:#NAME? février toujours là (= Meskini, SEULE ophta des 22, 23 et 26/02) — à corriger",
+    "Agouni « arrêt ? » sans fin depuis le 11/12 ; poste directrice toujours vacant"
    ]
   }
  }
