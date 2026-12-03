@@ -469,12 +469,13 @@ async function chargerEquipe() {
       '<a class="eqC" id="eq-' + c.id + '" href="/planning/' + c.id + '"><div class="eqH"><b>' + c.label + '</b><span class="nb"></span><span class="chev">›</span></div>' +
       '<div class="eqP"><span class="eqVide"><span class="spin"></span></span></div></a>').join('');
     zone.style.display = 'flex';
-    await Promise.all(centres.map(async (c) => {
+    // Charge un centre ; renvoie true si le planning a pu être lu.
+    const chargerCentre = async (c) => {
       const d = await fetchJsonSafe('../api/majvac?centre=' + c.id + '&vue=equipe&semaine=' + iso);
       const card = document.getElementById('eq-' + c.id);
-      if (!card) return;
+      if (!card) return true;
       const zp = card.querySelector('.eqP');
-      if (d.error || !d.roles) { zp.innerHTML = '<span class="eqVide">planning indisponible</span>'; return; }
+      if (d.error || !d.roles) { zp.innerHTML = '<span class="eqVide">planning indisponible</span>'; return false; }
       // Horaire compact : « 9H-19H » → « 9-19 », « 9H-18H30 » → « 9-18h30 » (orange si fin avant 19h)
       const hCourt = (h) => String(h || '').replace(/H(\d{2})/g, 'h$1').replace(/H/g, '');
       const estSpec = (h) => { const m = String(h || '').match(/-(\d{1,2})(?:H|h)?(\d{2})?$/); return !!(m && parseInt(m[1], 10) < 19); };
@@ -501,7 +502,24 @@ async function chargerEquipe() {
         const cls = Object.keys(parCls).find(c => el.classList.contains(c));
         if (cls && el.scrollWidth > el.clientWidth + 1) el.querySelector('.lw').innerHTML = rend(parCls[cls], true);
       }
-    }));
+      return true;
+    };
+    const oks = await Promise.all(centres.map(chargerCentre));
+    // 5 appels simultanés sur cache froid : les plus lents peuvent échouer
+    // (délai Netlify / limitation Dropbox). On retente les ratés un par un,
+    // jusqu'à 2 passes — le cache serveur se remplit au fur et à mesure.
+    let rates = centres.filter((c, i) => !oks[i]);
+    for (let passe = 0; passe < 2 && rates.length; passe++) {
+      const encore = [];
+      for (const c of rates) {
+        const card = document.getElementById('eq-' + c.id);
+        const zp = card && card.querySelector('.eqP');
+        if (zp) zp.innerHTML = '<span class="eqVide"><span class="spin"></span> nouvelle tentative…</span>';
+        await new Promise(r => setTimeout(r, 1200));
+        if (!(await chargerCentre(c))) encore.push(c);
+      }
+      rates = encore;
+    }
     // Récupérer les couleurs/compteurs si les résultats sont déjà chargés
     for (const c of centres) if (resultats[c.id]) majChipDepuisResultat(c.id);
   } catch (e) { zone.style.display = 'none'; }
