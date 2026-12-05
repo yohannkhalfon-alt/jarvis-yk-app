@@ -1,0 +1,28 @@
+/* Maquette WhatsApp — données fictives, aucun envoi réel */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;background:#111;display:flex;justify-content:center;padding:0}
+.phone{width:420px;height:880px;background:#ECE5DD;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.wall{position:absolute;inset:0;opacity:.4;background-image:radial-gradient(circle at 20% 30%,#d9cfc2 1.5px,transparent 2px),radial-gradient(circle at 70% 60%,#d9cfc2 1.5px,transparent 2px),radial-gradient(circle at 45% 85%,#d9cfc2 1.5px,transparent 2px);background-size:90px 90px,110px 110px,70px 70px}
+.hdr{background:#008069;color:#fff;padding:14px 12px 12px;display:flex;align-items:center;gap:10px;z-index:2}
+.hdr .back{font-size:20px;opacity:.9}
+.av{width:40px;height:40px;border-radius:50%;background:#0b3d36;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.hdr .who b{font-size:16.5px;display:block}
+.hdr .who span{font-size:12px;opacity:.85}
+.hdr .ic{margin-left:auto;display:flex;gap:20px;font-size:17px;opacity:.95}
+.chat{flex:1;overflow:hidden;padding:12px 10px;display:flex;flex-direction:column;gap:6px;z-index:1}
+.day{align-self:center;background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;color:#54656f;box-shadow:0 1px 1px rgba(0,0,0,.08);margin-bottom:4px}
+.note{align-self:center;background:#FFF3C2;border-radius:8px;padding:6px 12px;font-size:12px;color:#54656f;text-align:center;max-width:85%;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.b{max-width:80%;border-radius:9px;padding:7px 9px 6px;font-size:14.5px;line-height:1.38;box-shadow:0 1px 1px rgba(0,0,0,.1);position:relative;white-space:pre-line}
+.me{align-self:flex-end;background:#D9FDD3;border-top-right-radius:2px}
+.ja{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.meta{display:block;text-align:right;font-size:11px;color:#8696a0;margin-top:3px}
+.meta .ck{color:#53bdeb;font-size:12px}
+.doc{display:flex;align-items:center;gap:10px;background:#F5F6F6;border-radius:8px;padding:9px;margin-bottom:4px}
+.doc .pdf{width:34px;height:40px;background:#E53935;color:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.doc b{font-size:13.5px;display:block}
+.doc span{font-size:12px;color:#8696a0}
+.tag{display:inline-block;background:#E7F8F0;color:#027A48;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;margin-top:4px}
+.tag.or{background:#FFF4E5;color:#B54708}
+.bar{background:#F0F2F5;padding:8px 10px;display:flex;align-items:center;gap:10px;z-index:2}
+.bar .inp{flex:1;background:#fff;border-radius:999px;padding:10px 14px;font-size:14px;color:#8696a0}
+.bar .mic{width:44px;height:44px;border-radius:50%;background:#008069;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
