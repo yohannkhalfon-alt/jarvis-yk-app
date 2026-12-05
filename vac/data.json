@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T08:21:58Z",
+ "generated_at": "2026-12-05T05:38:18Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
   {
@@ -134,8 +134,31 @@
   },
   "tremblay": {
    "label": "TREMBLAY",
-   "days": [],
+   "days": [
+    {
+     "date": "2027-01-29",
+     "weekday": "vendredi",
+     "status": "none",
+     "hours": null,
+     "note": "Adalla ABS AR, Slimane OFF, Sebe absent — centre à effectif complet (7 pers.) ; ouvert dans JARVIS CDD"
+    },
+    {
+     "date": "2027-01-30",
+     "weekday": "samedi",
+     "status": "none",
+     "hours": null,
+     "note": "Adalla ABS AR — Slimane non basculable (seul ophta de Sartrouville ce jour) ; ouvert dans JARVIS CDD"
+    },
+    {
+     "date": "2027-02-01",
+     "weekday": "lundi",
+     "status": "none",
+     "hours": null,
+     "note": "Prolongation arrêt Adalla (reprend le 02/02) — ouvert dans JARVIS CDD"
+    }
+   ],
    "notes": [
+    "Scan 05/12 : janv et fév 2027 déposés (04/12) puis janvier re-modifié le 04/12 16:08 SANS corriger les trous. 3 jours sans ophta : ven 29/01, sam 30/01 (Adalla ABS AR ; version 16:08 inchangée) et lun 01/02 (prolongation, reprise le 02/02). Le sam 30/01 Slimane est l'UNIQUE ophta de Sartrouville → non basculable, externe obligatoire. Couverture janv-fév : Adalla lun/mar/jeu/ven/sam, Slimane mercredis + sam 02/01 (il est bien au 93 ce jour, Ionita le remplace au 78 — pas de doublon). Sebe absent jusqu'à nouvel ordre. Max 3 orthos/jour, pas de sureffectif. Aeschliman en INFOS (2 mercredis/mois) mais absente des grilles. Erreur d'en-tête fév : « VENDREDI 13/02 » = samedi.",
     "Scan 03/12 : décembre re-modifié — 0 jour sans ophta, 1 seul ophta/jour. Nouveau : Slimane couvre AUSSI le ven 04/12 (Adalla OFF) et Charakidas le sam 05/12. Slimane : mercredis + 04/12 + 31/12, aucun doublon avec Sartrouville (vérifié date par date). Max 3 orthos/jour, pas de sureffectif. +9H Chemerzelin 29/12 / Le Bras 30/12 non régularisés ; notes de paie en attente (Sahin +3h du 30/10, Maheswaran +1h, Echi +2,72 €).",
     "Scan 02/12 : décembre re-modifié — toujours 0 jour sans ophta, 1 seul ophta/jour (Adalla lun/mar/jeu/ven/sam, Slimane mercredis + jeu 31/12, Charakidas sam 05/12, Sebe ABS tout le mois). Max 3 orthos/jour (Oubalkas comptée secrétaire) — pas de sureffectif. Heures sup suspectes : Chemerzelin mar 29/12 et Le Bras mer 30/12 « +9H » (prob. +1H). Sahin : +3h supp oubliées du 30/10. Echi congé patho→mat jusqu'au 31/03. Aeschliman dans INFOS SALARIES (2 mercredis/mois) mais absente de la grille.",
     "Scan 28/11 : anomalie Chemerzelin 25/12 corrigée (FERIE FERMER) ✓. Décembre couvert (Adalla + Slimane mercredis + Charakidas 05/12), zéro marge (Sebe ABS). Sahin CP 07-31/12. Echi congé maternité jusqu'au 31/03. Heures sup : Le Bras +9H 30/12, Chemerzelin +9H 29/12, Oubalkas +1H 26/12 (→ récap paie).",
@@ -157,8 +180,9 @@
    ],
    "alertes": [],
    "notes_jour": [
-    "Décembre couvert mais 1 seul ophta/jour (Sebe absent) — zéro marge",
-    "« +9H » toujours pas corrigés : Chemerzelin 29/12 et Le Bras 30/12 (prob. +1H) ; Le Bras hors planning type le 30"
+    "🔴 NOUVEAU : ven 29/01, sam 30/01 et lun 01/02 sans ophta (arrêt Adalla) — ouverts dans JARVIS CDD",
+    "Adalla seule ophta 5 j/6 depuis décembre (Sebe absent) — zéro marge, renfort à prévoir",
+    "Janv-fév déposés ✓ ; en-tête « VENDREDI 13/02 » à corriger (c'est un samedi)"
    ]
   },
   "sartrouville": {
@@ -181,13 +205,6 @@
     {
      "date": "2027-01-08",
      "weekday": "vendredi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-01-18",
-     "weekday": "lundi",
      "status": "none",
      "hours": null,
      "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
@@ -264,6 +281,7 @@
     }
    ],
    "notes": [
+    "Scan 05/12 : janvier réécrit le 04/12 16:51 — 6 → 5 jours sans ophta. NOUVEAU : Athanasopoulos Georgios couvre le lun 18/01 (slot CDD retiré) ; Pousoulidi le lun 11/01. Restent : lun 04, ven 08, ven 22 (ligne « ? » passée ABS AR), lun 25, ven 29/01. Sam 02/01 confirmé : Slimane ABS au 78 (il est au 93), Ionita le remplace 9h-19h — Ionita n'apparaît qu'une fois, pas de conflit avec son sam 09/01 à Antony. Doublons Slimane/Adalla vérifiés : zéro date commune. Poste secrétaire « A REMPLACER » vacant ~5 j/sem tout janvier.",
     "Scan 03/12 : décembre re-modifié le 02/12 — mar 29/12 TOUJOURS sans ophta (Papapostolou OFF, Slimane OFF, Saade ABS, Chahine OFF, Addala OFF) alors que 5 personnes travaillent dont Ouhab +9h sup (note erronée « 29/09 »). Candidat possible : Slimane, OFF partout ce jour-là. Doublons vérifiés : Slimane Tremblay/Sartrouville aucune date commune ; Adalla idem (mercredis au 78, OFF au 93). Naji ARRET ? depuis 13/11. Hadraoui congé mat → 27/02. Aeshliman travaille le sam 12/12 mais ABS 9H A les 05, 19, 26/12 — avenant à vérifier.",
     "Scan 29/11 : novembre réécrit le 28/11 — lun 30/11 couvert (Papapostolou) ✓, aucun nouveau jour sans ophta. Aeshliman Flavie ne travaille AUCUN jour (ABS 9H A tous les samedis) malgré contrat 2 mercredis + samedis — la grille demande elle-même de vérifier l'avenant. Arous : 9H-19H +9h sup le 11/11 FÉRIÉ FERMÉ + ~25h sup cumulées à vérifier (→ récap paie). Naji Leila arrêt prolongé (tout décembre « ARRET ? »). Hadraoui congé mat → 27/02. Note grille déc : « abs Slimane le 02/01, remplacé par Diana Ionita, et lui va au 93 ». Papapostolou FIN DE CONTRAT 31/12.",
     "Scan 27/11 : fin novembre couverte (27 et 30/11 Papapostolou, 28/11 Slimane — mono-ophta chaque jour). Naji Leila : arrêt prolongé jusqu'au 30/11, planning « à revoir ». Aeshliman Flavie : ABS tous les samedis de novembre (son seul jour planifié). Aucun doublon Tremblay/Sartrouville sur 27-30/11 (Adalla, Slimane, Rosati : échanges cohérents).",
@@ -288,15 +306,16 @@
    ],
    "alertes": [],
    "notes_jour": [
-    "🔴 Mar 29/12 TOUJOURS sans ophta (2 orthos + 3 secrétaires, dont 9h sup) — ouvert dans JARVIS CDD, 0 demande",
-    "Naji : « arrêt ? » depuis le 13/11 sans régularisation ; avenant samedi Aeshliman à vérifier",
-    "Papapostolou : fin de contrat 31/12 confirmée — 6 jours de janvier sur ligne « A REMPLACER »"
+    "✅ Lun 18/01 couvert par ATHANASOPOULOS (nouvelle recrue) — restent 5 jours sans ophta en janvier",
+    "Ven 22/01 : l'ophta prévu (ligne « ? ») est passé ABS AR, nom non renseigné",
+    "Mar 29/12 toujours sans ophta (0 demande) ; Naji « arrêt ? » tout janvier"
    ]
   },
   "antony": {
    "label": "ANTONY",
    "days": [],
    "notes": [
+    "Scan 05/12 : Antony février re-modifié le 03/12 (prob. suppression du doublon DELPHINE) mais ERROR:#NAME? sem 22-27 TOUJOURS là — si la ligne n'est pas Meskini, les lun 22, mar 23 et ven 26/02 seraient sans ophta. Samedis fév tous couverts (Ntovas 06, Kokkinos 13+20, Di Clemente 27). Bedez (remplaçante d'Agouni) absente de toutes les grilles. Mémo mars : ajouter Sol Benbunan 06/03, 20/03 + 17/04.",
     "Scan 03/12 : décembre re-modifié — toujours 0 jour sans ophta. Ionita ferme au 31/12 mais seule (Sconamiglio ABS, Meskini OFF, Ntovas OFF). Agouni : arrêt ferme jusqu'au 10/12 puis ARRET ? jusqu'à fin décembre. Bedez STC confirmé au 05/12. Mamache Benamar mar 29/12 09H-19H +9h alors que planning type = samedis seulement. Benyoucef Naim nouveau le sam 26/12 (pas dans INFOS SALARIES). Fdili couvre les ABS Sconamiglio 23-24/12.",
     "Scan 02/12 : 05-06/01 COUVERTS (Haffaf Amel 09H-19H lun 04→jeu 07, slots CDD retirés) ; jeu 31/12 Ionita CONFIRMÉE (plage ferme, slot CDD retiré) mais seule ophta du jour. ERROR:#NAME? février (sem 22-27, = Meskini) TOUJOURS pas corrigé — ligne = seule ophta des lun 22, mar 23, ven 26/02. Bedez : STC au 05/12 mais replanifiée 27-29/01 (statut à clarifier). Agouni ARRET ? du 11/12 à fin février. Fabre sam 20/02 « 09H 19H? ». Directrice à trouver (poste fictif planifié). Fey congé mat 07/12→28/03. Mars pas déposé (mémo grille : ajouter Sol Benbunan 06/03 et 20/03).",
     "Scan 29/11 : grilles nov-fév réécrites le 28/11. Sam 06/02 COUVERT (Ntovas 9H-19H, ligne ABS AR supprimée). NOUVEAUX trous : mar 05/01 (ABS Meskini) et mer 06/01 (ABS Sconamiglio), Haffaf Amel (nouvelle ophta) ne prend que lun 04 + jeu 07, Ionita sam 09 → slots CDD ouverts, 06/02 retiré. Bedez doublon sem 25-30/01 CORRIGÉ ; nouveau doublon de lignes DIEYE BINTOU sem 16-21/11 (passé). ERROR:#NAME? fév (sem 22-27, = Meskini) toujours là. 31/12 Ionita « ? A CONF » inchangé. Agouni arrêt prolongé 10/12 puis « ARRET ? » ; Bedez absente après le 05/12 (remplacement Kenza non assuré) ; Fabre arrêt 18/11→15/01 ; fins de contrat Dieye 26/11, Fenelon 27/11 ; poste DIRECTRICE A TROUVER vacant janv-fév ; rappel en-tête : ajouter Sol Benbunan 06/03 et 20/03 sur planning mars. Kokkinos (78) vient à Antony les sam 12 et 19/12 — vérifié : pas de doublon, Slimane couvre Sartrouville ces jours-là.",
@@ -322,9 +341,9 @@
    ],
    "alertes": [],
    "notes_jour": [
-    "⚠️ Jeu 31/12 : Ionita confirmée mais SEULE ophta du jour — fragile",
-    "ERROR:#NAME? février toujours là (= Meskini, seule ophta des 22-23 et 26/02) — à corriger",
-    "Agouni « arrêt ? » dès le 11/12 ; Mamache mar 29/12 +9h hors planning type — à vérifier"
+    "ERROR:#NAME? février TOUJOURS pas corrigé (= Meskini, seule ophta des 22, 23 et 26/02)",
+    "Agouni « arrêt ? » tout février et sa remplaçante Bedez n'est plus planifiée nulle part",
+    "Fabre sam 20/02 « 9h-19h ? » à confirmer ; poste directrice toujours vacant"
    ]
   }
  }
