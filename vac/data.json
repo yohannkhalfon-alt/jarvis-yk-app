@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05T05:38:18Z",
+ "generated_at": "2026-12-06T09:19:48Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
   {
@@ -99,13 +99,14 @@
     "✅ Doublon Flavie du sam 14/11 réglé (06/10) : passée « ABS 9H » à Argenteuil ce jour-là (avenant 36h) — elle assure Sartrouville. Tous ses échanges sont désormais cohérents sur les 3 centres.",
     "Lun 02/11 : Slimane ABS (échange 93 → Tremblay), remplacé par Papapostolou — couvert.",
     "ℹ️ Plannings réécrits le 06/10 avec noms complets + section « INFOS SALARIES » en pied de fichier — le parseur de l'app a été corrigé en conséquence (PR #128/#129).",
-    "RH (23/10) : ⚠️ démission de Beddar Assia au 31/10 (secrétaire 4 j/sem — lun/mar/ven/sam à re-staffer dès novembre). Nouvelle secrétaire : Boudjemaa Manel, début de contrat le 27/10 (36h lun/mer/jeu/sam), en formation à Sartrouville du 26 au 30/10 ; elle reprend la ligne « secrétaire à trouver » sur nov-déc."
+    "RH (23/10) : ⚠️ démission de Beddar Assia au 31/10 (secrétaire 4 j/sem — lun/mar/ven/sam à re-staffer dès novembre). Nouvelle secrétaire : Boudjemaa Manel, début de contrat le 27/10 (36h lun/mer/jeu/sam), en formation à Sartrouville du 26 au 30/10 ; elle reprend la ligne « secrétaire à trouver » sur nov-déc.",
+    "Scan 06/12 : fichier décembre re-modifié le 05/12 — mêmes 2 jours sans ophta (30-31/12). Benbunan et Ionita ne figurent plus dans la grille ; couverture assurée par Ouamri (ven 04/12), Kokkinos (sam 05/12), Hajar Bachar (lun 07 et 21/12), Hadj Slimane (lun 14, 28 et mar 29/12) et Lahmar Rahma (22-26/12, sauve la semaine). Papapostolou travaille jusqu'au jeu 17/12 inclus, ABS ensuite, retraite au 31/12. Aucun sureffectif orthos (2 max/jour)."
    ],
    "alertes": [],
    "notes_jour": [
-    "✅ DIAFA intégrée (mar/mer/jeu dès le 19/01) : 18 jours couverts d'un coup — février 100 % couvert",
-    "🔴 Restent 7 jours : 30-31/12 (retraite Papapostolou) + sam 02/01 + sem 05-08/01 — ouverts dans JARVIS CDD",
-    "Charakidas sem 18-23/01 : ligne décalée (5 cases pour 6 jours), sam 23/01 à vérifier"
+    "🔴 Restent 7 jours : 30-31/12 + sam 02/01 + sem 05-08/01 — ouverts dans JARVIS CDD",
+    "✅ Sem 22-26/12 couverte par Lahmar Rahma ; Papapostolou dernier jour le 17/12",
+    "Charakidas sem 18-23/01 : ligne décalée, sam 23/01 à vérifier"
    ]
   },
   "annecy": {
@@ -176,13 +177,14 @@
     "✅ Sam 28/11 RÉGLÉ (22/10) : Dr ROSATI Alessandra le couvre 9h-18h30 (Adalla ABS).",
     "⚠️ NOUVEAU (23/10) : jeu 31/12 sans ophta — Adalla passé « ABS AR », aucun remplaçant positionné.",
     "⚠️ À ANTICIPER (note du fichier décembre) : « janvier Yakine abs le 02/01 » — le sam 02/01/27, actuellement couvert par Adalla sur le planning janvier, va se découvrir. Remplaçant à prévoir.",
-    "Scan 24/11 : Echi Maissa — arrêt 25/11, congés patho jusqu'au 09/12 puis congé maternité jusqu'au 31/03. Sahin Sarah CP 07/12→06/01. Oubalkas reprend le 24/11. Vacataires samedis : Rosati 28/11, Charakidas 05/12. Aucun jour sans ophta, aucun sureffectif orthos à venir."
+    "Scan 24/11 : Echi Maissa — arrêt 25/11, congés patho jusqu'au 09/12 puis congé maternité jusqu'au 31/03. Sahin Sarah CP 07/12→06/01. Oubalkas reprend le 24/11. Vacataires samedis : Rosati 28/11, Charakidas 05/12. Aucun jour sans ophta, aucun sureffectif orthos à venir.",
+    "Scan 06/12 : fichier février re-modifié le 05/12 — inchangé : 1 seul jour sans ophta (lun 01/02, Adalla ABS AR, reprise 02/02). Sebe ABS tout le mois. Aucun sureffectif orthos (3 max, seuil >3). Echi congé mat jusqu'au 31/03 ; Oubalkas (secrétaire) : INFOS « congés naissance en attente 21/11 » mais horaires complets dans la grille, à clarifier. En-tête VENDREDI 13/02 non corrigé."
    ],
    "alertes": [],
    "notes_jour": [
-    "🔴 NOUVEAU : ven 29/01, sam 30/01 et lun 01/02 sans ophta (arrêt Adalla) — ouverts dans JARVIS CDD",
-    "Adalla seule ophta 5 j/6 depuis décembre (Sebe absent) — zéro marge, renfort à prévoir",
-    "Janv-fév déposés ✓ ; en-tête « VENDREDI 13/02 » à corriger (c'est un samedi)"
+    "🔴 Ven 29/01, sam 30/01, lun 01/02 sans ophta (arrêt Adalla) — ouverts dans JARVIS CDD",
+    "Sebe absent tout février (ABS) — Adalla seule ophta 5 j/6, zéro marge",
+    "En-tête « VENDREDI 13/02 » toujours à corriger (c'est un samedi)"
    ]
   },
   "sartrouville": {
