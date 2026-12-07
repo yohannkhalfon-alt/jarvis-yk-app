@@ -430,7 +430,7 @@ function calculerJours(grille, ophtasSet) {
 }
 
 // ---------- Vue « Équipe » (qui travaille, par rôle) ----------
-const ROLE_LABEL = { ophta: "Ophtalmologue", ortho: "Orthoptistes", secretaire: "Secrétaires", renfort: "Renfort" };
+const ROLE_LABEL = { ophta: "Ophtalmologue", ortho: "Orthoptistes", secretaire: "Secrétaires", stagiaire: "Stagiaires", renfort: "Renfort" };
 // Responsables itinérants (ni ophta, ni ortho, ni secrétaire) : ligne à part
 // « Renfort » affichée dans le centre où ils sont posés au planning.
 const RENFORTS = new Set(["AROUS"]);
@@ -458,6 +458,9 @@ function roleDe(nom, bloc, ophtasSet) {
   if (estRenfort(nom)) return "renfort";
   if (ophtasSet.has(norm(nom))) return "ophta";
   if (bloc === 2) return "ortho";
+  // Un bloc de prénoms seuls sous les orthoptistes = stagiaires (ex. stagiaires
+  // orthos d'Antony : SOFIA, BRIGITTE, RAVEENA, INÈS — conventions de stage).
+  if (bloc >= 3 && !/\s/.test(nom.trim())) return "stagiaire";
   if (bloc >= 3) return "secretaire";
   return "ophta";
 }
@@ -497,7 +500,7 @@ function construireEquipe(grilles, joursSemaine, ophtasSet) {
       for (const [iso, v] of p.cellules) gg.cellules.set(iso, v);
     }
   }
-  const roles = { ophta: [], ortho: [], secretaire: [], renfort: [] };
+  const roles = { ophta: [], ortho: [], secretaire: [], stagiaire: [], renfort: [] };
   for (const p of gens.values()) {
     // On ignore les personnes qui n'apparaissent aucun jour de la semaine visée.
     if (![...p.cellules.keys()].some((k) => joursSemaine.includes(k))) continue;
@@ -513,6 +516,7 @@ function construireEquipe(grilles, joursSemaine, ophtasSet) {
     { role: "ophta", label: ROLE_LABEL.ophta, personnes: roles.ophta },
     { role: "ortho", label: ROLE_LABEL.ortho, personnes: roles.ortho },
     { role: "secretaire", label: ROLE_LABEL.secretaire, personnes: roles.secretaire },
+    { role: "stagiaire", label: ROLE_LABEL.stagiaire, personnes: roles.stagiaire },
     { role: "renfort", label: ROLE_LABEL.renfort, personnes: roles.renfort },
   ];
 }
