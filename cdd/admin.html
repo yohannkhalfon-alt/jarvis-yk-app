@@ -21,6 +21,16 @@ label{display:block;font-size:12px;letter-spacing:1px;color:var(--gris);text-tra
 input,select{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--bord);border-radius:9px;padding:11px;color:var(--titre);font-size:15px;font-family:inherit}
 button{background:var(--cyan);color:#04121A;border:none;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer}
 button.ghost{background:rgba(79,216,235,.12);color:var(--cyan);border:1px solid var(--bord)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--bord);border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+.srow b{font-size:14px}
+.srow small{display:block;font-size:12px;margin-top:2px;color:var(--gris)}
+.srow small.off{color:#ff8a80;font-weight:700}
+.srow small.on{color:#7ad97a}
+.sw{position:relative;width:52px;height:30px;min-width:52px;border-radius:15px;border:none;cursor:pointer;padding:0;transition:background .15s}
+.sw.on{background:#2e7d32}
+.sw.off{background:#B3261E}
+.sw::after{content:"";position:absolute;top:3px;left:25px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.off::after{left:3px}
 button.rouge{background:rgba(255,93,108,.15);color:var(--err);border:1px solid rgba(255,93,108,.4)}
 button.vert{background:var(--ok);color:#04140A}
 .ligne{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
@@ -86,7 +96,7 @@ button.vert{background:var(--ok);color:#04140A}
       <p class="note">Suspend d'un coup toutes les dates encore libres du centre (ex. CDI en pourparlers) :
       elles disparaissent de la page de réservation sans rien supprimer. Les réservations déjà faites ne sont pas touchées.
       Réactiver remet tout en ligne.</p>
-      <div id="susp-liste" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div id="susp-liste"></div>
       <div id="susp-msg" class="msg"></div>
     </div>
 
@@ -168,8 +178,11 @@ function afficher(){
   zs.innerHTML = Object.entries(DATA.centres).map(([k,v]) => {
     const off = Boolean(susp[k]);
     const libres = (DATA.slots||[]).filter(x => x.centre === k && x.status === "libre").length;
-    return `<button class="${off ? "" : "ghost"}" style="padding:8px 12px;font-size:13px${off ? ";background:#B3261E;border-color:#B3261E" : ""}"
-      onclick="basculerSuspension('${k}', ${off ? "false" : "true"})">${off ? "▶️ Réactiver" : "⏸️ Suspendre"} ${echap(v)}${off ? " (suspendu)" : ` · ${libres} libre${libres > 1 ? "s" : ""}`}</button>`;
+    const etat = off ? "⏸️ Suspendu volontairement — dates masquées de la réservation"
+      : (libres ? `🟢 En ligne · ${libres} date${libres > 1 ? "s" : ""} réservable${libres > 1 ? "s" : ""}` : "🟢 En ligne · aucune date libre");
+    return `<div class="srow"><div><b>${echap(v)}</b><small class="${off ? "off" : "on"}">${etat}</small></div>
+      <button class="sw ${off ? "off" : "on"}" role="switch" aria-checked="${off ? "false" : "true"}" title="${off ? "Réactiver" : "Suspendre"} ${echap(v)}"
+        onclick="basculerSuspension('${k}', ${off ? "false" : "true"})"></button></div>`;
   }).join("");
 
   // Offres CDI
