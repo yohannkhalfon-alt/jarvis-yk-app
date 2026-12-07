@@ -137,6 +137,8 @@
   .eqL i { font-style:normal; font-size:10px; color:var(--dim); margin-left:3px; }
   .eqL i.sp { color:var(--orange); font-weight:700; }
   .eqL s { text-decoration:none; color:#2a3850; margin:0 5px; }
+  .eqL.stg b { color:var(--red); font-weight:700; }
+  .eqL.stg .stgl { color:var(--red); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; margin-right:2px; }
   .eqVide { font-size:12px; color:var(--dim); }
   .ok { color:var(--green); } .ko { color:var(--red); } .mid { color:var(--orange); } .wait { color:var(--dim); }
   .spin { display:inline-block; width:13px; height:13px; border-radius:50%; border:2px solid rgba(79,216,235,.25); border-top-color:var(--cyan); animation:spin .9s linear infinite; vertical-align:-2px; }
@@ -481,7 +483,7 @@ async function chargerEquipe() {
       const estSpec = (h) => { const m = String(h || '').match(/-(\d{1,2})(?:H|h)?(\d{2})?$/); return !!(m && parseInt(m[1], 10) < 19); };
       // Les grilles écrivent « NOM Prénom » : le prénom est le dernier mot.
       const prenomDe = (b) => { const mots = joliNom(b).split(' '); return mots[mots.length - 1]; };
-      const parRole = { ophta: [], ortho: [], secretaire: [], renfort: [] };
+      const parRole = { ophta: [], ortho: [], secretaire: [], stagiaire: [], renfort: [] };
       for (const r of d.roles || []) for (const p of r.personnes || []) {
         const h = p.jours && p.jours[iso];
         if (!h) continue;
@@ -494,10 +496,10 @@ async function chargerEquipe() {
       const rend = (gens, prenoms) => gens.map(g => '<b>' + (prenoms ? g.prenom : g.full) + '</b>' + g.i).join('<s>·</s>');
       const ligne = (cls, ic, gens) => gens.length ? '<div class="eqL ' + cls + '">' + ic + ' <span class="lw">' + rend(gens, false) + '</span></div>' : '';
       const lignes = ligne('oph', '🩺', parRole.ophta) + ligne('ort', '👁', parRole.ortho) +
-        ligne('sec', '🗂', parRole.secretaire) + ligne('ren', '⚡', parRole.renfort);
+        ligne('sec', '🗂', parRole.secretaire) + ligne('stg', '\u{1F393} <span class="stgl">stagiaires</span>', parRole.stagiaire) + ligne('ren', '⚡', parRole.renfort);
       zp.innerHTML = lignes || '<span class="eqVide">Fermé — personne au planning ce jour</span>';
       // Nom + prénom si la ligne tient en largeur, sinon prénoms seuls (demande Yohann 29/11)
-      const parCls = { ort: parRole.ortho, sec: parRole.secretaire, ren: parRole.renfort };
+      const parCls = { ort: parRole.ortho, sec: parRole.secretaire, stg: parRole.stagiaire, ren: parRole.renfort };
       for (const el of zp.querySelectorAll('.eqL')) {
         const cls = Object.keys(parCls).find(c => el.classList.contains(c));
         if (cls && el.scrollWidth > el.clientWidth + 1) el.querySelector('.lw').innerHTML = rend(parCls[cls], true);
