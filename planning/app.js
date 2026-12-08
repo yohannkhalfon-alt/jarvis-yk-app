@@ -73,6 +73,7 @@ async function charger(){
     const d = await lireSemaine(ancre);
     if(d.error) throw new Error(d.error);
     rendre(d);
+    try{ extras(d); }catch(e){ console.error(e); }
     // Bandeau "demain" : uniquement sur la semaine en cours (dimanche → lundi suivant).
     let demainIso = decale(auj(),1);
     if(dJour(demainIso).wd===0) demainIso = decale(demainIso,1);
@@ -123,3 +124,78 @@ const NOEL_PAR_CENTRE = { tremblay: "🎄 Au secrétariat, vos blouses svp ! ❄
     document.body.appendChild(f);
   }
 })();
+
+// ---------- Espace salariées : « Ma semaine », agenda, message direction, anniversaires ----------
+// Message affiché en haut de la page du centre (géré par Yohann via Claude ; vide = pas de bandeau).
+const MESSAGES_DIRECTION = {};
+// Anniversaires par centre : { "MM-JJ": ["Prénom", ...] } — jour/mois seulement, jamais l'année.
+const ANNIVERSAIRES = {};
+function dureeH(h){
+  const m = String(h||"").match(/^(\d{1,2})H?(\d{2})?-(\d{1,2})H?(\d{2})?$/i);
+  if(!m) return 0;
+  return (parseInt(m[3],10)+(m[4]?parseInt(m[4],10)/60:0)) - (parseInt(m[1],10)+(m[2]?parseInt(m[2],10)/60:0));
+}
+function telechargerIcs(p, d){
+  const lignes=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JARVIS//Planning//FR"];
+  for(const iso of d.semaine.jours){
+    const h=p.jours[iso]; if(!h) continue;
+    const m=String(h).match(/^(\d{1,2})H?(\d{2})?-(\d{1,2})H?(\d{2})?$/i); if(!m) continue;
+    const d8=iso.replace(/-/g,"");
+    const f=(hh,mn)=>String(hh).padStart(2,"0")+(mn||"00")+"00";
+    lignes.push("BEGIN:VEVENT","UID:"+iso+"-"+CENTRE+"@jarvis-yk-app","DTSTART:"+d8+"T"+f(m[1],m[2]),"DTEND:"+d8+"T"+f(m[3],m[4]),"SUMMARY:Travail \u2014 "+CENTRE.toUpperCase(),"END:VEVENT");
+  }
+  lignes.push("END:VCALENDAR");
+  const blob=new Blob([lignes.join("\r\n")],{type:"text/calendar;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="ma-semaine-"+d.semaine.jours[0]+".ics";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function extras(d){
+  for(const id of ["anniv","dirMsg","maSem","choixMoi"]){ const el=document.getElementById(id); if(el) el.remove(); }
+  for(const tr of document.querySelectorAll("tr.moi")) tr.classList.remove("moi");
+  const sem = document.querySelector(".sem");
+  const ins = el => sem.parentNode.insertBefore(el, sem.nextSibling);
+  const today = auj();
+  const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+  // ---- Aujourd'hui au centre (si la semaine affichée contient le jour) ----
+  if(d.semaine.jours.includes(today)){
+    const old=document.getElementById("aujBande"); if(old) old.remove();
+    const gens=[]; for(const r of d.roles||[]) for(const p of r.personnes){const h=p.jours[today]; if(h) gens.push((r.role==="ophta"?"Dr ":"")+joliNom(p.nom)+" "+joliH(h));}
+    if(gens.length){ const ab=document.createElement("div"); ab.id="aujBande"; ab.innerHTML="\u2600\uFE0F <b>Aujourd'hui au centre :</b> "+gens.join(" \u00B7 "); ins(ab); }
+  }
+  // ---- Ma semaine (salariées : orthos, secrétaires, stagiaires — pas les médecins ni le renfort) ----
+  const CLE="planning_moi_"+CENTRE;
+  let moi=null; try{ moi=localStorage.getItem(CLE); }catch(e){}
+  const eligibles=(d.roles||[]).filter(r=>r.role!=="ophta"&&r.role!=="renfort").flatMap(r=>r.personnes);
+  const p = moi ? eligibles.find(x=>x.nom===moi) : null;
+  if(p){
+    const prn=joliNom(p.nom).split(" ").pop();
+    const parts=[]; let tot=0;
+    for(const iso of d.semaine.jours){const h=p.jours[iso]; if(h){const x=dJour(iso); parts.push("<b>"+cap(JOURS[x.wd])+" "+String(x.j).padStart(2,"0")+"</b> "+joliH(h)); tot+=dureeH(h);}}
+    const z=document.createElement("div"); z.id="maSem";
+    z.innerHTML="\uD83D\uDC64 <b>Ta semaine, "+prn+"</b><a class=\"chg\">changer</a><div class=\"js\">"+(parts.join(" \u00B7 ")||"Repos toute la semaine \uD83C\uDF89")+"</div><div class=\"tot\">Total : "+String(Math.round(tot*10)/10).replace(".",",")+" h</div><button class=\"ics\">\uD83D\uDCC5 Ajouter \u00E0 mon agenda</button>";
+    ins(z);
+    z.querySelector(".chg").onclick=()=>{ try{localStorage.removeItem(CLE);}catch(e){} extras(d); };
+    z.querySelector(".ics").onclick=()=>telechargerIcs(p,d);
+    const cible=joliNom(p.nom);
+    for(const td of document.querySelectorAll("td.nom")) if(td.textContent===cible) td.parentElement.classList.add("moi");
+  } else if(eligibles.length){
+    const z=document.createElement("div"); z.id="choixMoi";
+    z.innerHTML="<b>\uD83D\uDC64 C'est ton planning ?</b><span>Touche ton pr\u00E9nom : ta ligne sera mise en avant et tu verras ta semaine en un coup d'\u0153il (m\u00E9moris\u00E9 sur ton t\u00E9l\u00E9phone).</span><div class=\"chips\"></div>";
+    const bac=z.querySelector(".chips");
+    for(const q of eligibles){
+      const mots=joliNom(q.nom).split(" ");
+      const c=document.createElement("span"); c.className="chip"; c.textContent=mots[mots.length-1];
+      c.onclick=()=>{ try{localStorage.setItem(CLE,q.nom);}catch(e){} extras(d); };
+      bac.appendChild(c);
+    }
+    ins(z);
+  }
+  // ---- Message de la direction ----
+  const md=MESSAGES_DIRECTION[CENTRE];
+  if(md){ const dm=document.createElement("div"); dm.id="dirMsg"; dm.innerHTML="\uD83D\uDCE3 <b>Direction :</b> "+md; ins(dm); }
+  // ---- Anniversaire du jour ----
+  const fetes=((ANNIVERSAIRES[CENTRE]||{})[today.slice(5)])||[];
+  if(fetes.length){ const an=document.createElement("div"); an.id="anniv"; an.innerHTML="\uD83C\uDF82 Joyeux anniversaire <b>"+fetes.join("</b> et <b>")+"</b> ! \uD83C\uDF89 Toute l'\u00E9quipe te souhaite une tr\u00E8s belle journ\u00E9e"; ins(an); }
+}

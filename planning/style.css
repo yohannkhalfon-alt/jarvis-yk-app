@@ -40,3 +40,22 @@ td.nom.rouge{color:var(--red)}
 .flocon{position:fixed;top:-24px;pointer-events:none;z-index:40;color:#EAF4FF;text-shadow:0 0 6px rgba(79,216,235,.45);animation-name:floconChute;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
 @keyframes floconChute{from{transform:translateY(-4vh) translateX(0)}to{transform:translateY(108vh) translateX(var(--derive,0px))}}
 @media (prefers-reduced-motion: reduce){ .flocon{display:none} #noelBande .defile{animation:none} }
+
+/* ---- Espace salariées : Ma semaine, message direction, aujourd'hui, anniversaire ---- */
+#dirMsg{margin:0 16px 10px;padding:9px 13px;border:1px solid rgba(79,216,235,.4);border-radius:11px;background:rgba(79,216,235,.07);font-size:13.5px;line-height:1.5}
+#dirMsg b{color:var(--cyan)}
+#anniv{margin:0 16px 10px;padding:10px 13px;border:1px solid rgba(255,105,180,.5);border-radius:11px;background:linear-gradient(90deg,rgba(255,105,180,.12),rgba(255,180,84,.12));font-size:13.5px;line-height:1.5}
+#anniv b{color:#FF8EC7}
+#aujBande{margin:0 16px 10px;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel);font-size:12.5px;line-height:1.7;color:var(--txt)}
+#aujBande b{color:#EAF4FF}
+#choixMoi{margin:0 16px 12px;padding:11px 13px;border:1px dashed rgba(79,216,235,.45);border-radius:11px;font-size:13px}
+#choixMoi > span{color:var(--dim);display:block;margin:3px 0 8px;font-size:12px}
+#choixMoi .chips{display:flex;flex-wrap:wrap;gap:6px}
+#choixMoi .chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(79,216,235,.08);color:var(--cyan);font-weight:700;font-size:12.5px;cursor:pointer}
+#maSem{margin:0 16px 12px;padding:11px 13px;border:1px solid rgba(79,216,235,.5);border-radius:11px;background:rgba(79,216,235,.06);font-size:13px;box-shadow:0 0 12px rgba(79,216,235,.08)}
+#maSem .chg{float:right;color:var(--dim);font-size:11px;text-decoration:underline;cursor:pointer}
+#maSem .js{margin:6px 0 2px;line-height:1.7}
+#maSem .tot{color:var(--or);font-weight:800;margin:2px 0 9px}
+#maSem .ics{width:100%;border:none;border-radius:9px;padding:10px;background:var(--cyan);color:#04121A;font-weight:800;font-size:13.5px;cursor:pointer}
+tr.moi td{background:rgba(79,216,235,.12)}
+tr.moi td.nom{color:var(--cyan)}
