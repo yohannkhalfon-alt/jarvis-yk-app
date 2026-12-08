@@ -87,3 +87,39 @@ async function charger(){
 document.getElementById("prec").onclick = ()=>{ ancre = decale(ancre,-7); charger(); };
 document.getElementById("suiv").onclick = ()=>{ ancre = decale(ancre,7); charger(); };
 charger();
+
+// ---- Thème de Noël : bandeau défilant + flocons (du 1er décembre au 4 janvier) ----
+// Message par défaut pour tous les centres ; surcharger un centre dans NOEL_PAR_CENTRE.
+const NOEL_MESSAGE = "🎄 Secrétaires, n'oubliez pas de mettre votre blouse ! ❄ Toute la direction vous souhaite de très belles fêtes ✨";
+const NOEL_PAR_CENTRE = { /* ex. argenteuil: "🎄 Message spécial Argenteuil ✨" */ };
+(function noel(){
+  const p = new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Paris"}));
+  const m = p.getMonth(), j = p.getDate();
+  if(!(m===11 || (m===0 && j<=4))) return; // décembre → 4 janvier
+  // Bandeau défilant de droite à gauche
+  const msg = NOEL_PAR_CENTRE[CENTRE] || NOEL_MESSAGE;
+  const bande = document.createElement("div");
+  bande.id = "noelBande";
+  const span = document.createElement("span");
+  span.className = "defile";
+  span.textContent = msg + "\u2003\u2003\u2756\u2003\u2003" + msg + "\u2003\u2003\u2756\u2003\u2003";
+  bande.appendChild(span);
+  const sem = document.querySelector(".sem");
+  sem.parentNode.insertBefore(bande, sem.nextSibling);
+  // Flocons (légers, aléatoires)
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const N = 16, syms = ["\u2744","\u2745","\u2746","\u2022"];
+  for(let i=0;i<N;i++){
+    const f = document.createElement("span");
+    f.className = "flocon";
+    f.textContent = syms[i % syms.length];
+    const taille = 8 + Math.random()*10;
+    f.style.left = (Math.random()*100) + "vw";
+    f.style.fontSize = taille.toFixed(0) + "px";
+    f.style.opacity = (0.35 + Math.random()*0.5).toFixed(2);
+    f.style.setProperty("--derive", ((Math.random()*80-40).toFixed(0)) + "px");
+    f.style.animationDuration = (7 + Math.random()*9).toFixed(1) + "s";
+    f.style.animationDelay = (-Math.random()*16).toFixed(1) + "s";
+    document.body.appendChild(f);
+  }
+})();
