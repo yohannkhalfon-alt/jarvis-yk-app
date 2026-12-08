@@ -91,7 +91,7 @@ charger();
 // ---- Thème de Noël : bandeau défilant + flocons (du 1er décembre au 4 janvier) ----
 // Message par défaut pour tous les centres ; surcharger un centre dans NOEL_PAR_CENTRE.
 const NOEL_MESSAGE = "🎄 Secrétaires, n'oubliez pas de mettre votre blouse ! ❄ Toute la direction vous souhaite de très belles fêtes ✨";
-const NOEL_PAR_CENTRE = { /* ex. argenteuil: "🎄 Message spécial Argenteuil ✨" */ };
+const NOEL_PAR_CENTRE = { tremblay: "🎄 Au secrétariat, vos blouses svp ! ❄ Toute la direction vous souhaite de très belles fêtes ✨" };
 (function noel(){
   const p = new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Paris"}));
   const m = p.getMonth(), j = p.getDate();
