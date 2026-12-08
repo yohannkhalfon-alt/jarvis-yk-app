@@ -431,6 +431,33 @@ function calculerJours(grille, ophtasSet) {
 
 // ---------- Vue « Équipe » (qui travaille, par rôle) ----------
 const ROLE_LABEL = { ophta: "Ophtalmologue", ortho: "Orthoptistes", secretaire: "Secrétaires", stagiaire: "Stagiaires", renfort: "Renfort" };
+// Stagiaires suivis HORS grille Excel : planning à part transmis par Yohann (08/12).
+// Révisions / partiels / vacances = pas de présence au centre (jour vide).
+// Fins de stage : Belinay mi-février, Oumaya le 25/02 — rien après, la table s'éteint seule.
+const STAGIAIRES_FIXES = {
+  argenteuil: {
+    "OUMAYA": {
+      "2026-12-01": "9H-17H", "2026-12-02": "9H-13H", "2026-12-03": "9H-13H",
+      "2027-01-04": "9H-17H", "2027-01-05": "14H-17H", "2027-01-06": "14H-17H",
+      "2027-01-11": "9H-17H", "2027-01-12": "14H-17H", "2027-01-13": "14H-17H",
+      "2027-01-18": "14H30-17H30", "2027-01-19": "14H-17H", "2027-01-20": "9H-17H",
+      "2027-01-26": "14H-17H", "2027-01-27": "9H-17H", "2027-01-28": "14H-17H",
+      "2027-02-01": "9H-17H", "2027-02-02": "14H-17H", "2027-02-04": "14H-17H",
+      "2027-02-09": "9H-17H", "2027-02-10": "9H-17H",
+      "2027-02-17": "14H-17H", "2027-02-19": "9H-17H",
+      "2027-02-22": "9H-13H", "2027-02-23": "9H-17H", "2027-02-25": "9H-13H",
+    },
+    "BELINAY": {
+      "2026-12-01": "14H-18H30", "2026-12-03": "9H-17H", "2026-12-04": "9H-17H",
+      "2026-12-07": "9H-18H30", "2026-12-08": "9H-18H30", "2026-12-11": "9H-13H",
+      "2026-12-14": "9H-18H30", "2026-12-15": "9H-17H",
+      "2027-01-13": "14H-18H30", "2027-01-14": "9H-18H30", "2027-01-22": "9H-12H",
+      "2027-01-25": "9H-12H", "2027-01-28": "9H-18H30", "2027-01-29": "9H-17H",
+      "2027-02-02": "14H-17H", "2027-02-03": "9H-11H30", "2027-02-04": "9H-17H", "2027-02-05": "9H-11H30",
+      "2027-02-08": "14H-17H", "2027-02-10": "14H-17H", "2027-02-11": "14H-17H", "2027-02-12": "9H-11H",
+    },
+  },
+};
 // Responsables itinérants (ni ophta, ni ortho, ni secrétaire) : ligne à part
 // « Renfort » affichée dans le centre où ils sont posés au planning.
 const RENFORTS = new Set(["AROUS"]);
@@ -656,6 +683,15 @@ export default async (req) => {
         }
         const ophtasSetE = grillesE.length ? await classifierOphtas(grillesE, centreId, centre.label) : new Set();
         const roles = construireEquipe(grillesE, joursSemaine, ophtasSetE);
+        // Ajoute les stagiaires suivis hors grille (ex. Argenteuil : Oumaya et Belinay)
+        const fixes = STAGIAIRES_FIXES[centreId] || {};
+        const rStag = roles.find((r) => r.role === "stagiaire");
+        for (const [nomS, cal] of Object.entries(fixes)) {
+          const joursS = {};
+          let present = false;
+          for (const iso of joursSemaine) { joursS[iso] = cal[iso] || null; if (joursS[iso]) present = true; }
+          if (present && rStag) rStag.personnes.push({ nom: nomS, jours: joursS });
+        }
         const payload = {
           centre: centreId,
           label: centre.label,
