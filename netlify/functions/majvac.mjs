@@ -457,6 +457,19 @@ const STAGIAIRES_FIXES = {
       "2027-02-08": "14H-17H", "2027-02-10": "14H-17H", "2027-02-11": "14H-17H", "2027-02-12": "9H-11H",
     },
   },
+  // Sartrouville (captures Yohann 08/12) : matin = 9H-13H, après-midi = 14H-17H (horaires fixés par mail).
+  // Ibrahim : révisions puis partiels, stage le ven 18/12, vacances jusqu'au 04/01 (doc s'arrête là).
+  // Fatma (Sellami) : en stage 07-09/12, partiels, stage le ven 18/12, vacances ensuite.
+  sartrouville: {
+    "FATMA": {
+      "2026-12-07": "9H-17H", "2026-12-08": "9H-17H", "2026-12-09": "9H-13H",
+      "2026-12-18": "9H-17H",
+    },
+    "IBRAHIM": {
+      "2026-11-30": "9H-13H", "2026-12-01": "14H-17H", "2026-12-03": "9H-17H",
+      "2026-12-18": "9H-17H",
+    },
+  },
 };
 // Responsables itinérants (ni ophta, ni ortho, ni secrétaire) : ligne à part
 // « Renfort » affichée dans le centre où ils sont posés au planning.
