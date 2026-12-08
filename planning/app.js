@@ -129,7 +129,13 @@ const NOEL_PAR_CENTRE = { tremblay: "🎄 Au secrétariat, vos blouses svp ! ❄
 // Message affiché en haut de la page du centre (géré par Yohann via Claude ; vide = pas de bandeau).
 const MESSAGES_DIRECTION = {};
 // Anniversaires par centre : { "MM-JJ": ["Prénom", ...] } — jour/mois seulement, jamais l'année.
-const ANNIVERSAIRES = {};
+const ANNIVERSAIRES = {
+  argenteuil: { "01-02":["Flavie"], "02-05":["Shirel"], "06-18":["Ilian"], "07-01":["Naïm"], "07-11":["Amandine"], "07-17":["Thérèse"], "09-12":["Prescillia"], "11-21":["Angélique"], "12-26":["Manel"] },
+  tremblay: { "02-12":["Hannah","Salima"], "03-04":["Marc"], "06-01":["Priya"], "06-19":["Vanaja"], "06-27":["Basma"], "07-20":["Sarah"], "07-23":["Myriam"], "08-17":["Faïza"], "10-19":["Asma"], "11-24":["Léana"], "12-03":["Maïssa"] },
+  sartrouville: { "01-02":["Flavie"], "01-18":["Kaouthar"], "02-18":["Raphaël"], "02-27":["Saadia"], "03-14":["Sirine"], "05-29":["Lycia"], "06-02":["Mounia"], "06-22":["Karine"], "07-23":["Salma"], "09-12":["Leïla"], "11-07":["Sarra"], "12-08":["Amele"] },
+  antony: { "03-14":["Dianaba"], "03-25":["Benamar"], "04-07":["Ghislaine"], "04-08":["Stéphanie"], "05-09":["Anissa"], "05-20":["Caroline"], "06-21":["Kamila"], "07-02":["Baptiste"], "07-15":["Gaëlle"], "08-06":["Delphine"], "09-19":["Célia"], "10-13":["Haydée"], "11-12":["Clément"], "11-27":["Kenza"], "12-10":["Léna"] },
+  annecy: { "02-04":["Pauline"], "02-19":["Alyson"], "02-20":["Isabelle"], "06-03":["Clotilde"], "07-15":["Amandine"], "08-05":["Célia"], "08-15":["Raphaël"], "08-16":["Awatif"], "09-01":["Elena"], "09-27":["Wendy"], "12-02":["Ambre"], "12-04":["Inès"], "12-21":["Lucie"] },
+};
 function dureeH(h){
   const m = String(h||"").match(/^(\d{1,2})H?(\d{2})?-(\d{1,2})H?(\d{2})?$/i);
   if(!m) return 0;
