@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T06:46:37Z",
+ "generated_at": "2026-12-09T16:47:30Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
   {
@@ -101,12 +101,13 @@
     "ℹ️ Plannings réécrits le 06/10 avec noms complets + section « INFOS SALARIES » en pied de fichier — le parseur de l'app a été corrigé en conséquence (PR #128/#129).",
     "RH (23/10) : ⚠️ démission de Beddar Assia au 31/10 (secrétaire 4 j/sem — lun/mar/ven/sam à re-staffer dès novembre). Nouvelle secrétaire : Boudjemaa Manel, début de contrat le 27/10 (36h lun/mer/jeu/sam), en formation à Sartrouville du 26 au 30/10 ; elle reprend la ligne « secrétaire à trouver » sur nov-déc.",
     "Scan 06/12 : fichier décembre re-modifié le 05/12 — mêmes 2 jours sans ophta (30-31/12). Benbunan et Ionita ne figurent plus dans la grille ; couverture assurée par Ouamri (ven 04/12), Kokkinos (sam 05/12), Hajar Bachar (lun 07 et 21/12), Hadj Slimane (lun 14, 28 et mar 29/12) et Lahmar Rahma (22-26/12, sauve la semaine). Papapostolou travaille jusqu'au jeu 17/12 inclus, ABS ensuite, retraite au 31/12. Aucun sureffectif orthos (2 max/jour).",
-    "Scan 08/12 : fichier décembre re-modifié le 07/12 — mêmes 2 jours sans ophta (30-31/12). Charakidas couvre désormais ven 11, sam 12, ven 18, sam 19/12 (nouveau). Papapostolou dernier jour le 17/12 (ABS ensuite, retraite 31/12). Aucun sureffectif orthos (2 pile chaque jour)."
+    "Scan 08/12 : fichier décembre re-modifié le 07/12 — mêmes 2 jours sans ophta (30-31/12). Charakidas couvre désormais ven 11, sam 12, ven 18, sam 19/12 (nouveau). Papapostolou dernier jour le 17/12 (ABS ensuite, retraite 31/12). Aucun sureffectif orthos (2 pile chaque jour).",
+    "09/12 : décembre re-déposé, aucun changement — 30-31/12 toujours sans ophta, 2 orthos pile chaque jour, Vigand/Vignang à harmoniser, Beddar (INFOS) absente des grilles"
    ],
    "alertes": [],
    "notes_jour": [
     "🔴 Restent 7 jours : 30-31/12 + sam 02/01 + sem 05-08/01 — ouverts dans JARVIS CDD",
-    "✅ Charakidas couvre ven-sam 11-12 et 18-19/12 ; Lahmar 22-26/12",
+    "✅ Décembre re-déposé le 08/12 : aucun changement (Papapostolou ABS dès le 22/12, retraite le 31/12)",
     "Charakidas sem 18-23/01 : ligne décalée, sam 23/01 à vérifier"
    ]
   },
@@ -126,13 +127,14 @@
     "✅ Semaine du 02/11 couverte par le Dr VOLAKOU (lun 02 → jeu 05 + sam 07/11). Semaine du 14/12 couverte par le Dr POUSOUSLIDI — la mention « attente documents » a été retirée du planning le 13/10 (documents reçus ?). Contrats/RPPS Volakou-Pousouslidi-Ntovas toujours à récupérer pour Galaxy/Opus.",
     "✅ Semaine du 07/12 couverte par le Dr Karkamani (lun 07 → sam 12/12).",
     "✅ Semaine du 09/11 RÉGLÉE (10/10) : le Dr ZABADANI Kassem couvre lun 09, mar 10, jeu 12, ven 13 et sam 14/11 (9h-19h ; mer 11/11 férié fermé). Plus aucun jour sans ophta à Annecy.",
-    "Scan 08/12 : fichier décembre re-modifié le 07/12 — toujours 0 jour sans ophta. Lahmar Rahma retirée d'Annecy (elle couvre Argenteuil 22-26/12 — pas de doublon, jours distincts et hors contrôle IDF de toute façon). Nouvelle alternance : Spinean (sem 1, 4, 5), KARKAMANI sans prénom (07-12/12), POUSOUSLIDI sans prénom (14-19/12 — probablement Dr Pousoulidi de l'annuaire CDD, à confirmer). Poullot congé naissance jusqu'au 13/02 ; Poncet congé parental jusqu'au 19/03/27."
+    "Scan 08/12 : fichier décembre re-modifié le 07/12 — toujours 0 jour sans ophta. Lahmar Rahma retirée d'Annecy (elle couvre Argenteuil 22-26/12 — pas de doublon, jours distincts et hors contrôle IDF de toute façon). Nouvelle alternance : Spinean (sem 1, 4, 5), KARKAMANI sans prénom (07-12/12), POUSOUSLIDI sans prénom (14-19/12 — probablement Dr Pousoulidi de l'annuaire CDD, à confirmer). Poullot congé naissance jusqu'au 13/02 ; Poncet congé parental jusqu'au 19/03/27.",
+    "09/12 : décembre re-déposé, aucun changement — Orgebin un seul samedi (26/12) au lieu de 2 sans ABS posée ; Poullot congé de naissance jusqu'au 13/02/27"
    ],
    "alertes": [],
    "notes_jour": [
-    "Décembre re-déposé : Lahmar n'y figure plus — Karkamani (07-12/12), Pousouslidi (14-19/12), Spinean le reste",
-    "⚠️ « Karkamani » et « Pousouslidi » sans prénom — identité à confirmer",
-    "Bouvier « arrêt ? » du 14 au 31/12 ; vendredis fermés (sauf 04/12)"
+    "✅ Décembre re-confirmé : Karkamani (07-12/12), Pousouslidi (14-19/12), Spinean le reste — 0 jour sans ophta",
+    "⚠️ « Karkamani » et « Pousouslidi » toujours sans prénom — identité à confirmer",
+    "Bouvier « arrêt ? » du 14 au 31/12 ; Bonnard fin de contrat le 21/12 au soir"
    ]
   },
   "tremblay": {
@@ -308,13 +310,14 @@
     "Octobre/novembre couverts ; autres ABS A Flavie cohérents (17, 24, 28, 31/10 ; 07, 21, 25, 28/11 ; 09, 19, 23, 26/12).",
     "07/10 : les 3 fichiers Sartrouville réécrits le 06/10 (nouveau format noms complets + INFOS SALARIES) relus intégralement — couverture ophta complète oct/nov/déc confirmée, aucun doublon.",
     "✅ Doublon Afir Amele du ven 16/10 RÉSOLU (28/10) : le planning Sartrouville a été corrigé le 27/10 — elle y est désormais « ABS -9H A » (absente, à Argenteuil) ce jour-là. Plus aucun doublon en cours entre les 4 centres franciliens.",
-    "Scan 08/12 : fichier FÉVRIER 2027 re-modifié le 07/12 — mêmes 7 jours sans ophta (lun 01, ven 05, lun 08, lun 15, ven 19, lun 22, ven 26). Couverture fév : Saade mardis, Addala mercredis, Chahine jeudis, Hadj Slimane samedis + ven 12/02. Hadraoui congé maternité tout février. Naji « ARRET ? » sur tout le mois. Onglet « Feuil1 » sans titre de mois. Déc/janv non re-modifiés."
+    "Scan 08/12 : fichier FÉVRIER 2027 re-modifié le 07/12 — mêmes 7 jours sans ophta (lun 01, ven 05, lun 08, lun 15, ven 19, lun 22, ven 26). Couverture fév : Saade mardis, Addala mercredis, Chahine jeudis, Hadj Slimane samedis + ven 12/02. Hadraoui congé maternité tout février. Naji « ARRET ? » sur tout le mois. Onglet « Feuil1 » sans titre de mois. Déc/janv non re-modifiés.",
+    "09/12 : décembre re-déposé — 29/12 inchangé (Saade ABS explicite) ; lundis couverts par Papapostolou (pas Slimane), fin de contrat 31/12 ; Chahine ABS 24/12 couvert par Slimane ; note janvier « ABS Slimane 02/01, rempla Ionita » ; Naji « arrêt ? » tout le mois"
    ],
    "alertes": [],
    "notes_jour": [
     "🔴 13 jours sans ophta (déc-fév) — centre suspendu volontairement dans JARVIS CDD (Dr Alberto reprendrait lun-mar de janvier)",
-    "Naji « arrêt ? » sur TOUT février — à confirmer",
-    "Ligne Arous désalignée sem 1 de février ; 2 lignes « A REMPLACER » dans la grille"
+    "⚠️ Mar 29/12 : Saade désormais marqué ABS — toujours 0 candidat",
+    "🔴 Papapostolou (lundis + ven 04 et 18/12) en retraite le 31/12 — lundis de janvier à pourvoir"
    ]
   },
   "antony": {
@@ -344,7 +347,8 @@
     "⚠️ Décembre : 1 jour sans ophta restant — jeu 31/12. Ven 25/12 FERIE = fermé.",
     "✅ NOUVEAU (14/10) : le Dr KOKKINOS Zafeiris couvre les sam 12/12 et sam 19/12 (9h-19h) — pas de doublon, à Argenteuil il ne fait que le sam 05/12 (Charakidas y prend les 12 et 19/12).",
     "Scan 25/11 : 30/01 désormais couvert par SOL BENBUNAN (validation orale reportée au planning) — il ne reste que le 31/12 à Antony. Nouveau médecin SOL BENBUNAN (30/01 + à ajouter les 06/03 et 20/03 sur le planning mars, note du fichier février). Ligne « ERROR:#NAME? » toujours pas corrigée (janv sem 18-23/01 ET fév sem 22-27/02 — vraisemblablement Meskini). Bedez Margaux toujours en double sem 25-30/01. Février : samedis couverts (Kokkinos 13 et 20/02, Charakidas 06/02, Di Clemente 27/02).",
-    "Scan 08/12 : fichier décembre re-modifié le 07/12 — toujours 0 jour sans ophta, couverture conforme (Rosati sam 05/12 passé). Incohérence NTOVAS PETROS/PETROV entre semaines 4 et 5. Fabre arrêt 18/11→15/01. Plus aucune cellule ERROR:#NAME? dans ce fichier (l'anomalie connue concerne le fichier FÉVRIER, non re-déposé)."
+    "Scan 08/12 : fichier décembre re-modifié le 07/12 — toujours 0 jour sans ophta, couverture conforme (Rosati sam 05/12 passé). Incohérence NTOVAS PETROS/PETROV entre semaines 4 et 5. Fabre arrêt 18/11→15/01. Plus aucune cellule ERROR:#NAME? dans ce fichier (l'anomalie connue concerne le fichier FÉVRIER, non re-déposé).",
+    "09/12 : décembre re-déposé, 0 jour sans ophta — Rosati apparaît sam 05/12 (passé) ; Fabre arrêt 18/11-15/01 ; Ntovas Petros/Petrov à harmoniser"
    ],
    "alertes": [],
    "notes_jour": [
