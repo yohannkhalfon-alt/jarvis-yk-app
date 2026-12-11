@@ -60,6 +60,7 @@ const DOCS = [
 ];
 
 const DEST_DEFAUT = "gestionpro.lk@gmail.com"; // Laura, LK Gestion
+const GALAXY_DEST = "raphaelarous@yahoo.fr";   // Raphaël Arous — paramétrage Galaxy / Opus
 const MAX_DOC = 4 * 1024 * 1024;   // par document (base64 ≈ 5,3 Mo, sous la limite Netlify)
 const MAX_PJ_MAIL = 7_000_000;     // au-delà : liens de téléchargement au lieu de pièces jointes
 
@@ -147,6 +148,71 @@ async function alerterDirection(store, resa, origin) {
       }),
     });
   } catch {}
+}
+
+// Nouveau médecin jamais venu dans le groupe : à la validation d'une
+// réservation, email à la direction du centre + Raphaël Arous pour créer et
+// paramétrer le praticien dans Galaxy et Opus avant sa première venue.
+// Registre medecins-vus.json (clé = RPPS, repli nom+prénom) ; un médecin
+// n'est inscrit au registre qu'après envoi réussi (ou s'il est déjà connu),
+// pour que l'alerte reparte au prochain passage si Brevo manquait.
+// Jamais bloquant pour la confirmation.
+async function alerterNouveauMedecin(store, resa, objet, origin) {
+  try {
+    const vus = (await store.get("medecins-vus.json", { type: "json" })) || {};
+    const cfg = await lireConfig(store);
+    const cleNom = `${resa.nom} ${resa.prenom}`.trim().toLowerCase();
+    const cle = resa.rpps || cleNom;
+    let connu = Boolean(vus[cle]) || Boolean((cfg.medecinsCdi || {})[resa.rpps]) || resa.dejaDocs === true;
+    if (!connu) {
+      // Filet pour l'historique d'avant le registre : réservations confirmées
+      // encore rattachées aux créneaux et offres en place.
+      const slots = await lireSlots(store), cdis = await lireCdi(store);
+      for (const p of [...slots, ...cdis]) {
+        if (!p.resaId || p.resaId === resa.id) continue;
+        const r = await store.get(`resa/${p.resaId}.json`, { type: "json" });
+        if (r && r.status === "confirmee" &&
+            ((resa.rpps && r.rpps === resa.rpps) || `${r.nom} ${r.prenom}`.trim().toLowerCase() === cleNom)) { connu = true; break; }
+      }
+    }
+    if (connu) {
+      if (!vus[cle]) { vus[cle] = { nom: resa.nom, prenom: resa.prenom, rpps: resa.rpps || "", depuis: new Date().toISOString() }; await store.setJSON("medecins-vus.json", vus); }
+      return;
+    }
+    const key = await cleBrevo(store);
+    const expediteur = cfg.fromByCentre[resa.centre] || process.env.BREVO_FROM;
+    if (!key || !expediteur) { resa.notifNouveau = { skipped: "clé Brevo ou boîte d'envoi absente : alerte Galaxy/Opus non partie" }; return; }
+    const dests = new Set([GALAXY_DEST]);
+    if (cfg.fromByCentre[resa.centre]) dests.add(cfg.fromByCentre[resa.centre]);
+    const centreLabel = CENTRES[resa.centre] || resa.centre;
+    const quand = objet.date ? dateFr(objet.date) : (objet.jours || "");
+    const ligne = (k, v) => `<tr><td style="padding:4px 10px 4px 0;color:#667;white-space:nowrap">${k}</td><td style="padding:4px 0"><b>${echapHtml(v || "non renseigné")}</b></td></tr>`;
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: "JARVIS CDD", email: expediteur },
+        to: [...dests].map((email) => ({ email })),
+        subject: `🆕 Nouveau médecin à créer dans Galaxy et Opus : Dr ${resa.prenom} ${resa.nom} (${centreLabel})`,
+        htmlContent:
+          `<p><b>Dr ${echapHtml(resa.prenom)} ${echapHtml(resa.nom)}</b> vient d'être validé pour ` +
+          `<b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b> (${echapHtml(objet.type || resa.type || "CDD")}) ` +
+          `et n'a <b>jamais travaillé dans le groupe</b>.</p>` +
+          `<p>Merci de le créer et de le paramétrer dans <b>Galaxy</b> et <b>Opus</b> avant sa première venue.</p>` +
+          `<table style="border-collapse:collapse;font-size:14px">` +
+          ligne("Civilité", resa.civilite === "Mme" ? "Mme" : "M.") +
+          ligne("Nom", resa.nom) + ligne("Prénom", resa.prenom) +
+          ligne("RPPS", resa.rpps) + ligne("Email", resa.email) + ligne("Téléphone", resa.tel) +
+          ligne("Centre", centreLabel) + ligne("Première venue", quand) +
+          `</table>` +
+          `<p style="color:#888;font-size:12px">Email automatique JARVIS CDD — envoyé une seule fois par praticien, à sa première validation.</p>`,
+      }),
+    });
+    if (!r.ok) { resa.notifNouveau = { error: `Brevo ${r.status}` }; return; }
+    vus[cle] = { nom: resa.nom, prenom: resa.prenom, rpps: resa.rpps || "", depuis: new Date().toISOString() };
+    await store.setJSON("medecins-vus.json", vus);
+    resa.notifNouveau = { sent: [...dests].join(", ") };
+  } catch (e) { try { resa.notifNouveau = { error: String(e.message || e).slice(0, 120) }; } catch {} }
 }
 
 // Construit le sujet et le corps HTML du mail « Merci de créer le CDD… »
@@ -657,6 +723,7 @@ export default async (req) => {
         ? { centre: slot.centre, type: slot.type || "CDD", date: slot.date }
         : { centre: offre.centre, type: "CDI", jours: offre.jours };
       await envoyerDemandeContrat(store, resa, objet, url.origin);
+      await alerterNouveauMedecin(store, resa, objet, url.origin);
     } else {
       resa.status = "refusee";
       if (slot) { slot.status = "libre"; slot.resaId = null; }     // la date redevient réservable
