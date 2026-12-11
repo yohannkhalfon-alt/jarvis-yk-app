@@ -60,7 +60,7 @@ const DOCS = [
 ];
 
 const DEST_DEFAUT = "gestionpro.lk@gmail.com"; // Laura, LK Gestion
-const GALAXY_DEST = "raphaelarous@yahoo.fr";   // Raphaël Arous — paramétrage Galaxy / Opus
+const GALAXY_DEST = "raphaelarous@yahoo.fr";   // Raphaël Arous — paramétrage Galaxy / Oplus
 const MAX_DOC = 4 * 1024 * 1024;   // par document (base64 ≈ 5,3 Mo, sous la limite Netlify)
 const MAX_PJ_MAIL = 7_000_000;     // au-delà : liens de téléchargement au lieu de pièces jointes
 
@@ -152,7 +152,7 @@ async function alerterDirection(store, resa, origin) {
 
 // Nouveau médecin jamais venu dans le groupe : à la validation d'une
 // réservation, email à la direction du centre + Raphaël Arous pour créer et
-// paramétrer le praticien dans Galaxy et Opus avant sa première venue.
+// paramétrer le praticien dans Galaxy et Oplus avant sa première venue.
 // Registre medecins-vus.json (clé = RPPS, repli nom+prénom) ; un médecin
 // n'est inscrit au registre qu'après envoi réussi (ou s'il est déjà connu),
 // pour que l'alerte reparte au prochain passage si Brevo manquait.
@@ -181,7 +181,7 @@ async function alerterNouveauMedecin(store, resa, objet, origin) {
     }
     const key = await cleBrevo(store);
     const expediteur = cfg.fromByCentre[resa.centre] || process.env.BREVO_FROM;
-    if (!key || !expediteur) { resa.notifNouveau = { skipped: "clé Brevo ou boîte d'envoi absente : alerte Galaxy/Opus non partie" }; return; }
+    if (!key || !expediteur) { resa.notifNouveau = { skipped: "clé Brevo ou boîte d'envoi absente : alerte Galaxy/Oplus non partie" }; return; }
     const dests = new Set([GALAXY_DEST]);
     if (cfg.fromByCentre[resa.centre]) dests.add(cfg.fromByCentre[resa.centre]);
     const centreLabel = CENTRES[resa.centre] || resa.centre;
@@ -193,12 +193,12 @@ async function alerterNouveauMedecin(store, resa, objet, origin) {
       body: JSON.stringify({
         sender: { name: "JARVIS CDD", email: expediteur },
         to: [...dests].map((email) => ({ email })),
-        subject: `🆕 Nouveau médecin à créer dans Galaxy et Opus : Dr ${resa.prenom} ${resa.nom} (${centreLabel})`,
+        subject: `🆕 Nouveau médecin à créer dans Galaxy et Oplus : Dr ${resa.prenom} ${resa.nom} (${centreLabel})`,
         htmlContent:
           `<p><b>Dr ${echapHtml(resa.prenom)} ${echapHtml(resa.nom)}</b> vient d'être validé pour ` +
           `<b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b> (${echapHtml(objet.type || resa.type || "CDD")}) ` +
           `et n'a <b>jamais travaillé dans le groupe</b>.</p>` +
-          `<p>Merci de le créer et de le paramétrer dans <b>Galaxy</b> et <b>Opus</b> avant sa première venue.</p>` +
+          `<p>Merci de le créer et de le paramétrer dans <b>Galaxy</b> et <b>Oplus</b> avant sa première venue.</p>` +
           `<table style="border-collapse:collapse;font-size:14px">` +
           ligne("Civilité", resa.civilite === "Mme" ? "Mme" : "M.") +
           ligne("Nom", resa.nom) + ligne("Prénom", resa.prenom) +
