@@ -4,11 +4,12 @@
 // même source que l'affichage façade). Pour chaque échéance à 7 jours ou
 // moins :
 //  - période RENOUVELABLE : génère la lettre de renouvellement au modèle du
-//    groupe (pdf-lib), tamponnée du centre, crée la demande JARVIS SIGN
-//    (signataire : la salariée, mention « Lu et approuvé, bon pour accord »)
-//    et envoie le tout à la boîte DIRECTION DU CENTRE uniquement — jamais
-//    d'autre destinataire — avec deux options : faire signer sur place la
-//    pièce jointe imprimée, ou partager le lien de signature en ligne.
+//    groupe (pdf-lib), tamponnée du centre, et l'envoie à la boîte DIRECTION
+//    DU CENTRE uniquement — jamais d'autre destinataire. La lettre est à
+//    imprimer et à faire signer sur place, en main propre contre décharge
+//    (mention manuscrite « lu et approuvé, bon pour accord » + signature),
+//    comme l'exige le formalisme du renouvellement. Pas de signature en
+//    ligne pour ces lettres (choix Yohann du 12/12).
 //  - période DÉJÀ RENOUVELÉE (renouvelable:false) : simple email de rappel à
 //    la direction, décision définitive avant l'échéance.
 // Le journal essais-envois.json (store cdd) garantit un seul envoi par
@@ -67,7 +68,7 @@ export async function lettreRenouvellement(e, tampon) {
   para(`Comme nous avons déjà eu l'occasion de vous le préciser de vive voix, la période d'essai de 2 mois, prévue par votre contrat de travail, qui va venir à expiration le ${frDate(e.fin)}, ne nous a pas permis de conclure avec certitude à votre aptitude à remplir les fonctions envisagées.`);
   para(`En conséquence, nous vous confirmons que nous avons décidé de renouveler votre période d'essai pour une nouvelle durée de 2 mois, soit jusqu'au ${frDate(e.nouvelleFin)}.`);
   para("Ce renouvellement interviendra aux conditions prévues pour l'essai initial.");
-  para("Pour l'application de ce renouvellement, nous vous prions de nous donner votre accord sur la présente lettre en y portant, en bas de page, la mention manuscrite « lu et approuvé, bon pour accord » suivie de votre signature, ou en signant la version électronique qui vous sera partagée.");
+  para("Pour l'application de ce renouvellement, nous vous prions de nous donner votre accord sur la présente lettre en y portant, en bas de page, la mention manuscrite « lu et approuvé, bon pour accord » suivie de votre signature.");
   para(`Veuillez agréer, ${civ}, nos sincères salutations.`, font, 11.5, 24);
   droite("LA DIRECTION", bold, 11.5);
   if (tampon && tampon.b64) {
@@ -108,32 +109,11 @@ export default async () => {
         const tampon = await store.get(`asset/tampon-${e.centre}`, { type: "json" });
         const pdf = await lettreRenouvellement(e, tampon);
         const b64 = Buffer.from(pdf).toString("base64");
-        // Demande JARVIS SIGN : signataire unique, la salariée, mention obligatoire.
-        let lien = null;
-        try {
-          const sr = await fetch(site + "/api/sign", {
-            method: "POST",
-            headers: { "content-type": "application/json", "x-sign-code": process.env.SIGN_ADMIN_CODE || "" },
-            body: JSON.stringify({
-              action: "create",
-              title: `Renouvellement période d'essai ${e.nom}`,
-              pdfBase64: b64,
-              fromEmail: dest,
-              mentions: ["Lu et approuvé, bon pour accord"],
-              paraphe: false,
-              signers: [{ name: `${e.civilite} ${e.nom}`, email: "" }],
-            }),
-          });
-          const sd = await sr.json();
-          if (sd.envelope) lien = `${site}/sign/signer.html?id=${sd.envelope.id}&token=${sd.envelope.signers[0].token}`;
-        } catch {}
         sujet = `✍️ À faire signer avant le ${frDate(e.fin)} : renouvellement période d'essai ${e.nom}`;
         html =
           `<p>La période d'essai de <b>${e.civilite} ${e.nom}</b> arrive à expiration le <b>${frDate(e.fin)}</b>.</p>` +
           `<p>La lettre de renouvellement (jusqu'au <b>${frDate(e.nouvelleFin)}</b>), tamponnée, est en pièce jointe. <b>Elle doit être signée par la salariée AVANT le ${frDate(e.fin)}</b>, avec la mention manuscrite « lu et approuvé, bon pour accord » — sans cette signature datée avant l'échéance, le renouvellement n'est pas valable et le CDI devient définitif.</p>` +
-          `<p>Deux façons de faire, au choix :</p>` +
-          `<p>1. Imprimer la pièce jointe et la faire signer sur place (mention manuscrite + signature + date), puis la classer au dossier.</p>` +
-          (lien ? `<p>2. Ou partager ce lien de signature en ligne JARVIS SIGN avec ${e.civilite === "Monsieur" ? "le salarié" : "la salariée"} :<br><a href="${lien}">${lien}</a></p>` : "") +
+          `<p>Marche à suivre : imprimer la pièce jointe en deux exemplaires, la remettre en main propre contre décharge, faire porter la mention manuscrite « lu et approuvé, bon pour accord » suivie de la signature et de la date, puis classer un exemplaire signé au dossier (et en déposer une copie dans Dropbox).</p>` +
           `<p style="color:#888;font-size:12px">Email automatique JARVIS — envoyé une seule fois par échéance, 7 jours avant.</p>`;
         attachment = { name: `Renouvellement période d'essai ${e.nom}.pdf`, content: b64 };
       } else {
