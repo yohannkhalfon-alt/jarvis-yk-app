@@ -455,30 +455,14 @@ function majActions() {
 // ---------- Fins de période d'essai (option F validée par Yohann le 12/12) ----------
 // Tenu à jour par Claude à chaque embauche ; les dates passées disparaissent
 // toutes seules à l'affichage. Rouge < 7 jours, orange < 15 jours.
-const ESSAIS = {
-  argenteuil: [
-    { n: 'Boudjemaa Manel', d: '2026-12-26' },
-    { n: 'Parienti Shirel', d: '2027-01-01' },
-    { n: 'Yalingui Ilian', d: '2027-01-04' },
-    { n: 'Benyoucef Naïm', d: '2027-02-27' },
-  ],
-  annecy: [
-    { n: 'Peyravernay Wendy', d: '2026-12-18' },
-    { n: 'Barbotin Isabelle', d: '2026-12-19' },
-    { n: 'Saidi Inès', d: '2027-01-05', fin: true },
-  ],
-  tremblay: [
-    { n: 'Brahmi Asma', d: '2026-12-22', fin: true },
-  ],
-  antony: [
-    { n: 'Ly Dianaba', d: '2026-12-14' },
-    { n: 'Hemat Stéphanie', d: '2026-12-26' },
-    { n: 'Castronovo Anouche', d: '2027-02-11' },
-  ],
-};
+const ESSAIS_PROMESSE = fetch('essais.json').then(r => r.json()).then(d => d.entries || []).catch(() => []);
+let ESSAIS_DATA = [];
 // fin:true = période déjà renouvelée une fois → décision définitive, pas de renouvellement possible.
 function blocEssais(centreId, isoAuj) {
-  const liste = (ESSAIS[centreId] || []).filter(e => e.d >= isoAuj).sort((a, b) => a.d.localeCompare(b.d));
+  const liste = ESSAIS_DATA
+    .filter(x => x.centre === centreId && x.fin && x.fin >= isoAuj)
+    .map(x => ({ n: joliNom(x.nom), d: x.fin, fin: x.renouvelable === false }))
+    .sort((a, b) => a.d.localeCompare(b.d));
   if (!liste.length) return '';
   const lignes = liste.map(e => {
     const dt = new Date(e.d + 'T12:00:00');
@@ -506,6 +490,7 @@ async function chargerEquipe() {
     let titre = '👥 Équipe du jour';
     if (paris.getDay() === 0) { paris.setDate(paris.getDate() + 1); titre = '👥 Équipe de demain'; }
     const iso = paris.toLocaleDateString('fr-CA');
+    ESSAIS_DATA = await ESSAIS_PROMESSE;
     document.getElementById('eqTitre').textContent = titre + ' — ' +
       paris.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     document.getElementById('eqCards').innerHTML = centres.map(c =>

@@ -1,0 +1,112 @@
+{
+ "entries": [
+  {
+   "centre": "antony",
+   "civilite": "Madame",
+   "nom": "LY Dianaba",
+   "adresse": "5 rue Alexandre Dumas, 92160 Antony",
+   "embauche": "2026-10-15",
+   "fin": "2026-12-14",
+   "renouvelable": true,
+   "nouvelleFin": "2027-02-13"
+  },
+  {
+   "centre": "antony",
+   "civilite": "Madame",
+   "nom": "HEMAT MAGDELEINE Stéphanie",
+   "adresse": "23 rue Henri Rol-Tanguy, apt B103, 91350 Grigny",
+   "embauche": "2026-10-27",
+   "fin": "2026-12-26",
+   "renouvelable": true,
+   "nouvelleFin": "2027-02-25"
+  },
+  {
+   "centre": "antony",
+   "civilite": "Madame",
+   "nom": "CASTRONOVO Anouche",
+   "adresse": "72 rue Roger Salengro, 92160 Antony",
+   "embauche": "2026-12-12",
+   "fin": "2027-02-11",
+   "renouvelable": true,
+   "nouvelleFin": "2027-04-10"
+  },
+  {
+   "centre": "annecy",
+   "civilite": "Madame",
+   "nom": "PEYRAVERNAY Wendy",
+   "adresse": "14 chemin de la Fruitière, 74960 Meythet Annecy",
+   "embauche": "2026-10-19",
+   "fin": "2026-12-18",
+   "renouvelable": true,
+   "nouvelleFin": "2027-02-17"
+  },
+  {
+   "centre": "annecy",
+   "civilite": "Madame",
+   "nom": "BARBOTIN Isabelle",
+   "adresse": "2 bis Auguste Renoir, 74960 Annecy",
+   "embauche": "2026-10-14",
+   "fin": "2026-12-19",
+   "renouvelable": true,
+   "nouvelleFin": "2027-02-18"
+  },
+  {
+   "centre": "annecy",
+   "civilite": "Madame",
+   "nom": "SAIDI Inès",
+   "adresse": "48 bis avenue du Parc des Sports, 74000 Annecy",
+   "embauche": "2026-09-07",
+   "fin": "2027-01-05",
+   "renouvelable": false
+  },
+  {
+   "centre": "argenteuil",
+   "civilite": "Madame",
+   "nom": "BOUDJEMAA Manel",
+   "adresse": "",
+   "embauche": "2026-10-27",
+   "fin": "2026-12-26",
+   "renouvelable": true,
+   "nouvelleFin": "2027-02-25"
+  },
+  {
+   "centre": "argenteuil",
+   "civilite": "Madame",
+   "nom": "PARIENTI Shirel",
+   "adresse": "1 rue Jean-Jacques Rousseau, 95350 Saint-Brice-sous-Forêt",
+   "embauche": "2026-11-02",
+   "fin": "2027-01-01",
+   "renouvelable": true,
+   "nouvelleFin": "2027-02-28"
+  },
+  {
+   "centre": "argenteuil",
+   "civilite": "Monsieur",
+   "nom": "YALINGUI DONGOÏDA Ilian",
+   "adresse": "81B rue du Pont de Créteil, 94100 Saint-Maur-des-Fossés",
+   "embauche": "2026-11-05",
+   "fin": "2027-01-04",
+   "renouvelable": true,
+   "nouvelleFin": "2027-03-03"
+  },
+  {
+   "centre": "argenteuil",
+   "civilite": "Monsieur",
+   "nom": "BENYOUCEF Naïm",
+   "adresse": "4 rue Ampère, 91300 Massy",
+   "embauche": "2026-12-28",
+   "fin": "2027-02-27",
+   "renouvelable": true,
+   "nouvelleFin": "2027-04-26"
+  },
+  {
+   "centre": "tremblay",
+   "civilite": "Madame",
+   "nom": "BRAHMI Asma",
+   "adresse": "2B allée de Béarn, 77410 Claye-Souilly",
+   "embauche": "2026-08-24",
+   "fin": "2026-12-22",
+   "renouvelable": false
+  }
+ ]
+}
