@@ -163,7 +163,10 @@ async function alerterNouveauMedecin(store, resa, objet, origin) {
     const cfg = await lireConfig(store);
     const cleNom = `${resa.nom} ${resa.prenom}`.trim().toLowerCase();
     const cle = resa.rpps || cleNom;
-    let connu = Boolean(vus[cle]) || Boolean((cfg.medecinsCdi || {})[resa.rpps]) || resa.dejaDocs === true;
+    // Reconnaissance par nom de famille : les médecins historiques des
+    // plannings Excel sont pré-remplis sans RPPS, sous la clé "nom:<nom>".
+    const cleFamille = "nom:" + String(resa.nom || "").trim().toLowerCase();
+    let connu = Boolean(vus[cle]) || Boolean(vus[cleNom]) || Boolean(vus[cleFamille]) || Boolean((cfg.medecinsCdi || {})[resa.rpps]) || resa.dejaDocs === true;
     if (!connu) {
       // Filet pour l'historique d'avant le registre : réservations confirmées
       // encore rattachées aux créneaux et offres en place.
@@ -968,6 +971,22 @@ export default async (req) => {
       }
     }
     return json({ ok: true, resultats });
+  }
+
+  // Pré-remplissage du registre des médecins connus (Galaxy/Oplus) :
+  // body.noms = ["SLIMANE", ...] (noms de famille vus dans les plannings).
+  // Idempotent, admin uniquement. Aucune alerte ne partira pour ces noms.
+  if (action === "seed-medecins-vus") {
+    if (!adminOk(req)) return json({ error: "code admin invalide" }, 401);
+    const vus = (await store.get("medecins-vus.json", { type: "json" })) || {};
+    let ajoutes = 0;
+    for (const n of (Array.isArray(body.noms) ? body.noms : []).slice(0, 200)) {
+      const cle = "nom:" + champ(n, 80).trim().toLowerCase();
+      if (cle === "nom:") continue;
+      if (!vus[cle]) { vus[cle] = { nom: champ(n, 80), seed: true, depuis: new Date().toISOString() }; ajoutes++; }
+    }
+    await store.setJSON("medecins-vus.json", vus);
+    return json({ ok: true, ajoutes, total: Object.keys(vus).length });
   }
 
   if (action === "config") {
