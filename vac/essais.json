@@ -6,9 +6,9 @@
    "nom": "LY Dianaba",
    "adresse": "5 rue Alexandre Dumas, 92160 Antony",
    "embauche": "2026-10-15",
-   "fin": "2026-12-14",
-   "renouvelable": true,
-   "nouvelleFin": "2027-02-13"
+   "fin": "2027-02-13",
+   "renouvelable": false,
+   "note": "Renouvelée le 10/12/2026 (signée, via Louise) — décision définitive avant le 13/02/2027"
   },
   {
    "centre": "antony",
