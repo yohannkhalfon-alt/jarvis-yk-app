@@ -12,6 +12,16 @@ let ancre = auj();
 const semUrl = new URLSearchParams(location.search).get("s");
 if (semUrl && /^\d{4}-\d{2}-\d{2}$/.test(semUrl)) ancre = semUrl;
 
+// Maison en haut à gauche : retour à l'écran principal (façade /vac/).
+(function(){
+  const header = document.querySelector("header");
+  if(!header || document.getElementById("home")) return;
+  const a = document.createElement("a");
+  a.id = "home"; a.href = "/vac/"; a.setAttribute("aria-label","Accueil");
+  a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>';
+  header.insertBefore(a, header.firstChild);
+})();
+
 // Barre des centres : depuis n'importe quel planning, basculer vers un autre
 // centre en restant sur la semaine affichée.
 const CENTRES_NAV = { argenteuil:"Argenteuil", annecy:"Annecy", tremblay:"Tremblay", sartrouville:"Sartrouville", antony:"Antony" };
