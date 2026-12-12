@@ -59,3 +59,9 @@ td.nom.rouge{color:var(--red)}
 #maSem .ics{width:100%;border:none;border-radius:9px;padding:10px;background:var(--cyan);color:#04121A;font-weight:800;font-size:13.5px;cursor:pointer}
 tr.moi td{background:rgba(79,216,235,.12)}
 tr.moi td.nom{color:var(--cyan)}
+
+/* ---- Barre des centres : bascule vers un autre centre sur la même semaine ---- */
+#nav-centres{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 12px 10px}
+#nav-centres .nc{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(79,216,235,.05);color:var(--dim);text-decoration:none}
+#nav-centres a.nc:active{background:rgba(79,216,235,.15)}
+#nav-centres .nc.on{background:rgba(79,216,235,.16);color:var(--cyan);border-color:rgba(79,216,235,.55)}
