@@ -7,6 +7,25 @@ const JOURS = ["dim","lun","mar","mer","jeu","ven","sam"];
 const JOURS_LONG = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 const auj = () => new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Paris"})).toLocaleDateString("fr-CA");
 let ancre = auj();
+// Semaine transmise par une autre page centre (?s=AAAA-MM-JJ) : on arrive
+// directement sur la même semaine au lieu de repartir d'aujourd'hui.
+const semUrl = new URLSearchParams(location.search).get("s");
+if (semUrl && /^\d{4}-\d{2}-\d{2}$/.test(semUrl)) ancre = semUrl;
+
+// Barre des centres : depuis n'importe quel planning, basculer vers un autre
+// centre en restant sur la semaine affichée.
+const CENTRES_NAV = { argenteuil:"Argenteuil", annecy:"Annecy", tremblay:"Tremblay", sartrouville:"Sartrouville", antony:"Antony" };
+function majNavCentres(){
+  let nav = document.getElementById("nav-centres");
+  if(!nav){
+    nav = document.createElement("nav"); nav.id = "nav-centres";
+    const sem = document.querySelector(".sem");
+    sem.parentNode.insertBefore(nav, sem);
+  }
+  nav.innerHTML = Object.entries(CENTRES_NAV).map(([id,l]) =>
+    id === CENTRE ? `<span class="nc on">${l}</span>` : `<a class="nc" href="${id}.html?s=${ancre}">${l}</a>`
+  ).join("");
+}
 
 // Orthographes à corriger à l'affichage (les grilles Excel ont parfois des
 // coquilles qu'on ne peut pas éditer d'ici) : ABDELATIF → ABDELLATIF (Antony).
@@ -67,6 +86,7 @@ function rendreDemain(d, demainIso){
   el.innerHTML = "🔔 <b>Demain "+JOURS_LONG[x.wd]+" "+x.j+" "+MOIS[x.m]+" :</b> "+gens.join(" · ");
 }
 async function charger(){
+  majNavCentres();
   const zone = document.getElementById("zone");
   zone.innerHTML = '<div class="etat"><span class="spin"></span> Lecture du planning…</div>';
   try{
