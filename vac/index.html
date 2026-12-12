@@ -452,6 +452,47 @@ function majActions() {
   box.style.display = items.length ? 'block' : 'none';
 }
 
+// ---------- Fins de période d'essai (option F validée par Yohann le 12/12) ----------
+// Tenu à jour par Claude à chaque embauche ; les dates passées disparaissent
+// toutes seules à l'affichage. Rouge < 7 jours, orange < 15 jours.
+const ESSAIS = {
+  argenteuil: [
+    { n: 'Boudjemaa Manel', d: '2026-12-26' },
+    { n: 'Parienti Shirel', d: '2027-01-01' },
+    { n: 'Yalingui Ilian', d: '2027-01-04' },
+    { n: 'Benyoucef Naïm', d: '2027-02-27' },
+  ],
+  annecy: [
+    { n: 'Peyravernay Wendy', d: '2026-12-18' },
+    { n: 'Barbotin Isabelle', d: '2026-12-19' },
+    { n: 'Saidi Inès', d: '2027-01-05', fin: true },
+  ],
+  tremblay: [
+    { n: 'Brahmi Asma', d: '2026-12-22', fin: true },
+  ],
+  antony: [
+    { n: 'Ly Dianaba', d: '2026-12-14' },
+    { n: 'Hemat Stéphanie', d: '2026-12-26' },
+    { n: 'Castronovo Anouche', d: '2027-02-11' },
+  ],
+};
+// fin:true = période déjà renouvelée une fois → décision définitive, pas de renouvellement possible.
+function blocEssais(centreId, isoAuj) {
+  const liste = (ESSAIS[centreId] || []).filter(e => e.d >= isoAuj).sort((a, b) => a.d.localeCompare(b.d));
+  if (!liste.length) return '';
+  const lignes = liste.map(e => {
+    const dt = new Date(e.d + 'T12:00:00');
+    const jours = Math.round((dt - new Date(isoAuj + 'T12:00:00')) / 86400000);
+    const coul = jours < 7 ? '#FF5D6C' : jours < 15 ? '#FFB454' : '';
+    const quand = JOURS_ABR[dt.getDay()].toLowerCase() + ' ' + String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0');
+    return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:11.5px">' +
+      '<b style="' + (coul ? 'color:' + coul : 'color:#C8D6E5;font-weight:600') + '">' + e.n + (e.fin ? ' <i style="font-style:normal;font-size:9px;color:#6B7C93">(dernier délai)</i>' : '') + '</b>' +
+      '<span style="' + (coul ? 'color:' + coul + ';font-weight:700' : 'color:#6B7C93') + '">' + quand + '</span></div>';
+  }).join('');
+  return '<div style="margin-top:7px;padding-top:6px;border-top:1px dashed rgba(79,216,235,.25)">' +
+    '<div style="font-size:10px;color:#6B7C93;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">⏳ Fins de période d’essai</div>' + lignes + '</div>';
+}
+
 // ---------- Équipe du jour : un bandeau par centre, noms en pastilles ----------
 // (ophtalmo en bleu, orthoptistes en cyan, secrétaires en gris, renfort en rouge)
 const CORRECTIONS = [[/\bABDELATIF\b/i, 'ABDELLATIF'], [/\bCHERMERZELIN\b/i, 'CHEMERZELIN']];
@@ -497,7 +538,7 @@ async function chargerEquipe() {
       const ligne = (cls, ic, gens) => gens.length ? '<div class="eqL ' + cls + '">' + ic + ' <span class="lw">' + rend(gens, false) + '</span></div>' : '';
       const lignes = ligne('oph', '🩺', parRole.ophta) + ligne('ort', '👁', parRole.ortho) +
         ligne('sec', '🗂', parRole.secretaire) + ligne('stg', '\u{1F393} <span class="stgl">stagiaires</span>', parRole.stagiaire) + ligne('ren', '⚡', parRole.renfort);
-      zp.innerHTML = lignes || '<span class="eqVide">Fermé — personne au planning ce jour</span>';
+      zp.innerHTML = (lignes || '<span class="eqVide">Fermé — personne au planning ce jour</span>') + blocEssais(c.id, iso);
       // Nom + prénom si la ligne tient en largeur, sinon prénoms seuls (demande Yohann 29/11)
       const parCls = { ort: parRole.ortho, sec: parRole.secretaire, stg: parRole.stagiaire, ren: parRole.renfort };
       for (const el of zp.querySelectorAll('.eqL')) {
