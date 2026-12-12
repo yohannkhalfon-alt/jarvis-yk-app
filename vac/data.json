@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-11T05:34:47Z",
+ "generated_at": "2026-12-12T13:56:26Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
   {
@@ -40,13 +40,6 @@
      "status": "none",
      "hours": null,
      "note": "Papapostolou ABS AR — ouvert dans JARVIS CDD"
-    },
-    {
-     "date": "2027-01-02",
-     "weekday": "samedi",
-     "status": "none",
-     "hours": null,
-     "note": "ouvert dans JARVIS CDD"
     },
     {
      "date": "2027-01-05",
@@ -104,13 +97,14 @@
     "Scan 08/12 : fichier décembre re-modifié le 07/12 — mêmes 2 jours sans ophta (30-31/12). Charakidas couvre désormais ven 11, sam 12, ven 18, sam 19/12 (nouveau). Papapostolou dernier jour le 17/12 (ABS ensuite, retraite 31/12). Aucun sureffectif orthos (2 pile chaque jour).",
     "09/12 : décembre re-déposé, aucun changement — 30-31/12 toujours sans ophta, 2 orthos pile chaque jour, Vigand/Vignang à harmoniser, Beddar (INFOS) absente des grilles",
     "10/12 : re-dépôt nocturne — modifs limitées aux orthos/secrétaires (Benyoucef 28-29/12, Aeshliman sans solde 28-29/12, Parienti arrêt 1 j le 09/12) ; 30-31/12 toujours sans ophta",
-    "11/12 : re-dépôt sans changement ophta — Parienti en arrêt le 09/12 remplacée ponctuellement par Salma Kirra ; en-tête « LUNDI 14/12 C » parasite"
+    "11/12 : re-dépôt sans changement ophta — Parienti en arrêt le 09/12 remplacée ponctuellement par Salma Kirra ; en-tête « LUNDI 14/12 C » parasite",
+    "12/12 : janvier re-déposé — sam 02/01 désormais couvert par TSIOLAKIS ELEFTERIOS (nouvel ophta) ; 05-08/01 toujours sans ophta ; nouveaux ophtas janvier : Pousoulidi Paraskevi (12-14/01), Diafa Aspasia (sem 18 et 25), Kokkinos (30/01) ; février confirmé 0 jour (Diafa mar-jeu toutes semaines) ; ligne Charakidas sem 18-23/01 toujours décalée (sam 23/01 incertain)"
    ],
    "alertes": [],
    "notes_jour": [
-    "🔴 Restent 7 jours : 30-31/12 + sam 02/01 + sem 05-08/01 — ouverts dans JARVIS CDD",
-    "✅ Re-déposé le 10/12 : couverture ophta inchangée, 2 orthos pile chaque jour",
-    "Papapostolou ABS AR les 30-31/12, retraite le 31/12 — aucun remplaçant positionné"
+    "🔴 Restent 6 jours : 30-31/12 + sem 05-08/01 — ouverts dans JARVIS CDD",
+    "✅ Sam 02/01 couvert par un nouvel ophta : Dr Tsiolakis (09H-19H)",
+    "⚠️ Sam 23/01 : ligne Charakidas toujours décalée — couverture incertaine, fichier à corriger"
    ]
   },
   "annecy": {
@@ -130,13 +124,14 @@
     "✅ Semaine du 07/12 couverte par le Dr Karkamani (lun 07 → sam 12/12).",
     "✅ Semaine du 09/11 RÉGLÉE (10/10) : le Dr ZABADANI Kassem couvre lun 09, mar 10, jeu 12, ven 13 et sam 14/11 (9h-19h ; mer 11/11 férié fermé). Plus aucun jour sans ophta à Annecy.",
     "Scan 08/12 : fichier décembre re-modifié le 07/12 — toujours 0 jour sans ophta. Lahmar Rahma retirée d'Annecy (elle couvre Argenteuil 22-26/12 — pas de doublon, jours distincts et hors contrôle IDF de toute façon). Nouvelle alternance : Spinean (sem 1, 4, 5), KARKAMANI sans prénom (07-12/12), POUSOUSLIDI sans prénom (14-19/12 — probablement Dr Pousoulidi de l'annuaire CDD, à confirmer). Poullot congé naissance jusqu'au 13/02 ; Poncet congé parental jusqu'au 19/03/27.",
-    "09/12 : décembre re-déposé, aucun changement — Orgebin un seul samedi (26/12) au lieu de 2 sans ABS posée ; Poullot congé de naissance jusqu'au 13/02/27"
+    "09/12 : décembre re-déposé, aucun changement — Orgebin un seul samedi (26/12) au lieu de 2 sans ABS posée ; Poullot congé de naissance jusqu'au 13/02/27",
+    "12/12 : premier scan ophtas de janvier — 0 jour sans ophta (sem 04 et 25 Spinean, sem 11 et 18 Lahmar Rahma, sam 02/01 Spinean, vendredis fermés) ; orthos janvier réduits à Clark/Sellier/Dupont + Laffon samedis, 24/12 et 30/01 à zéro ortho ; Bonnard partie le 21/12 (STC à vérifier)"
    ],
    "alertes": [],
    "notes_jour": [
-    "✅ Décembre re-confirmé : Karkamani (07-12/12), Pousouslidi (14-19/12), Spinean le reste — 0 jour sans ophta",
-    "⚠️ « Karkamani » et « Pousouslidi » toujours sans prénom — identité à confirmer",
-    "Bouvier « arrêt ? » du 14 au 31/12 ; Bonnard fin de contrat le 21/12 au soir"
+    "✅ Janvier scanné : 0 jour sans ophta — Spinean et Lahmar Rahma en alternance, vendredis fermés",
+    "🔴 Orthos janvier en sous-effectif : souvent 1 seule, sam 30/01 aucune (détail envoyé à Audrey)",
+    "Bouvier « arrêt ? » tout janvier ; Orgebin maternité 02/01-24/04 ; Poullot naissance jusqu'au 13/02"
    ]
   },
   "tremblay": {
@@ -355,13 +350,14 @@
     "Scan 08/12 : fichier décembre re-modifié le 07/12 — toujours 0 jour sans ophta, couverture conforme (Rosati sam 05/12 passé). Incohérence NTOVAS PETROS/PETROV entre semaines 4 et 5. Fabre arrêt 18/11→15/01. Plus aucune cellule ERROR:#NAME? dans ce fichier (l'anomalie connue concerne le fichier FÉVRIER, non re-déposé).",
     "09/12 : décembre re-déposé, 0 jour sans ophta — Rosati apparaît sam 05/12 (passé) ; Fabre arrêt 18/11-15/01 ; Ntovas Petros/Petrov à harmoniser",
     "10/12 : les 3 fichiers Antony re-déposés — février enfin lisible (0 jour sans ophta, 1 ERROR résiduel sem 22-27/02 au motif horaire de Meskini) ; janvier 0 jour (Haffaf Amel 04-07/01, samedis en rotation Amade/Ionita/Kokkinos/Di Clemente/Sol Benbunan) ; mémo mars : ajouter Sol Benbunan 06/03, 20/03 + 17/04",
-    "11/12 : déc et janv re-déposés sans changement — plus aucun ERROR dans les fichiers ; Damdjee arrêt 10-12/12 ; Ntovas Petros/Petrov toujours incohérent ; poste directrice toujours à pourvoir"
+    "11/12 : déc et janv re-déposés sans changement — plus aucun ERROR dans les fichiers ; Damdjee arrêt 10-12/12 ; Ntovas Petros/Petrov toujours incohérent ; poste directrice toujours à pourvoir",
+    "12/12 : déc et janv re-déposés sans changement de couverture ; Benyoucef Naim (ortho Argenteuil lun-mar) apparaît aussi à Antony le sam 26/12, pas de conflit de dates"
    ],
    "alertes": [],
    "notes_jour": [
     "✅ Déc-janv-fév couverts — 0 jour sans ophta",
-    "Fabre : reprise planifiée le 19/01 mais prolongation d'arrêt « ? » — à confirmer",
-    "Agouni « arrêt ? » non confirmé depuis le 10/12 ; STC Bedez à sortir"
+    "Fabre : arrêt « prolongation ? » au 15/01 mais planifiée dès le 19/01 — contradiction à lever",
+    "Agouni « arrêt ? » dès le 07/01 ; poste directrice toujours à pourvoir"
    ]
   }
  }
