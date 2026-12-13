@@ -159,8 +159,17 @@ button.vert{background:var(--ok);color:#04140A}
       enregistrés, Jarvis prépare le Word.</p>
       <div class="ligne">
         <div><label>Type de contrat</label><select id="ct-type" onchange="ctMajType()"></select></div>
-        <div><label>Centre</label><select id="ct-centre"></select></div>
+        <div><label>Centre</label><select id="ct-centre" onchange="ctMajCentre()"></select></div>
       </div>
+      <label>Documents (CNI, carte vitale, diplôme, RPPS, RIB…) : la photo pré-remplit le formulaire</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ghost" onclick="document.getElementById('ct-cam').click()">📷 Prendre une photo</button>
+        <button class="ghost" onclick="document.getElementById('ct-fichiers').click()">📁 Importer</button>
+      </div>
+      <input id="ct-cam" type="file" accept="image/*" capture="environment" style="display:none" onchange="ctAjouterDocs(this.files); this.value=''">
+      <input id="ct-fichiers" type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="ctAjouterDocs(this.files); this.value=''">
+      <div id="ct-docs"></div>
+      <p class="note" id="ct-lecture" style="display:none">🪄 Lecture des documents…</p>
       <div class="ligne">
         <div style="flex:0;min-width:92px"><label>Civilité</label><select id="ct-civ"><option>M.</option><option>Mme</option></select></div>
         <div><label>Nom</label><input id="ct-nom" placeholder="HAMADA"></div>
@@ -196,14 +205,7 @@ button.vert{background:var(--ok);color:#04140A}
       </div>
 
       <label>Note (facultatif)</label><input id="ct-note" placeholder="Infos pour Jarvis / la direction">
-      <label>Documents (CNI, carte vitale, diplôme, RPPS, RIB…) : photo ou fichier</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="ghost" onclick="document.getElementById('ct-cam').click()">📷 Prendre une photo</button>
-        <button class="ghost" onclick="document.getElementById('ct-fichiers').click()">📁 Importer</button>
-      </div>
-      <input id="ct-cam" type="file" accept="image/*" capture="environment" style="display:none" onchange="ctAjouterDocs(this.files); this.value=''">
-      <input id="ct-fichiers" type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="ctAjouterDocs(this.files); this.value=''">
-      <div id="ct-docs"></div>
+      <p class="note">À l'enregistrement, la boîte direction du centre choisi reçoit automatiquement la notification (avec le Word en pièce jointe quand il est généré).</p>
       <div style="margin-top:14px"><button onclick="ctCreer()" id="ct-btn">Enregistrer et générer le contrat</button></div>
       <div id="ct-msg" class="msg"></div>
     </div>
@@ -775,8 +777,17 @@ function ctMajType(){
   if(!t) return;
   document.getElementById("ct-bloc-vacation").style.display = t.gen ? "" : "none";
   const sc = document.getElementById("ct-centre");
-  sc.innerHTML = t.centres.map(k => `<option value="${k}">${CT.centres[k] || k}</option>`).join("");
-  document.getElementById("ct-btn").textContent = t.gen ? "Enregistrer et générer le contrat" : "Enregistrer la demande (Word préparé par Jarvis)";
+  const actuel = sc.value;
+  sc.innerHTML = Object.keys(CT.centres).map(k => `<option value="${k}">${CT.centres[k] || k}</option>`).join("");
+  sc.value = (actuel && CT.centres[actuel]) ? actuel : ((t.genCentres || [])[0] || Object.keys(CT.centres)[0]);
+  ctMajCentre();
+}
+
+function ctMajCentre(){
+  const t = CT?.types?.[document.getElementById("ct-type").value];
+  if(!t) return;
+  const genIci = t.gen && (t.genCentres || []).includes(document.getElementById("ct-centre").value);
+  document.getElementById("ct-btn").textContent = genIci ? "Enregistrer et générer le contrat" : "Enregistrer la demande (Word préparé par Jarvis)";
 }
 
 function ctAjouterDate(){
@@ -815,8 +826,34 @@ async function ctAjouterDocs(fichiers){
     }catch(e){ alert("Fichier illisible : " + f.name); }
   }
   ctAfficherDocs();
+  ctExtraire();
 }
 function ctRetirerDoc(i){ CT_DOCS.splice(i,1); ctAfficherDocs(); }
+
+// Lecture des documents fraîchement ajoutés : pré-remplit les champs encore vides.
+let CT_EXTRAIT = 0;
+async function ctExtraire(){
+  const nouveaux = CT_DOCS.slice(CT_EXTRAIT);
+  if(!nouveaux.length) return;
+  CT_EXTRAIT = CT_DOCS.length;
+  const note = document.getElementById("ct-lecture");
+  note.style.display = ""; note.textContent = "🪄 Lecture des documents…";
+  try{
+    const r = await fetch(API_CT, { method:"POST", headers: entetes(),
+      body: JSON.stringify({ action:"extraire", docs: nouveaux.map(d => ({ nom:d.nom, mime:d.mime, dataBase64:d.dataBase64 })) }) });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || "Erreur");
+    const c = d.champs || {};
+    const ids = { nom:"ct-nom", prenom:"ct-prenom", naissanceDate:"ct-ndate", naissanceLieu:"ct-nlieu", nationalite:"ct-nat", secu:"ct-secu", adresse:"ct-adresse", rpps:"ct-rpps" };
+    const remplis = [];
+    for(const [k, id] of Object.entries(ids)){
+      const el = document.getElementById(id);
+      if(c[k] && (!el.value.trim() || (k === "nationalite" && el.value === "Française"))){ el.value = c[k]; remplis.push(el.previousElementSibling?.textContent || k); }
+    }
+    if(c.civilite){ document.getElementById("ct-civ").value = c.civilite; }
+    note.textContent = remplis.length ? "✅ Pré-rempli depuis les documents : " + remplis.join(", ") + ". Vérifie avant d'enregistrer." : "Documents lus, rien de nouveau à pré-remplir.";
+  }catch(e){ note.textContent = "⚠️ Lecture impossible : " + e.message; }
+}
 function ctAfficherDocs(){
   document.getElementById("ct-docs").innerHTML = CT_DOCS.map((d,i) =>
     `<span class="puce-doc">${d.apercu ? `<img src="${d.apercu}" style="height:34px;border-radius:5px">` : "📄"} ${echap(d.nom)}<button onclick="ctRetirerDoc(${i})">×</button></span>`).join("");
@@ -861,10 +898,12 @@ async function ctCreer(){
     const d = await r.json();
     if(!r.ok) throw new Error(d.error || "Erreur");
     msg.className = "msg ok";
-    if(d.genOk){ msg.textContent = "✅ Demande enregistrée, le contrat Word se télécharge."; telechargerContrat(d.id); }
-    else if(d.genErreur){ msg.className = "msg err"; msg.textContent = "Demande enregistrée mais génération impossible : " + d.genErreur; }
-    else msg.textContent = "✅ Demande enregistrée avec les documents. Jarvis prépare le Word depuis le modèle maison.";
-    CT_DATES = []; CT_DOCS = []; ctAfficherDates(); ctAfficherDocs();
+    const notif = d.notif ? " Notification " + d.notif + "." : "";
+    if(d.genOk){ msg.textContent = "✅ Demande enregistrée, le contrat Word se télécharge." + notif; telechargerContrat(d.id); }
+    else if(d.genErreur){ msg.className = "msg err"; msg.textContent = "Demande enregistrée mais génération impossible : " + d.genErreur + notif; }
+    else msg.textContent = "✅ Demande enregistrée avec les documents. Jarvis prépare le Word depuis le modèle maison." + notif;
+    CT_DATES = []; CT_DOCS = []; CT_EXTRAIT = 0; ctAfficherDates(); ctAfficherDocs();
+    document.getElementById("ct-lecture").style.display = "none";
     for(const id of ["ct-nom","ct-prenom","ct-ndate","ct-nlieu","ct-secu","ct-adresse","ct-rpps","ct-remplace","ct-brut","ct-note"]) document.getElementById(id).value = "";
     chargerContrats();
   }catch(e){ msg.className = "msg err"; msg.textContent = "⚠️ " + e.message; }
