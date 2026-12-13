@@ -384,6 +384,30 @@ export default async (req) => {
     return json({ ok: true, id, genOk, genErreur, notif });
   }
 
+  // Récupère un fichier depuis un lien de partage Dropbox (collé par la direction).
+  if (action === "lienDrop") {
+    let u;
+    try { u = new URL(champ(body.url, 500)); } catch { return json({ error: "lien invalide" }, 400); }
+    if (!/(^|\.)dropbox\.com$|(^|\.)dropboxusercontent\.com$/.test(u.hostname))
+      return json({ error: "ce n'est pas un lien Dropbox" }, 400);
+    u.searchParams.set("dl", "1");
+    try {
+      const r = await fetch(u, { redirect: "follow" });
+      if (!r.ok) throw new Error("Dropbox répond " + r.status);
+      const mime = (r.headers.get("content-type") || "application/octet-stream").split(";")[0].trim();
+      if (mime === "text/html")
+        return json({ error: "ce lien ouvre une page Dropbox, pas un fichier. Dans Dropbox : ouvrir le fichier lui-même, Partager, Copier le lien." }, 400);
+      const buf = Buffer.from(await r.arrayBuffer());
+      if (!buf.length) throw new Error("fichier vide");
+      if (buf.length > MAX_DOC) return json({ error: "fichier trop lourd (4 Mo max)" }, 413);
+      const cd = r.headers.get("content-disposition") || "";
+      const nom = decodeURIComponent((cd.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i) || [])[1] || u.pathname.split("/").pop() || "document");
+      return json({ ok: true, nom: champ(nom, 120), mime: champ(mime, 60), dataBase64: buf.toString("base64") });
+    } catch (e) {
+      return json({ error: "téléchargement impossible : " + String(e.message || e).slice(0, 100) }, 502);
+    }
+  }
+
   if (action === "extraire") {
     const docsIn = Array.isArray(body.docs) ? body.docs : [];
     try {
