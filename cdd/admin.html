@@ -166,6 +166,7 @@ button.vert{background:var(--ok);color:#04140A}
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="ghost" onclick="document.getElementById('ct-cam').click()">📷 Prendre une photo</button>
         <button class="ghost" onclick="document.getElementById('ct-fichiers').click()">📁 Importer</button>
+        <button class="ghost" onclick="ctLienDrop()">🔗 Lien Dropbox</button>
       </div>
       <input id="ct-cam" type="file" accept="image/*" capture="environment" style="display:none" onchange="ctAjouterDocs(this.files); this.value=''">
       <input id="ct-fichiers" type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="ctAjouterDocs(this.files); this.value=''">
@@ -182,7 +183,11 @@ button.vert{background:var(--ok);color:#04140A}
         <div><label>Nationalité</label><input id="ct-nat" value="Française"></div>
       </div>
       <label>N° de sécurité sociale (laisser vide si pas encore reçu)</label><input id="ct-secu" inputmode="numeric">
-      <label>Adresse complète</label><input id="ct-adresse" placeholder="12 rue …, 92160 ANTONY">
+      <label>Adresse (n° et rue)</label><input id="ct-adr1" placeholder="15 chemin de la Justice">
+      <div class="ligne">
+        <div style="flex:0;min-width:130px"><label>Code postal</label><input id="ct-cp" inputmode="numeric" oninput="ctVille(this)"></div>
+        <div><label>Ville (proposée depuis le code postal)</label><input id="ct-ville"></div>
+      </div>
       <label>N° RPPS (orthoptiste / médecin, sinon vide)</label><input id="ct-rpps" inputmode="numeric">
 
       <div id="ct-bloc-vacation">
@@ -755,6 +760,39 @@ function onglet(x){
   if(x === "con") chargerContrats();
 }
 
+// Ville proposée automatiquement depuis le code postal (annuaire officiel des communes)
+let CT_VILLE_AUTO = false;
+async function ctVille(el){
+  el.value = el.value.replace(/\D/g, "").slice(0, 5);
+  if(el.value.length !== 5) return;
+  const ville = document.getElementById("ct-ville");
+  if(ville.value.trim() && !CT_VILLE_AUTO) return; // ne pas écraser une ville tapée à la main
+  try{
+    const r = await fetch("https://geo.api.gouv.fr/communes?codePostal=" + el.value + "&fields=nom");
+    const liste = await r.json();
+    if(Array.isArray(liste) && liste.length){ ville.value = liste[0].nom; CT_VILLE_AUTO = true; }
+  }catch(e){}
+}
+
+// Document récupéré depuis un lien de partage Dropbox collé par la direction
+async function ctLienDrop(){
+  const url = prompt("Colle le lien de partage Dropbox du document (dans Dropbox : ouvrir le fichier, Partager, Copier le lien) :");
+  if(!url) return;
+  if(CT_DOCS.length >= 10){ alert("10 documents maximum."); return; }
+  const note = document.getElementById("ct-lecture");
+  note.style.display = ""; note.textContent = "⬇️ Récupération du fichier Dropbox…";
+  try{
+    const r = await fetch(API_CT, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"lienDrop", url }) });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || "Erreur");
+    const apercu = d.mime.startsWith("image/") && d.dataBase64.length < 400000 ? `data:${d.mime};base64,${d.dataBase64}` : "";
+    CT_DOCS.push({ nom: d.nom, mime: d.mime, dataBase64: d.dataBase64, apercu });
+    ctAfficherDocs();
+    note.textContent = "✅ " + d.nom + " récupéré depuis Dropbox.";
+    ctExtraire();
+  }catch(e){ note.textContent = "⚠️ " + e.message; }
+}
+
 // Date de naissance : on tape les chiffres, les / se placent tout seuls (28112004 → 28/11/2004)
 function ctFmtDate(el){
   const d = el.value.replace(/\D/g, "").slice(0, 8);
@@ -864,13 +902,19 @@ async function ctExtraire(){
     const d = await r.json();
     if(!r.ok) throw new Error(d.error || "Erreur");
     const c = d.champs || {};
-    const ids = { nom:"ct-nom", prenom:"ct-prenom", naissanceDate:"ct-ndate", naissanceLieu:"ct-nlieu", nationalite:"ct-nat", secu:"ct-secu", adresse:"ct-adresse", rpps:"ct-rpps" };
+    const ids = { nom:"ct-nom", prenom:"ct-prenom", naissanceDate:"ct-ndate", naissanceLieu:"ct-nlieu", nationalite:"ct-nat", secu:"ct-secu", rpps:"ct-rpps" };
     const remplis = [];
     for(const [k, id] of Object.entries(ids)){
       const el = document.getElementById(id);
       if(c[k] && (!el.value.trim() || (k === "nationalite" && el.value === "Française"))){ el.value = c[k]; remplis.push(el.previousElementSibling?.textContent || k); }
     }
     if(c.civilite){ document.getElementById("ct-civ").value = c.civilite; }
+    if(c.adresse && !ctAdresse()){
+      const m = c.adresse.match(/^(.*?),?\s*(\d{5})\s+(.+)$/);
+      if(m){ document.getElementById("ct-adr1").value = m[1].trim(); document.getElementById("ct-cp").value = m[2]; document.getElementById("ct-ville").value = m[3].trim(); }
+      else document.getElementById("ct-adr1").value = c.adresse;
+      remplis.push("Adresse");
+    }
     note.textContent = remplis.length ? "✅ Pré-rempli depuis les documents : " + remplis.join(", ") + ". Vérifie avant d'enregistrer." : "Documents lus, rien de nouveau à pré-remplir.";
   }catch(e){ note.textContent = "⚠️ Lecture impossible : " + e.message; }
 }
@@ -883,6 +927,15 @@ async function ctMajMotif(){
   const aucun = document.getElementById("ct-motif").value === "aucun";
   document.getElementById("ct-bloc-remplace").style.display = aucun ? "none" : "";
   if(aucun) document.getElementById("ct-remplace").value = "";
+}
+
+// Adresse complète recomposée depuis les trois champs (ligne 1, code postal, ville)
+function ctAdresse(){
+  const l1 = document.getElementById("ct-adr1").value.trim();
+  const cp = document.getElementById("ct-cp").value.trim();
+  const ville = document.getElementById("ct-ville").value.trim();
+  const l2 = (cp + " " + ville).trim();
+  return l1 && l2 ? l1 + ", " + l2 : l1 || l2;
 }
 
 async function ctCreer(){
@@ -898,7 +951,7 @@ async function ctCreer(){
     naissanceLieu: document.getElementById("ct-nlieu").value,
     nationalite: document.getElementById("ct-nat").value,
     secu: document.getElementById("ct-secu").value,
-    adresse: document.getElementById("ct-adresse").value,
+    adresse: ctAdresse(),
     rpps: document.getElementById("ct-rpps").value,
     remplace: document.getElementById("ct-motif").value === "aucun" ? "" : document.getElementById("ct-remplace").value,
     motifAbsence: document.getElementById("ct-motif").value === "aucun" ? "" : document.getElementById("ct-motif").value,
@@ -924,7 +977,8 @@ async function ctCreer(){
     else msg.textContent = "✅ Demande enregistrée avec les documents. Jarvis prépare le Word depuis le modèle maison." + notif;
     CT_DATES = []; CT_DOCS = []; CT_EXTRAIT = 0; ctAfficherDates(); ctAfficherDocs();
     document.getElementById("ct-lecture").style.display = "none";
-    for(const id of ["ct-nom","ct-prenom","ct-ndate","ct-nlieu","ct-secu","ct-adresse","ct-rpps","ct-remplace","ct-brut","ct-note"]) document.getElementById(id).value = "";
+    for(const id of ["ct-nom","ct-prenom","ct-ndate","ct-nlieu","ct-secu","ct-adr1","ct-cp","ct-ville","ct-rpps","ct-remplace","ct-brut","ct-note"]) document.getElementById(id).value = "";
+    CT_VILLE_AUTO = false;
     chargerContrats();
   }catch(e){ msg.className = "msg err"; msg.textContent = "⚠️ " + e.message; }
   document.getElementById("ct-btn").disabled = false;
