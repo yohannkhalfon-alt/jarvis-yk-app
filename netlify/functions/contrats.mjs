@@ -22,6 +22,11 @@ import { getStore } from "@netlify/blobs";
 import { randomBytes } from "node:crypto";
 import { unzipSync, zipSync } from "fflate";
 import { GABARIT_CDD_ORTHO_ANTO } from "./gabarits-anto.mjs";
+import { TRAMES as TRAMES_ANNECY } from "./trames-annecy.mjs";
+import { TRAMES as TRAMES_ANTONY } from "./trames-antony.mjs";
+import { TRAMES as TRAMES_ARGENTEUIL } from "./trames-argenteuil.mjs";
+import { TRAMES as TRAMES_SARTROUVILLE } from "./trames-sartrouville.mjs";
+import { TRAMES as TRAMES_TREMBLAY } from "./trames-tremblay.mjs";
 import { ASSOS } from "./cdd-contrat.mjs";
 
 const MAX_DOC = 4 * 1024 * 1024;
@@ -44,6 +49,38 @@ const TYPES = {
   cdi_admin:      { label: "CDI Direction / administratif" },
   avenant:        { label: "Avenant à un contrat existant" },
 };
+
+// Trames du cabinet d'avocate par centre (Dropbox CONTRATS AVOCATE, tokenisées).
+// Clés : famille (ex. cdi_secretaire), avec variantes _femme / _homme quand la
+// trame d'origine est genrée. Les clés sans suffixe conviennent aux deux.
+const TRAMES = {
+  annecy: TRAMES_ANNECY, antony: TRAMES_ANTONY, argenteuil: TRAMES_ARGENTEUIL,
+  sartrouville: TRAMES_SARTROUVILLE, tremblay: TRAMES_TREMBLAY,
+};
+
+function tramePour(type, centre, civilite) {
+  const pack = TRAMES[centre] || {};
+  const genre = civilite === "Mme" ? "_femme" : "_homme";
+  return pack[type + genre] || pack[type] || null;
+}
+
+function centresGenerables(type) {
+  const t = TYPES[type] || {};
+  return Object.keys(CENTRES).filter((c) =>
+    (t.gabarit && (t.centres || []).includes(c)) ||
+    Boolean(TRAMES[c][type] || TRAMES[c][type + "_femme"] || TRAMES[c][type + "_homme"]));
+}
+
+// null = Word générable tout de suite ; sinon la raison, affichée à la direction.
+function raisonSansWord(c) {
+  const t = TYPES[c.type] || {};
+  if (t.gabarit && (t.centres || []).includes(c.centre)) return null;
+  if (!tramePour(c.type, c.centre, c.civilite))
+    return "pas encore de modèle automatique pour ce type dans ce centre";
+  if ((c.type === "cdd_ortho" || c.type === "cdd_ophta") && (c.dates || []).length !== 1)
+    return "le modèle de ce centre couvre une seule journée : faire une demande par jour travaillé";
+  return null;
+}
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
@@ -87,6 +124,19 @@ function enLettres(n) {
   return s;
 }
 const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// « 1823.5 » → « 1 823,50 » (format des contrats du cabinet)
+function montantFr(n) {
+  const [ent, dec] = Number(n).toFixed(2).split(".");
+  return ent.replace(/\B(?=(\d{3})+$)/g, " ") + "," + dec;
+}
+// « 1823.03 » → « Mille huit cent vingt-trois euros et trois centimes »
+function eurosLettres(n) {
+  const e = Math.floor(Number(n)), c = Math.round((Number(n) - e) * 100);
+  let s = majuscule(enLettres(e)) + (e > 1 ? " euros" : " euro");
+  if (c) s += " et " + enLettres(c) + (c > 1 ? " centimes" : " centime");
+  return s;
+}
 
 // ---------- dates ----------
 const MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
@@ -132,6 +182,8 @@ export function jetonsCddOrtho(d) {
   const heuresJour = d.hFin - d.hDebut - 1; // 1 h de pause
   const totalHeures = dates.length * heuresJour;
   const net = totalHeures * d.netHoraire;
+  // Grille comptable constatée sur les CDD signés : 275,08 € brut la journée de 9 h.
+  const brutCalc = Math.round((275.08 * totalHeures) / 9 * 100) / 100;
   const [l1, l2, l3] = lignesJours(dates);
   const remplaceFem = !/^M\.?\s/.test(d.remplace);
   const pos = d.positionnement || "8";
@@ -157,7 +209,7 @@ export function jetonsCddOrtho(d) {
     TOTAL_HEURES: String(totalHeures),
     JOURS_L1: l1, JOURS_L2: l2, JOURS_L3: l3,
     HEURES_JOUR: String(heuresJour), H_DEBUT: String(d.hDebut), H_FIN: String(d.hFin),
-    BRUT: d.brut || "XXX [à compléter en chiffres et en lettres]",
+    BRUT: d.brut || `${montantFr(brutCalc)} euros (${eurosLettres(brutCalc)})`,
     NET: String(net),
     NET_LETTRES: majuscule(enLettres(net)) + " euros",
     POSITIONNEMENT: pos,
@@ -171,8 +223,90 @@ export function jetonsCddOrtho(d) {
   };
 }
 
+// Jetons pour les trames du cabinet : un seul jeu couvrant toutes les familles
+// (les jetons fournis en trop sont ignorés ; un jeton manquant ferait échouer la
+// génération, signalée à la création). Aucun XXX : si une donnée manque malgré
+// les contrôles du formulaire, le contrat porte une mention [A COMPLETER] claire.
+function jetonsTrame(d) {
+  const fem = d.civilite === "Mme";
+  const dates = d.dates || [];
+  const premier = dates[0] || d.dateDebut || "";
+  const dernier = dates[dates.length - 1] || premier;
+  const debut = d.dateDebut || premier;
+  const poste = d.type.split("_")[1];
+  const brutM = Number(d.brutMensuel) || 0;
+  const netM = Number(d.netMensuel) || (brutM ? Math.round(brutM * 0.78 * 100) / 100 : 0);
+  const heuresJour = d.type === "cdi_ophta"
+    ? (Number(d.heuresJour) || 9)
+    : Math.max(0, (d.hFin || 0) - (d.hDebut || 0) - 1);
+  const netJour = Number(d.netJour) || (d.netHoraire ? Math.round(heuresJour * d.netHoraire * 100) / 100 : 0);
+  // Grille comptable constatée sur les CDD signés : journée orthoptiste 9 h
+  // Positionnement 8 = 275,08 € brut (identique Tremblay et Argenteuil), prorata horaire.
+  const brutJour = Number(d.brutJour) || Math.round((275.08 * (heuresJour || 9)) / 9 * 100) / 100;
+  const prime = netJour ? Math.round(netJour * 0.1 * 100) / 100 : 0;
+  return {
+    // Identité
+    CIV_LONGUE: fem ? "Madame" : "Monsieur",
+    NOM_PRENOM: `${d.nom} ${d.prenom}`,
+    NOM: d.nom,
+    REF: `${fem ? "Mme" : "M"} ${d.nom} ${d.prenom}`,
+    NAISSANCE_DATE: d.naissanceDate || "[DATE DE NAISSANCE A COMPLETER]",
+    NAISSANCE_LIEU: d.naissanceLieu || "[LIEU DE NAISSANCE A COMPLETER]",
+    NATIONALITE: d.nationalite || "Française",
+    NUM_SECU: d.secu || "[N° DE SECURITE SOCIALE A COMPLETER]",
+    ADRESSE: d.adresse || "[ADRESSE A COMPLETER]",
+    RPPS: d.rpps || "[N° RPPS A COMPLETER]",
+    TITRE_SEJOUR_LIGNE: d.titreSejour || "",
+    // Dates
+    DATE_CONTRAT: dateFr(d.dateContrat || debut || new Date().toISOString().slice(0, 10)),
+    DATE_DEBUT: debut ? dateFr(debut) : "[DATE DE DEBUT A COMPLETER]",
+    PREMIER_JOUR: premier ? dateFr(premier) : "[PREMIER JOUR A COMPLETER]",
+    DERNIER_JOUR: dernier ? dateFr(dernier) : "[DERNIER JOUR A COMPLETER]",
+    JOUR_TRAVAIL: premier ? dateFr(premier) : "[JOUR TRAVAILLE A COMPLETER]",
+    // Rémunération mensuelle (CDI / CDD secrétaire) — net affiché « estimé » dans la trame
+    BRUT_MENSUEL: brutM ? montantFr(brutM) : "[SALAIRE BRUT A COMPLETER]",
+    BRUT_MENSUEL_LETTRES: brutM ? eurosLettres(brutM) : "[salaire brut en lettres à compléter]",
+    NET_MENSUEL: netM ? montantFr(netM) : "[NET A COMPLETER]",
+    NET_MENSUEL_LETTRES: netM ? eurosLettres(netM) : "[net en lettres à compléter]",
+    H_MENSUEL: d.heuresMensuelles || "156",
+    POSITIONNEMENT: d.positionnement || (poste === "ortho" ? "8" : "4"),
+    // Vacations / journée
+    HEURES_JOUR: String(heuresJour || 9),
+    H_DEBUT: String(d.hDebut ?? 9), H_FIN: String(d.hFin ?? 19),
+    H_DEBUT_CHIFFRE: String(d.hDebut ?? 9), H_FIN_CHIFFRE: String(d.hFin ?? 19),
+    H_PAUSE: "1",
+    H_PRISE_EFFET: String(d.hDebut ?? 9),
+    NET_JOUR: netJour ? montantFr(netJour) : "[NET DE LA JOURNEE A COMPLETER]",
+    NET_JOUR_LETTRES: netJour ? eurosLettres(netJour) : "[net en lettres à compléter]",
+    MONTANT_JOUR: brutJour ? montantFr(brutJour) : "[MONTANT A COMPLETER PAR LA COMPTABILITE]",
+    MONTANT_JOUR_LETTRES: brutJour ? eurosLettres(brutJour) : "[montant en lettres à compléter]",
+    PRIME_PRECARITE: prime ? montantFr(prime) : "[PRIME DE PRECARITE A COMPLETER]",
+    PRIME_PRECARITE_LETTRES: prime ? eurosLettres(prime) : "[prime en lettres à compléter]",
+    // Remplacement (CDD ortho / ophta une journée)
+    REMPLACE_REF: d.remplace || "[SALARIE(E) REMPLACE(E) A COMPLETER]",
+    REMPLACE_STATUT: "Orthoptiste",
+    REMPLACE_POS: d.positionnement || "8",
+    // CDI ophtalmologue
+    QUALIFICATION: d.qualification || "Ophtalmologie",
+    DIPLOME: d.diplome || "[DIPLOME A COMPLETER]",
+    DIPLOME_DATE: d.diplomeDate || "[DATE DU DIPLOME A COMPLETER]",
+    DIPLOME_LIEU: d.diplomeLieu || "[LIEU DU DIPLOME A COMPLETER]",
+    ORDRE_DEPT: d.ordreDept || "[DEPARTEMENT DE L'ORDRE A COMPLETER]",
+    MOTIF_ACCROISSEMENT: d.motifAccroissement || "[MOTIF D'ACCROISSEMENT A COMPLETER]",
+  };
+}
+
+export function genererContrat(c) {
+  const t = TYPES[c.type] || {};
+  if (t.gabarit && (t.centres || []).includes(c.centre))
+    return genererDocx(GABARIT_CDD_ORTHO_ANTO, jetonsCddOrtho(c));
+  return genererDocx(tramePour(c.type, c.centre, c.civilite), jetonsTrame(c));
+}
+
 const jjmmaaaa = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
 function nomFichierContrat(c) {
+  if (c.type.startsWith("cdi"))
+    return `CDI ${c.nom} ${c.prenom}${c.dateDebut ? " " + jjmmaaaa(c.dateDebut) : ""}.docx`;
   return `CDD ${c.nom} ${c.prenom} ${jjmmaaaa(c.dates[0])} au ${jjmmaaaa(c.dates[c.dates.length - 1])}.docx`;
 }
 
@@ -192,8 +326,12 @@ async function notifierCentre(store, c, t, docxBuf) {
       `<p><b>${echapHtml(t.label)}</b> à ${echapHtml(CENTRES[c.centre] || c.centre)}<br>Salarié(e) : <b>${echapHtml(qui)}</b></p>`,
     ];
     if (c.dates?.length)
-      lignes.push(`<p>Jours : ${c.dates.map(dateFr).join(", ")}<br>Horaires : ${c.hDebut}h à ${c.hFin}h (1 h de pause déduite)<br>Net horaire : ${c.netHoraire} €</p>`);
-    if (t.gabarit)
+      lignes.push(`<p>Jours : ${c.dates.map(dateFr).join(", ")}<br>Horaires : ${c.hDebut}h à ${c.hFin}h (1 h de pause déduite)${c.netHoraire ? `<br>Net horaire : ${c.netHoraire} €` : ""}</p>`);
+    if (c.dateDebut || c.brutMensuel || c.netJour)
+      lignes.push(`<p>${[c.dateDebut ? `Début : ${dateFr(c.dateDebut)}` : "", c.brutMensuel ? `Salaire mensuel brut : ${montantFr(c.brutMensuel)} €` : "", c.netJour ? `Net par jour : ${montantFr(c.netJour)} €` : ""].filter(Boolean).join("<br>")}</p>`);
+    if (c.motifAccroissement)
+      lignes.push(`<p>Motif (accroissement temporaire d'activité) : ${echapHtml(c.motifAccroissement)}</p>`);
+    if (t.gabarit || c.remplace)
       lignes.push(`<p>Motif : ${c.remplace ? `remplacement de ${echapHtml(c.remplace)} (${echapHtml(c.motifAbsence || "congés maladie")})` : "aucun motif"}</p>`);
     if (c.note) lignes.push(`<p>Note : ${echapHtml(c.note)}</p>`);
     lignes.push(`<p>${(c.docs || []).length} document(s) joint(s) à la demande, consultables dans l'admin (onglet Contrats).</p>`);
@@ -289,16 +427,54 @@ function validerDemande(body) {
     brut: champ(body.brut, 120),
     dateContrat: /^\d{4}-\d{2}-\d{2}$/.test(String(body.dateContrat || "")) ? body.dateContrat : "",
     note: champ(body.note, 400),
+    // Champs des contrats depuis les trames du cabinet
+    dateDebut: /^\d{4}-\d{2}-\d{2}$/.test(String(body.dateDebut || "")) ? body.dateDebut : "",
+    brutMensuel: Math.max(0, Number(body.brutMensuel) || 0),
+    netMensuel: Math.max(0, Number(body.netMensuel) || 0),
+    heuresMensuelles: champ(body.heuresMensuelles, 10),
+    netJour: Math.max(0, Number(body.netJour) || 0),
+    brutJour: Math.max(0, Number(body.brutJour) || 0),
+    heuresJour: Math.max(0, Number(body.heuresJour) || 0),
+    motifAccroissement: champ(body.motifAccroissement, 300),
+    qualification: champ(body.qualification, 80),
+    diplome: champ(body.diplome, 160),
+    diplomeDate: champ(body.diplomeDate, 20),
+    diplomeLieu: champ(body.diplomeLieu, 80),
+    ordreDept: champ(body.ordreDept, 60),
+    titreSejour: champ(body.titreSejour, 160),
   };
   if (!d.nom || !d.prenom) return { error: "nom et prénom obligatoires" };
   const t = TYPES[type];
-  if (t.gabarit) {
+  const viaGabarit = Boolean(t.gabarit) && (t.centres || []).includes(centre);
+  const viaTrame = !viaGabarit && Boolean(tramePour(type, centre, d.civilite));
+  if (viaGabarit) {
     if (!d.dates.length) return { error: "au moins une date de travail" };
     if (d.hFin <= d.hDebut + 1) return { error: "horaires invalides" };
     // motif de remplacement facultatif : sans salarié(e) remplacé(e), le contrat omet la clause
     if (!d.netHoraire) return { error: "taux horaire net obligatoire" };
-    // centre hors gabarit : la demande est acceptée, le Word est préparé par Jarvis
+  } else if (viaTrame) {
+    // Tout ce que le contrat affiche doit être saisi : plus de champs à compléter à la main.
+    if (type === "cdd_ortho" || type === "cdd_ophta") {
+      if (!d.dates.length) return { error: "au moins une date de travail" };
+      if (d.hFin <= d.hDebut + 1) return { error: "horaires invalides" };
+      if (!d.remplace) return { error: "salarié(e) remplacé(e) obligatoire pour ce CDD" };
+      if (type === "cdd_ophta" && !d.netJour && !d.netHoraire) return { error: "net de la journée (ou net horaire) obligatoire" };
+    }
+    if (type === "cdd_secretaire") {
+      if (!d.dates.length) return { error: "période du CDD obligatoire (premier et dernier jour)" };
+      if (!d.brutMensuel) return { error: "salaire mensuel brut obligatoire" };
+      if (!d.motifAccroissement) return { error: "motif d'accroissement d'activité obligatoire" };
+    }
+    if (type === "cdi_secretaire" || type === "cdi_ortho") {
+      if (!d.dateDebut) return { error: "date de début du CDI obligatoire" };
+      if (!d.brutMensuel) return { error: "salaire mensuel brut obligatoire" };
+    }
+    if (type === "cdi_ophta") {
+      if (!d.dateDebut) return { error: "date de début du CDI obligatoire" };
+      if (!d.netJour) return { error: "rémunération nette par jour obligatoire" };
+    }
   }
+  // combinaison sans modèle : la demande est acceptée, le Word est préparé par Jarvis
   return { d };
 }
 
@@ -317,7 +493,10 @@ export default async (req) => {
         if (c) demandes.push(c);
       }
       demandes.sort((a, b) => (b.creeLe || "").localeCompare(a.creeLe || ""));
-      const types = Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, { label: v.label, gen: Boolean(v.gabarit), genCentres: v.gabarit ? (v.centres || Object.keys(CENTRES)) : [] }]));
+      const types = Object.fromEntries(Object.entries(TYPES).map(([k, v]) => {
+        const gcs = centresGenerables(k);
+        return [k, { label: v.label, gen: gcs.length > 0, genCentres: gcs }];
+      }));
       return json({ demandes, types, centres: CENTRES });
     }
 
@@ -325,11 +504,11 @@ export default async (req) => {
     if (docxId) {
       const c = await store.get(`contrat/${champ(docxId, 40)}.json`, { type: "json" });
       if (!c) return json({ error: "demande introuvable" }, 404);
-      const t = TYPES[c.type];
-      if (!t?.gabarit || (t.centres && !t.centres.includes(c.centre)))
-        return json({ error: "Pas encore de gabarit automatique pour ce type dans ce centre. La demande et les documents sont enregistrés : Jarvis prépare le Word depuis le modèle maison." }, 400);
+      const raison = raisonSansWord(c);
+      if (raison)
+        return json({ error: `Pas de Word automatique : ${raison}. La demande et les documents restent enregistrés : Jarvis prépare le Word depuis le modèle maison.` }, 400);
       try {
-        const buf = genererDocx(GABARIT_CDD_ORTHO_ANTO, jetonsCddOrtho(c));
+        const buf = genererContrat(c);
         const nomFichier = nomFichierContrat(c);
         return new Response(buf, { headers: {
           "content-type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -374,10 +553,10 @@ export default async (req) => {
     const demande = { ...d, id, docs, creeLe: new Date().toISOString() };
     // Vérifie la génération tout de suite pour signaler un souci à la création.
     const t = TYPES[d.type];
-    const genPossible = Boolean(t.gabarit) && (!t.centres || t.centres.includes(d.centre));
+    const genPossible = !raisonSansWord(demande);
     let genOk = false, genErreur = "", docxBuf = null;
     if (genPossible) {
-      try { docxBuf = genererDocx(GABARIT_CDD_ORTHO_ANTO, jetonsCddOrtho(demande)); genOk = true; }
+      try { docxBuf = genererContrat(demande); genOk = true; }
       catch (e) { genErreur = e.message; }
     }
     await store.setJSON(`contrat/${id}.json`, demande);
