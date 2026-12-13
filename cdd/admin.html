@@ -755,6 +755,11 @@ function onglet(x){
   if(x === "con") chargerContrats();
 }
 
+// Ouverture directe du bon onglet depuis la barre commune (#contrats / #vacations)
+function ongletDepuisHash(){ onglet(location.hash === "#contrats" ? "con" : "vac"); }
+window.addEventListener("hashchange", ongletDepuisHash);
+if(location.hash === "#contrats") setTimeout(ongletDepuisHash, 0);
+
 // ---------- Contrats ----------
 const API_CT = "/api/contrats";
 let CT = null, CT_DATES = [], CT_DOCS = [];
