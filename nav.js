@@ -12,12 +12,17 @@
       '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/>' },
     { libelle: 'Photo → PDF', href: '/sign/scan.html', prefixes: ['/sign/scan'], icone:
       '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>' },
-    { libelle: 'CDD', href: '/cdd/admin.html', prefixes: ['/cdd/'], icone:
-      '<path d="M20 7h-4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M10 7V5h4v2"/>' },
+    { libelle: 'Générer contrat', href: '/cdd/admin.html#contrats', prefixes: ['/cdd/'], hash: '#contrats', icone:
+      '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>' },
+    { libelle: 'Diffusion · Admin', href: '/cdd/admin.html#vacations', prefixes: ['/cdd/'], hashNot: '#contrats', icone:
+      '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>' },
   ];
 
   const ici = location.pathname.replace(/\/index\.html$/, '/');
-  const actif = (o) => (o.exact ? ici === o.href : o.prefixes.some((p) => ici.startsWith(p)));
+  const actif = (o) =>
+    (o.exact ? ici === o.href : o.prefixes.some((p) => ici.startsWith(p))) &&
+    (o.hash === undefined || location.hash === o.hash) &&
+    (o.hashNot === undefined || location.hash !== o.hashNot);
   // « Signature » ne doit pas s'allumer quand on est sur Photo → PDF.
   const surScan = ici.startsWith('/sign/scan');
 
@@ -55,12 +60,17 @@
 
   const nav = document.createElement('nav');
   nav.className = 'jarvis-nav';
-  nav.innerHTML = ONGLETS.map((o) => {
-    const est = o.libelle === 'Signature' ? (actif(o) && !surScan) : actif(o);
-    return '<a href="' + o.href + '"' + (est ? ' class="actif"' : '') + '>' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-      'stroke-linecap="round" stroke-linejoin="round">' + o.icone + '</svg>' + o.libelle + '</a>';
-  }).join('');
+  const rendre = () => {
+    nav.innerHTML = ONGLETS.map((o) => {
+      const est = o.libelle === 'Signature' ? (actif(o) && !surScan) : actif(o);
+      return '<a href="' + o.href + '"' + (est ? ' class="actif"' : '') + '>' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round">' + o.icone + '</svg>' + o.libelle + '</a>';
+    }).join('');
+  };
+  rendre();
+  // Les deux onglets de l'admin partagent la page : l'actif suit le hash.
+  window.addEventListener('hashchange', rendre);
 
   const poser = () => {
     if (document.querySelector('.jarvis-nav')) return;
