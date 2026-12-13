@@ -177,8 +177,8 @@ button.vert{background:var(--ok);color:#04140A}
 
       <div id="ct-bloc-vacation">
         <div class="ligne">
-          <div><label>Remplace (motif du CDD)</label><input id="ct-remplace" placeholder="Mme FABRE Caroline"></div>
-          <div><label>Absence pour</label><select id="ct-motif"><option>congés maladie</option><option>congés payés</option><option>congé maternité</option><option>congé sans solde</option></select></div>
+          <div><label>Motif du CDD</label><select id="ct-motif" onchange="ctMajMotif()"><option>congés maladie</option><option>congés payés</option><option>congé maternité</option><option>congé sans solde</option><option value="aucun">aucun motif</option></select></div>
+          <div id="ct-bloc-remplace"><label>Remplace</label><input id="ct-remplace" placeholder="Mme FABRE Caroline"></div>
           <div style="flex:0;min-width:110px"><label>Positionnement</label><input id="ct-pos" value="8"></div>
         </div>
         <div class="ligne">
@@ -822,6 +822,12 @@ function ctAfficherDocs(){
     `<span class="puce-doc">${d.apercu ? `<img src="${d.apercu}" style="height:34px;border-radius:5px">` : "📄"} ${echap(d.nom)}<button onclick="ctRetirerDoc(${i})">×</button></span>`).join("");
 }
 
+async function ctMajMotif(){
+  const aucun = document.getElementById("ct-motif").value === "aucun";
+  document.getElementById("ct-bloc-remplace").style.display = aucun ? "none" : "";
+  if(aucun) document.getElementById("ct-remplace").value = "";
+}
+
 async function ctCreer(){
   const msg = document.getElementById("ct-msg");
   const corps = {
@@ -837,8 +843,8 @@ async function ctCreer(){
     secu: document.getElementById("ct-secu").value,
     adresse: document.getElementById("ct-adresse").value,
     rpps: document.getElementById("ct-rpps").value,
-    remplace: document.getElementById("ct-remplace").value,
-    motifAbsence: document.getElementById("ct-motif").value,
+    remplace: document.getElementById("ct-motif").value === "aucun" ? "" : document.getElementById("ct-remplace").value,
+    motifAbsence: document.getElementById("ct-motif").value === "aucun" ? "" : document.getElementById("ct-motif").value,
     positionnement: document.getElementById("ct-pos").value,
     dates: CT_DATES,
     hDebut: Number(document.getElementById("ct-hdeb").value),
