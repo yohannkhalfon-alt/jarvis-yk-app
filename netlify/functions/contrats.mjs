@@ -304,7 +304,8 @@ function validerDemande(body) {
 
 export default async (req) => {
   const url = new URL(req.url);
-  const store = getStore("cdd");
+  let _store = null;
+  const store = new Proxy({}, { get: (_, p) => { _store ||= getStore("cdd"); return _store[p].bind(_store); } });
   if (!adminOk(req)) return json({ error: "code admin invalide" }, 401);
 
   if (req.method === "GET") {
@@ -399,9 +400,29 @@ export default async (req) => {
         return json({ error: "ce lien ouvre une page Dropbox, pas un fichier. Dans Dropbox : ouvrir le fichier lui-même, Partager, Copier le lien." }, 400);
       const buf = Buffer.from(await r.arrayBuffer());
       if (!buf.length) throw new Error("fichier vide");
-      if (buf.length > MAX_DOC) return json({ error: "fichier trop lourd (4 Mo max)" }, 413);
       const cd = r.headers.get("content-disposition") || "";
       const nom = decodeURIComponent((cd.match(/filename\*?=(?:UTF-8''|")?([^";]+)/i) || [])[1] || u.pathname.split("/").pop() || "document");
+      // Lien vers un DOSSIER Dropbox : arrive en .zip, on en sort les images et PDF.
+      if (mime === "application/zip" || mime === "application/x-zip-compressed" || /\.zip$/i.test(nom)) {
+        if (buf.length > 20 * 1024 * 1024) return json({ error: "dossier trop lourd (20 Mo max)" }, 413);
+        const MIMES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", pdf: "application/pdf" };
+        let entrees;
+        try { entrees = unzipSync(new Uint8Array(buf)); } catch { return json({ error: "archive Dropbox illisible" }, 400); }
+        const docs = [], ignores = [];
+        for (const [chemin, data] of Object.entries(entrees)) {
+          const base = chemin.split("/").pop();
+          if (!base || chemin.includes("__MACOSX") || base.startsWith("._") || !data.length) continue;
+          const ext = (base.split(".").pop() || "").toLowerCase();
+          if (!MIMES[ext]) { ignores.push(base); continue; }
+          if (data.length > MAX_DOC) { ignores.push(base + " (plus de 4 Mo)"); continue; }
+          if (docs.length >= 6) { ignores.push(base + " (6 documents max)"); continue; }
+          docs.push({ nom: champ(base, 120), mime: MIMES[ext], dataBase64: Buffer.from(data).toString("base64") });
+        }
+        if (!docs.length)
+          return json({ error: "aucune image ni PDF lisible dans ce dossier Dropbox" + (ignores.length ? ` (ignorés : ${ignores.slice(0, 5).join(", ")})` : "") }, 400);
+        return json({ ok: true, docs, ignores: ignores.slice(0, 8) });
+      }
+      if (buf.length > MAX_DOC) return json({ error: "fichier trop lourd (4 Mo max)" }, 413);
       return json({ ok: true, nom: champ(nom, 120), mime: champ(mime, 60), dataBase64: buf.toString("base64") });
     } catch (e) {
       return json({ error: "téléchargement impossible : " + String(e.message || e).slice(0, 100) }, 502);
