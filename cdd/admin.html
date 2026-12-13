@@ -196,6 +196,7 @@ button.vert{background:var(--ok);color:#04140A}
           <div id="ct-bloc-remplace"><label>Remplace</label><input id="ct-remplace" placeholder="Mme FABRE Caroline"></div>
           <div style="flex:0;min-width:110px"><label>Positionnement</label><input id="ct-pos" value="8"></div>
         </div>
+        <p class="note" id="ct-note-1j" style="display:none">Avec le modèle de ce centre, une demande couvre une seule journée : refaire une demande pour chaque jour travaillé.</p>
         <div class="ligne">
           <div><label>Ajouter un jour travaillé</label><input id="ct-date" type="date"></div>
           <div style="flex:0"><button class="ghost" onclick="ctAjouterDate()">+ Jour</button></div>
@@ -207,7 +208,45 @@ button.vert{background:var(--ok);color:#04140A}
           <div><label>Net de l'heure (€)</label><input id="ct-net" type="number" value="30" min="0" step="0.5"></div>
         </div>
         <p class="note" id="ct-calc"></p>
-        <label>Brut (vide = « XXX à compléter », rempli après retour du comptable)</label><input id="ct-brut">
+        <div id="ct-bloc-brutlibre"><label>Brut (vide = calculé depuis le net, net = 78 % du brut)</label><input id="ct-brut"></div>
+        <div id="ct-bloc-brutjour" style="display:none"><label>Brut de la journée en € (vide = grille : 275,08 pour 9 h en Positionnement 8, prorata selon les heures)</label><input id="ct-brutjour" type="number" min="0" step="0.01" placeholder="275.08"></div>
+      </div>
+
+      <div id="ct-bloc-accroissement" style="display:none">
+        <div class="ligne">
+          <div><label>Premier jour</label><input id="ct-du" type="date"></div>
+          <div><label>Dernier jour</label><input id="ct-au" type="date"></div>
+          <div style="flex:0;min-width:130px"><label>Arrivée le 1er jour (h)</label><input id="ct-hacc" type="number" value="9" min="0" max="22"></div>
+        </div>
+        <label>Motif de l'accroissement temporaire d'activité (repris tel quel dans le contrat)</label><input id="ct-motifacc" placeholder="ex. hausse temporaire d'activité liée à l'ouverture de créneaux supplémentaires">
+      </div>
+
+      <div id="ct-bloc-cdi" style="display:none">
+        <div class="ligne">
+          <div><label>Date de début du CDI</label><input id="ct-debut" type="date"></div>
+        </div>
+      </div>
+
+      <div id="ct-bloc-mensuel" style="display:none">
+        <div class="ligne">
+          <div><label>Salaire mensuel brut (€)</label><input id="ct-brutm" type="number" min="0" step="0.01" placeholder="1823.03"></div>
+          <div><label>Net mensuel (€, vide = estimé)</label><input id="ct-netm" type="number" min="0" step="0.01"></div>
+          <div style="flex:0;min-width:110px"><label>Positionnement</label><input id="ct-posm" value="4"></div>
+        </div>
+      </div>
+
+      <div id="ct-bloc-cdiophta" style="display:none">
+        <div class="ligne">
+          <div><label>Rémunération nette par jour (€)</label><input id="ct-netjour" type="number" min="0" step="0.01"></div>
+          <div style="flex:0;min-width:120px"><label>Heures par jour</label><input id="ct-hjour" type="number" value="9" min="1" max="12"></div>
+          <div><label>Qualification</label><input id="ct-qualif" value="Ophtalmologie"></div>
+        </div>
+        <div class="ligne">
+          <div><label>Diplôme</label><input id="ct-diplome" placeholder="Doctorat d'Etat en médecine"></div>
+          <div style="flex:0;min-width:140px"><label>Obtenu le</label><input id="ct-dipdate" placeholder="12/06/2015"></div>
+          <div><label>À</label><input id="ct-diplieu" placeholder="Paris"></div>
+        </div>
+        <label>Conseil de l'Ordre (département, ex. « des Hauts-de-Seine »)</label><input id="ct-ordredept" placeholder="des Hauts-de-Seine">
       </div>
 
       <label>Note (facultatif)</label><input id="ct-note" placeholder="Infos pour Jarvis / la direction">
@@ -840,7 +879,14 @@ function ctMajType(){
   document.getElementById("ct-bloc-poste").style.display = document.getElementById("ct-nature").value === "avenant" ? "none" : "";
   const t = CT?.types?.[ctTypeCle()];
   if(!t) return;
-  document.getElementById("ct-bloc-vacation").style.display = t.gen ? "" : "none";
+  const cle = ctTypeCle();
+  const aff = (id, v) => { document.getElementById(id).style.display = v ? "" : "none"; };
+  aff("ct-bloc-vacation", cle === "cdd_ortho" || cle === "cdd_ophta");
+  aff("ct-bloc-accroissement", cle === "cdd_secretaire");
+  aff("ct-bloc-cdi", cle === "cdi_secretaire" || cle === "cdi_ortho" || cle === "cdi_ophta");
+  aff("ct-bloc-mensuel", cle === "cdd_secretaire" || cle === "cdi_secretaire" || cle === "cdi_ortho");
+  aff("ct-bloc-cdiophta", cle === "cdi_ophta");
+  document.getElementById("ct-posm").value = cle === "cdi_ortho" ? "8" : "4";
   const sc = document.getElementById("ct-centre");
   const actuel = sc.value;
   sc.innerHTML = Object.keys(CT.centres).map(k => `<option value="${k}">${CT.centres[k] || k}</option>`).join("");
@@ -851,7 +897,12 @@ function ctMajType(){
 function ctMajCentre(){
   const t = CT?.types?.[ctTypeCle()];
   if(!t) return;
-  const genIci = t.gen && (t.genCentres || []).includes(document.getElementById("ct-centre").value);
+  const cle = ctTypeCle(), centre = document.getElementById("ct-centre").value;
+  const genIci = t.gen && (t.genCentres || []).includes(centre);
+  const gabaritAntony = cle === "cdd_ortho" && centre === "antony";
+  document.getElementById("ct-bloc-brutlibre").style.display = gabaritAntony ? "" : "none";
+  document.getElementById("ct-bloc-brutjour").style.display = (cle === "cdd_ortho" && !gabaritAntony) ? "" : "none";
+  document.getElementById("ct-note-1j").style.display = ((cle === "cdd_ortho" || cle === "cdd_ophta") && !gabaritAntony && genIci) ? "" : "none";
   document.getElementById("ct-btn").textContent = genIci ? "Enregistrer et générer le contrat" : "Enregistrer la demande (Word préparé par Jarvis)";
 }
 
@@ -947,9 +998,17 @@ function ctAdresse(){
 
 async function ctCreer(){
   const msg = document.getElementById("ct-msg");
+  const cle = ctTypeCle();
+  const vac = cle === "cdd_ortho" || cle === "cdd_ophta";
+  let dates = CT_DATES;
+  if(cle === "cdd_secretaire"){
+    const du = document.getElementById("ct-du").value, au = document.getElementById("ct-au").value;
+    dates = [...new Set([du, au].filter(Boolean))].sort();
+  }
+  const num = (id) => Number(document.getElementById(id).value) || 0;
   const corps = {
     action: "creer",
-    type: ctTypeCle(),
+    type: cle,
     centre: document.getElementById("ct-centre").value,
     civilite: document.getElementById("ct-civ").value,
     nom: document.getElementById("ct-nom").value,
@@ -962,12 +1021,24 @@ async function ctCreer(){
     rpps: document.getElementById("ct-rpps").value,
     remplace: document.getElementById("ct-motif").value === "aucun" ? "" : document.getElementById("ct-remplace").value,
     motifAbsence: document.getElementById("ct-motif").value === "aucun" ? "" : document.getElementById("ct-motif").value,
-    positionnement: document.getElementById("ct-pos").value,
-    dates: CT_DATES,
-    hDebut: Number(document.getElementById("ct-hdeb").value),
-    hFin: Number(document.getElementById("ct-hfin").value),
-    netHoraire: Number(document.getElementById("ct-net").value),
+    positionnement: (vac ? document.getElementById("ct-pos") : document.getElementById("ct-posm")).value,
+    dates,
+    hDebut: vac ? num("ct-hdeb") : (cle === "cdd_secretaire" ? num("ct-hacc") || 9 : 9),
+    hFin: vac ? num("ct-hfin") : 19,
+    netHoraire: vac ? num("ct-net") : 0,
     brut: document.getElementById("ct-brut").value,
+    brutJour: num("ct-brutjour"),
+    dateDebut: document.getElementById("ct-debut").value,
+    brutMensuel: num("ct-brutm"),
+    netMensuel: num("ct-netm"),
+    motifAccroissement: document.getElementById("ct-motifacc").value,
+    netJour: cle === "cdi_ophta" ? num("ct-netjour") : 0,
+    heuresJour: cle === "cdi_ophta" ? num("ct-hjour") : 0,
+    qualification: document.getElementById("ct-qualif").value,
+    diplome: document.getElementById("ct-diplome").value,
+    diplomeDate: document.getElementById("ct-dipdate").value,
+    diplomeLieu: document.getElementById("ct-diplieu").value,
+    ordreDept: document.getElementById("ct-ordredept").value,
     note: document.getElementById("ct-note").value,
     docs: CT_DOCS.map(d => ({ nom: d.nom, mime: d.mime, dataBase64: d.dataBase64 })),
   };
@@ -984,7 +1055,7 @@ async function ctCreer(){
     else msg.textContent = "✅ Demande enregistrée avec les documents. Jarvis prépare le Word depuis le modèle maison." + notif;
     CT_DATES = []; CT_DOCS = []; CT_EXTRAIT = 0; ctAfficherDates(); ctAfficherDocs();
     document.getElementById("ct-lecture").style.display = "none";
-    for(const id of ["ct-nom","ct-prenom","ct-ndate","ct-nlieu","ct-secu","ct-adr1","ct-cp","ct-ville","ct-rpps","ct-remplace","ct-brut","ct-note"]) document.getElementById(id).value = "";
+    for(const id of ["ct-nom","ct-prenom","ct-ndate","ct-nlieu","ct-secu","ct-adr1","ct-cp","ct-ville","ct-rpps","ct-remplace","ct-brut","ct-note","ct-debut","ct-brutm","ct-netm","ct-motifacc","ct-du","ct-au","ct-netjour","ct-brutjour","ct-diplome","ct-dipdate","ct-diplieu","ct-ordredept"]) document.getElementById(id).value = "";
     CT_VILLE_AUTO = false;
     chargerContrats();
   }catch(e){ msg.className = "msg err"; msg.textContent = "⚠️ " + e.message; }
