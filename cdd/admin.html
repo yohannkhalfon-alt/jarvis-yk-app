@@ -177,7 +177,7 @@ button.vert{background:var(--ok);color:#04140A}
         <div><label>Prénom</label><input id="ct-prenom" placeholder="Billal"></div>
       </div>
       <div class="ligne">
-        <div><label>Né(e) le (JJ/MM/AAAA)</label><input id="ct-ndate" placeholder="28/11/2004"></div>
+        <div><label>Né(e) le (les / se mettent seuls)</label><input id="ct-ndate" placeholder="28112004" inputmode="numeric" oninput="ctFmtDate(this)"></div>
         <div><label>À (lieu de naissance)</label><input id="ct-nlieu" placeholder="PARIS 14e"></div>
         <div><label>Nationalité</label><input id="ct-nat" value="Française"></div>
       </div>
@@ -753,6 +753,14 @@ function onglet(x){
   document.getElementById("ongl-vac").classList.toggle("on", x === "vac");
   document.getElementById("ongl-con").classList.toggle("on", x === "con");
   if(x === "con") chargerContrats();
+}
+
+// Date de naissance : on tape les chiffres, les / se placent tout seuls (28112004 → 28/11/2004)
+function ctFmtDate(el){
+  const d = el.value.replace(/\D/g, "").slice(0, 8);
+  el.value = d.length > 4 ? d.slice(0,2) + "/" + d.slice(2,4) + "/" + d.slice(4)
+           : d.length > 2 ? d.slice(0,2) + "/" + d.slice(2)
+           : d;
 }
 
 // Ouverture directe du bon onglet depuis la barre commune (#contrats / #vacations)
