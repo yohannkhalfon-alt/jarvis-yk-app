@@ -6,6 +6,7 @@
   "dependencies": {
     "@netlify/blobs": "^10.7.9",
     "bcryptjs": "^2.4.3",
+    "fflate": "^0.8.4",
     "pdf-lib": "^1.17.1",
     "xlsx": "^0.18.5"
   }
