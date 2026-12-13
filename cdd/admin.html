@@ -158,7 +158,8 @@ button.vert{background:var(--ok);color:#04140A}
       seuls les champs changent). Types sans gabarit automatique : la demande et les documents sont
       enregistrés, Jarvis prépare le Word.</p>
       <div class="ligne">
-        <div><label>Type de contrat</label><select id="ct-type" onchange="ctMajType()"></select></div>
+        <div style="flex:0;min-width:104px"><label>Contrat</label><select id="ct-nature" onchange="ctMajType()"><option value="cdd">CDD</option><option value="cdi">CDI</option><option value="avenant">Avenant</option></select></div>
+        <div id="ct-bloc-poste"><label>Poste</label><select id="ct-poste" onchange="ctMajType()"><option value="secretaire">Secrétaire médicale</option><option value="ortho" selected>Orthoptiste</option><option value="ophta">Ophtalmologue</option><option value="admin">Direction / administratif</option></select></div>
         <div><label>Centre</label><select id="ct-centre" onchange="ctMajCentre()"></select></div>
       </div>
       <label>Documents (CNI, carte vitale, diplôme, RPPS, RIB…) : la photo pré-remplit le formulaire</label>
@@ -762,18 +763,24 @@ async function chargerContrats(){
   const r = await fetch(API_CT + "?list=1", { headers: entetes() });
   if(!r.ok){ document.getElementById("ct-liste").className = "vide"; document.getElementById("ct-liste").textContent = "Erreur de chargement."; return; }
   CT = await r.json();
-  const st = document.getElementById("ct-type");
-  if(!st.options.length){
-    st.innerHTML = Object.entries(CT.types).map(([k,v]) =>
-      `<option value="${k}">${echap(v.label)}${v.gen ? "" : " — préparé par Jarvis"}</option>`).join("");
+  if(!CT_INIT){
+    CT_INIT = true;
     ctMajType();
     for(const id of ["ct-hdeb","ct-hfin","ct-net"]) document.getElementById(id).addEventListener("input", ctCalc);
   }
   afficherContrats();
 }
 
+let CT_INIT = false;
+// Clé du type depuis les deux sélecteurs (CDD/CDI puis poste), comme demandé par la direction.
+function ctTypeCle(){
+  const n = document.getElementById("ct-nature").value;
+  return n === "avenant" ? "avenant" : n + "_" + document.getElementById("ct-poste").value;
+}
+
 function ctMajType(){
-  const t = CT?.types?.[document.getElementById("ct-type").value];
+  document.getElementById("ct-bloc-poste").style.display = document.getElementById("ct-nature").value === "avenant" ? "none" : "";
+  const t = CT?.types?.[ctTypeCle()];
   if(!t) return;
   document.getElementById("ct-bloc-vacation").style.display = t.gen ? "" : "none";
   const sc = document.getElementById("ct-centre");
@@ -784,7 +791,7 @@ function ctMajType(){
 }
 
 function ctMajCentre(){
-  const t = CT?.types?.[document.getElementById("ct-type").value];
+  const t = CT?.types?.[ctTypeCle()];
   if(!t) return;
   const genIci = t.gen && (t.genCentres || []).includes(document.getElementById("ct-centre").value);
   document.getElementById("ct-btn").textContent = genIci ? "Enregistrer et générer le contrat" : "Enregistrer la demande (Word préparé par Jarvis)";
@@ -869,7 +876,7 @@ async function ctCreer(){
   const msg = document.getElementById("ct-msg");
   const corps = {
     action: "creer",
-    type: document.getElementById("ct-type").value,
+    type: ctTypeCle(),
     centre: document.getElementById("ct-centre").value,
     civilite: document.getElementById("ct-civ").value,
     nom: document.getElementById("ct-nom").value,
