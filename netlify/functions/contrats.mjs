@@ -132,6 +132,12 @@ export function jetonsCddOrtho(d) {
   const net = totalHeures * d.netHoraire;
   const [l1, l2, l3] = lignesJours(dates);
   const remplaceFem = !/^M\.?\s/.test(d.remplace);
+  const pos = d.positionnement || "8";
+  // Clause de remplacement : absente du contrat si aucun(e) salarié(e) remplacé(e) n'est indiqué(e)
+  const clauseMotif = d.remplace
+    ? ` pour assurer le remplacement partiel et temporaire de ${d.remplace} habituellement employé${remplaceFem ? "e" : ""} dans le centre en qualité d’Orthoptiste, Positionnement ${pos}, pendant son absence pour ${d.motifAbsence || "congés maladie"}`
+    : "";
+  const posteOccupe = d.remplace ? ` habituellement occupé par ${d.remplace}` : "";
   return {
     CIV_LONGUE: fem ? "Madame" : "Monsieur",
     REF: `${fem ? "Mme" : "M."} ${d.nom} ${d.prenom}`,
@@ -142,9 +148,8 @@ export function jetonsCddOrtho(d) {
     NUM_SECU: d.secu || "[N° DE SECURITE SOCIALE A COMPLETER]",
     ADRESSE: d.adresse || "[ADRESSE A COMPLETER]",
     RPPS_LIGNE: d.rpps ? `Numéro RPPS : ${d.rpps}` : "En attente de RPPS",
-    REMPLACE_REF: d.remplace,
-    E_R: remplaceFem ? "e" : "",
-    MOTIF_ABSENCE: d.motifAbsence || "congés maladie",
+    CLAUSE_MOTIF: clauseMotif,
+    POSTE_OCCUPE: posteOccupe,
     DATE_DEBUT: dateFr(dates[0]), DATE_FIN: dateFr(dates[dates.length - 1]),
     DATE_CONTRAT: d.dateContrat ? dateFr(d.dateContrat) : dateFr(dates[0]),
     TOTAL_HEURES: String(totalHeures),
@@ -153,7 +158,7 @@ export function jetonsCddOrtho(d) {
     BRUT: d.brut || "XXX [à compléter en chiffres et en lettres]",
     NET: String(net),
     NET_LETTRES: majuscule(enLettres(net)) + " euros",
-    POSITIONNEMENT: d.positionnement || "8",
+    POSITIONNEMENT: pos,
     LE_SALARIE: fem ? "la Salariée" : "le Salarié",
     DU_SALARIE: fem ? "de la Salariée" : "du Salarié",
     IL_ELLE: fem ? "elle" : "il",
@@ -196,7 +201,7 @@ function validerDemande(body) {
   if (t.gabarit) {
     if (!d.dates.length) return { error: "au moins une date de travail" };
     if (d.hFin <= d.hDebut + 1) return { error: "horaires invalides" };
-    if (!d.remplace) return { error: "salarié(e) remplacé(e) obligatoire (motif du CDD)" };
+    // motif de remplacement facultatif : sans salarié(e) remplacé(e), le contrat omet la clause
     if (!d.netHoraire) return { error: "taux horaire net obligatoire" };
     if (t.centres && !t.centres.includes(centre)) return { error: "gabarit disponible pour : " + t.centres.join(", ") };
   }
