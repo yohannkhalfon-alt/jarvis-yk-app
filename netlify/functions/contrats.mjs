@@ -37,6 +37,7 @@ const TYPES = {
   cdd_ortho:      { label: "CDD Orthoptiste (vacation / remplacement)", gabarit: "ortho-anto", centres: ["antony"] },
   cdd_ophta:      { label: "CDD Ophtalmologue (vacation)" },
   cdd_secretaire: { label: "CDD Secrétaire médicale" },
+  cdd_admin:      { label: "CDD Direction / administratif" },
   cdi_secretaire: { label: "CDI Secrétaire médicale" },
   cdi_ortho:      { label: "CDI Orthoptiste" },
   cdi_ophta:      { label: "CDI Ophtalmologue" },
