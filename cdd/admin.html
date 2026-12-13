@@ -785,10 +785,17 @@ async function ctLienDrop(){
     const r = await fetch(API_CT, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"lienDrop", url }) });
     const d = await r.json();
     if(!r.ok) throw new Error(d.error || "Erreur");
-    const apercu = d.mime.startsWith("image/") && d.dataBase64.length < 400000 ? `data:${d.mime};base64,${d.dataBase64}` : "";
-    CT_DOCS.push({ nom: d.nom, mime: d.mime, dataBase64: d.dataBase64, apercu });
+    const nouveaux = d.docs || [{ nom: d.nom, mime: d.mime, dataBase64: d.dataBase64 }];
+    let ajoutes = 0;
+    for(const doc of nouveaux){
+      if(CT_DOCS.length >= 10) break;
+      const apercu = doc.mime.startsWith("image/") && doc.dataBase64.length < 400000 ? `data:${doc.mime};base64,${doc.dataBase64}` : "";
+      CT_DOCS.push({ nom: doc.nom, mime: doc.mime, dataBase64: doc.dataBase64, apercu });
+      ajoutes++;
+    }
     ctAfficherDocs();
-    note.textContent = "✅ " + d.nom + " récupéré depuis Dropbox.";
+    note.textContent = "✅ " + (ajoutes > 1 ? ajoutes + " documents récupérés depuis Dropbox" : nouveaux[0].nom + " récupéré depuis Dropbox")
+      + (d.ignores && d.ignores.length ? ". Ignorés : " + d.ignores.join(", ") : "") + ".";
     ctExtraire();
   }catch(e){ note.textContent = "⚠️ " + e.message; }
 }
