@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/svg+xml" href="jarvis-logo.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS CDD : Direction</title>
+<title>JARVIS Direction : Vacations et Contrats</title>
 <style>
 :root{
   --fond:#04060C; --carte:rgba(10,16,28,.88); --bord:rgba(79,216,235,.25);
@@ -51,12 +51,18 @@ button.vert{background:var(--ok);color:#04140A}
 .vide{color:var(--gris);font-size:14px;padding:6px 0}
 .centre-tag{color:var(--cyan);font-size:12px;letter-spacing:1px}
 .note{color:var(--gris);font-size:12px;line-height:1.5;margin-top:8px}
+.ongl{background:rgba(79,216,235,.08);color:var(--gris);border:1px solid var(--bord);border-radius:11px;padding:11px 18px;font-size:14px;font-weight:800;flex:1}
+.ongl.on{background:var(--cyan);color:#04121A}
+.puce-doc{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--bord);border-radius:9px;padding:6px 10px;font-size:12px;margin:4px 6px 0 0}
+.puce-doc button{background:none;border:none;color:var(--err);font-size:14px;padding:0 2px;cursor:pointer}
+.puce-date{display:inline-flex;align-items:center;gap:6px;background:rgba(79,216,235,.1);border:1px solid var(--bord);border-radius:9px;padding:6px 10px;font-size:13px;color:var(--titre);margin:4px 6px 0 0}
+.puce-date button{background:none;border:none;color:var(--err);font-size:14px;padding:0 2px;cursor:pointer}
 </style>
   <link rel="manifest" href="/vac/manifest.webmanifest" />
 </head>
 <body>
 <div class="wrap">
-  <h1>🗓️ JARVIS CDD · Direction</h1>
+  <h1>🗓️ JARVIS · Direction</h1>
 
   <div id="ecran-code" class="carte">
     <h2>Accès direction</h2>
@@ -79,6 +85,13 @@ button.vert{background:var(--ok);color:#04140A}
       </div>
       <div id="chat-msg" class="msg"></div>
     </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="ongl on" id="ongl-vac" onclick="onglet('vac')">🗓️ Vacations</button>
+      <button class="ongl" id="ongl-con" onclick="onglet('con')">📄 Contrats</button>
+    </div>
+
+    <div id="vol-vacations">
 
     <div class="carte">
       <h2>Ajouter des dates</h2>
@@ -134,6 +147,73 @@ button.vert{background:var(--ok);color:#04140A}
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="sauverConfig()">Enregistrer</button><button class="ghost" onclick="testerExpediteurs()">✉️ Tester les expéditeurs</button><button class="ghost" onclick="activerPasskey()">📱 Activer Face ID / empreinte sur cet appareil</button></div>
       <div id="cfg-msg" class="msg"></div>
     </div>
+
+    </div><!-- /vol-vacations -->
+
+    <div id="vol-contrats" style="display:none">
+
+    <div class="carte">
+      <h2>📄 Nouveau contrat</h2>
+      <p class="note">Le contrat Word est généré depuis le modèle maison (même fichier, même mise en page :
+      seuls les champs changent). Types sans gabarit automatique : la demande et les documents sont
+      enregistrés, Jarvis prépare le Word.</p>
+      <div class="ligne">
+        <div><label>Type de contrat</label><select id="ct-type" onchange="ctMajType()"></select></div>
+        <div><label>Centre</label><select id="ct-centre"></select></div>
+      </div>
+      <div class="ligne">
+        <div style="flex:0;min-width:92px"><label>Civilité</label><select id="ct-civ"><option>M.</option><option>Mme</option></select></div>
+        <div><label>Nom</label><input id="ct-nom" placeholder="HAMADA"></div>
+        <div><label>Prénom</label><input id="ct-prenom" placeholder="Billal"></div>
+      </div>
+      <div class="ligne">
+        <div><label>Né(e) le (JJ/MM/AAAA)</label><input id="ct-ndate" placeholder="28/11/2004"></div>
+        <div><label>À (lieu de naissance)</label><input id="ct-nlieu" placeholder="PARIS 14e"></div>
+        <div><label>Nationalité</label><input id="ct-nat" value="Française"></div>
+      </div>
+      <label>N° de sécurité sociale (laisser vide si pas encore reçu)</label><input id="ct-secu" inputmode="numeric">
+      <label>Adresse complète</label><input id="ct-adresse" placeholder="12 rue …, 92160 ANTONY">
+      <label>N° RPPS (orthoptiste / médecin, sinon vide)</label><input id="ct-rpps" inputmode="numeric">
+
+      <div id="ct-bloc-vacation">
+        <div class="ligne">
+          <div><label>Remplace (motif du CDD)</label><input id="ct-remplace" placeholder="Mme FABRE Caroline"></div>
+          <div><label>Absence pour</label><select id="ct-motif"><option>congés maladie</option><option>congés payés</option><option>congé maternité</option><option>congé sans solde</option></select></div>
+          <div style="flex:0;min-width:110px"><label>Positionnement</label><input id="ct-pos" value="8"></div>
+        </div>
+        <div class="ligne">
+          <div><label>Ajouter un jour travaillé</label><input id="ct-date" type="date"></div>
+          <div style="flex:0"><button class="ghost" onclick="ctAjouterDate()">+ Jour</button></div>
+        </div>
+        <div id="ct-dates"></div>
+        <div class="ligne">
+          <div><label>Début (h)</label><input id="ct-hdeb" type="number" value="9" min="0" max="22"></div>
+          <div><label>Fin (h)</label><input id="ct-hfin" type="number" value="18" min="1" max="23"></div>
+          <div><label>Net de l'heure (€)</label><input id="ct-net" type="number" value="30" min="0" step="0.5"></div>
+        </div>
+        <p class="note" id="ct-calc"></p>
+        <label>Brut (vide = « XXX à compléter », rempli après retour du comptable)</label><input id="ct-brut">
+      </div>
+
+      <label>Note (facultatif)</label><input id="ct-note" placeholder="Infos pour Jarvis / la direction">
+      <label>Documents (CNI, carte vitale, diplôme, RPPS, RIB…) : photo ou fichier</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ghost" onclick="document.getElementById('ct-cam').click()">📷 Prendre une photo</button>
+        <button class="ghost" onclick="document.getElementById('ct-fichiers').click()">📁 Importer</button>
+      </div>
+      <input id="ct-cam" type="file" accept="image/*" capture="environment" style="display:none" onchange="ctAjouterDocs(this.files); this.value=''">
+      <input id="ct-fichiers" type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="ctAjouterDocs(this.files); this.value=''">
+      <div id="ct-docs"></div>
+      <div style="margin-top:14px"><button onclick="ctCreer()" id="ct-btn">Enregistrer et générer le contrat</button></div>
+      <div id="ct-msg" class="msg"></div>
+    </div>
+
+    <div class="carte">
+      <h2>Demandes de contrat</h2>
+      <div id="ct-liste" class="vide">…</div>
+    </div>
+
+    </div><!-- /vol-contrats -->
 
   </div>
 </div>
@@ -643,7 +723,7 @@ async function activerPasskey(){
     const { challenge } = await (await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"passkey-challenge" }) })).json();
     const cred = await navigator.credentials.create({ publicKey: {
       challenge: b64uVersOctets(challenge),
-      rp: { name: "JARVIS CDD", id: location.hostname },
+      rp: { name: "JARVIS Direction", id: location.hostname },
       user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "direction", displayName: "Direction" },
       pubKeyCredParams: [{ type:"public-key", alg:-7 }, { type:"public-key", alg:-257 }],
       authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
@@ -661,6 +741,174 @@ async function activerPasskey(){
   }catch(e){
     if(e.name !== "NotAllowedError"){ msg.className="msg err"; msg.textContent = "Échec : " + e.message; }
   }
+}
+
+// ---------- Onglets Vacations / Contrats ----------
+function onglet(x){
+  document.getElementById("vol-vacations").style.display = x === "vac" ? "" : "none";
+  document.getElementById("vol-contrats").style.display = x === "con" ? "" : "none";
+  document.getElementById("ongl-vac").classList.toggle("on", x === "vac");
+  document.getElementById("ongl-con").classList.toggle("on", x === "con");
+  if(x === "con") chargerContrats();
+}
+
+// ---------- Contrats ----------
+const API_CT = "/api/contrats";
+let CT = null, CT_DATES = [], CT_DOCS = [];
+
+async function chargerContrats(){
+  const r = await fetch(API_CT + "?list=1", { headers: entetes() });
+  if(!r.ok){ document.getElementById("ct-liste").className = "vide"; document.getElementById("ct-liste").textContent = "Erreur de chargement."; return; }
+  CT = await r.json();
+  const st = document.getElementById("ct-type");
+  if(!st.options.length){
+    st.innerHTML = Object.entries(CT.types).map(([k,v]) =>
+      `<option value="${k}">${echap(v.label)}${v.gen ? "" : " — préparé par Jarvis"}</option>`).join("");
+    ctMajType();
+    for(const id of ["ct-hdeb","ct-hfin","ct-net"]) document.getElementById(id).addEventListener("input", ctCalc);
+  }
+  afficherContrats();
+}
+
+function ctMajType(){
+  const t = CT?.types?.[document.getElementById("ct-type").value];
+  if(!t) return;
+  document.getElementById("ct-bloc-vacation").style.display = t.gen ? "" : "none";
+  const sc = document.getElementById("ct-centre");
+  sc.innerHTML = t.centres.map(k => `<option value="${k}">${CT.centres[k] || k}</option>`).join("");
+  document.getElementById("ct-btn").textContent = t.gen ? "Enregistrer et générer le contrat" : "Enregistrer la demande (Word préparé par Jarvis)";
+}
+
+function ctAjouterDate(){
+  const v = document.getElementById("ct-date").value;
+  if(!v || CT_DATES.includes(v)) return;
+  CT_DATES.push(v); CT_DATES.sort();
+  document.getElementById("ct-date").value = "";
+  ctAfficherDates();
+}
+function ctRetirerDate(i){ CT_DATES.splice(i,1); ctAfficherDates(); }
+function ctAfficherDates(){
+  document.getElementById("ct-dates").innerHTML = CT_DATES.map((d,i) =>
+    `<span class="puce-date">${dateFr(d)}<button onclick="ctRetirerDate(${i})">×</button></span>`).join("");
+  ctCalc();
+}
+function ctCalc(){
+  const hd = Number(document.getElementById("ct-hdeb").value)||0, hf = Number(document.getElementById("ct-hfin").value)||0;
+  const net = Number(document.getElementById("ct-net").value)||0;
+  const hj = Math.max(0, hf - hd - 1), tot = hj * CT_DATES.length;
+  document.getElementById("ct-calc").textContent = CT_DATES.length
+    ? `${CT_DATES.length} jour${CT_DATES.length>1?"s":""} × ${hj} h (1 h de pause déduite) = ${tot} h · net estimé ${tot*net} €`
+    : "Ajoute les jours travaillés ci-dessus.";
+}
+
+async function ctAjouterDocs(fichiers){
+  for(const f of Array.from(fichiers || [])){
+    if(CT_DOCS.length >= 10){ alert("10 documents maximum."); break; }
+    try{
+      if(f.type === "application/pdf"){
+        if(f.size > 4*1024*1024){ alert(f.name + " : PDF trop lourd (4 Mo max)"); continue; }
+        CT_DOCS.push({ nom: f.name, mime: f.type, dataBase64: await base64Fichier(f), apercu: "" });
+      } else if(f.type.startsWith("image/")){
+        const im = await reduireImage(f);
+        CT_DOCS.push({ nom: f.name || "photo.jpg", mime: im.media_type, dataBase64: im.data, apercu: im.apercu });
+      }
+    }catch(e){ alert("Fichier illisible : " + f.name); }
+  }
+  ctAfficherDocs();
+}
+function ctRetirerDoc(i){ CT_DOCS.splice(i,1); ctAfficherDocs(); }
+function ctAfficherDocs(){
+  document.getElementById("ct-docs").innerHTML = CT_DOCS.map((d,i) =>
+    `<span class="puce-doc">${d.apercu ? `<img src="${d.apercu}" style="height:34px;border-radius:5px">` : "📄"} ${echap(d.nom)}<button onclick="ctRetirerDoc(${i})">×</button></span>`).join("");
+}
+
+async function ctCreer(){
+  const msg = document.getElementById("ct-msg");
+  const corps = {
+    action: "creer",
+    type: document.getElementById("ct-type").value,
+    centre: document.getElementById("ct-centre").value,
+    civilite: document.getElementById("ct-civ").value,
+    nom: document.getElementById("ct-nom").value,
+    prenom: document.getElementById("ct-prenom").value,
+    naissanceDate: document.getElementById("ct-ndate").value,
+    naissanceLieu: document.getElementById("ct-nlieu").value,
+    nationalite: document.getElementById("ct-nat").value,
+    secu: document.getElementById("ct-secu").value,
+    adresse: document.getElementById("ct-adresse").value,
+    rpps: document.getElementById("ct-rpps").value,
+    remplace: document.getElementById("ct-remplace").value,
+    motifAbsence: document.getElementById("ct-motif").value,
+    positionnement: document.getElementById("ct-pos").value,
+    dates: CT_DATES,
+    hDebut: Number(document.getElementById("ct-hdeb").value),
+    hFin: Number(document.getElementById("ct-hfin").value),
+    netHoraire: Number(document.getElementById("ct-net").value),
+    brut: document.getElementById("ct-brut").value,
+    note: document.getElementById("ct-note").value,
+    docs: CT_DOCS.map(d => ({ nom: d.nom, mime: d.mime, dataBase64: d.dataBase64 })),
+  };
+  document.getElementById("ct-btn").disabled = true;
+  msg.className = "msg"; msg.textContent = "Enregistrement…";
+  try{
+    const r = await fetch(API_CT, { method:"POST", headers: entetes(), body: JSON.stringify(corps) });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || "Erreur");
+    msg.className = "msg ok";
+    if(d.genOk){ msg.textContent = "✅ Demande enregistrée, le contrat Word se télécharge."; telechargerContrat(d.id); }
+    else if(d.genErreur){ msg.className = "msg err"; msg.textContent = "Demande enregistrée mais génération impossible : " + d.genErreur; }
+    else msg.textContent = "✅ Demande enregistrée avec les documents. Jarvis prépare le Word depuis le modèle maison.";
+    CT_DATES = []; CT_DOCS = []; ctAfficherDates(); ctAfficherDocs();
+    for(const id of ["ct-nom","ct-prenom","ct-ndate","ct-nlieu","ct-secu","ct-adresse","ct-rpps","ct-remplace","ct-brut","ct-note"]) document.getElementById(id).value = "";
+    chargerContrats();
+  }catch(e){ msg.className = "msg err"; msg.textContent = "⚠️ " + e.message; }
+  document.getElementById("ct-btn").disabled = false;
+}
+
+async function telechargerContrat(id){
+  const r = await fetch(API_CT + "?docx=" + id, { headers: entetes() });
+  if(!r.ok){ const d = await r.json().catch(()=>({})); alert(d.error || "Génération impossible"); return; }
+  const dispo = r.headers.get("content-disposition") || "";
+  const nom = (dispo.match(/filename="([^"]+)"/) || [])[1] || "contrat.docx";
+  const url = URL.createObjectURL(await r.blob());
+  const a = document.createElement("a");
+  a.href = url; a.download = nom; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+async function ctSupprimer(id){
+  if(!confirm("Supprimer cette demande de contrat (et ses documents) ?")) return;
+  await fetch(API_CT, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"supprimer", id }) });
+  chargerContrats();
+}
+
+function afficherContrats(){
+  const z = document.getElementById("ct-liste");
+  const demandes = CT?.demandes || [];
+  if(!demandes.length){ z.className = "vide"; z.textContent = "Aucune demande de contrat."; return; }
+  z.className = "";
+  z.innerHTML = demandes.map(c => {
+    const t = CT.types[c.type] || { label: c.type };
+    const docs = (c.docs || []).map((d,i) =>
+      `<a href="${API_CT}?doc=${c.id}/${i}" target="_blank">📎 ${echap(d.nom)}</a>`).join("");
+    const dates = (c.dates || []).map(dateFr).join(" · ");
+    return `<div class="item">
+      <div class="tete"><b>${c.civilite === "Mme" ? "Mme" : "M."} ${echap(c.nom)} ${echap(c.prenom)}</b>
+        <span class="badge ${t.gen ? "confirme" : "attente"}">${t.gen ? "Word auto" : "Préparé par Jarvis"}</span></div>
+      <div class="detail">
+        <span class="cle">Type :</span> ${echap(t.label)} · <span class="centre-tag">${echap(CT.centres[c.centre] || c.centre)}</span><br>
+        ${dates ? `<span class="cle">Jours :</span> ${dates} · ${echap(String(c.netHoraire||""))} €/h net<br>` : ""}
+        ${c.remplace ? `<span class="cle">Remplace :</span> ${echap(c.remplace)} (${echap(c.motifAbsence||"")})<br>` : ""}
+        ${c.note ? `<span class="cle">Note :</span> ${echap(c.note)}<br>` : ""}
+        <span class="cle">Créée le :</span> ${new Date(c.creeLe).toLocaleString("fr-FR")}
+      </div>
+      <div class="docs" style="margin-top:8px">${docs || '<span class="cle" style="font-size:12px">Aucun document</span>'}</div>
+      <div class="actions">
+        ${t.gen ? `<button class="vert" onclick="telechargerContrat('${c.id}')">📄 Télécharger le Word</button>` : ""}
+        <button class="rouge" onclick="ctSupprimer('${c.id}')">Supprimer</button>
+      </div>
+    </div>`;
+  }).join("");
 }
 
 // Code mémorisé
