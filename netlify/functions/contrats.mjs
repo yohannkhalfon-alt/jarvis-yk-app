@@ -22,6 +22,7 @@ import { getStore } from "@netlify/blobs";
 import { randomBytes } from "node:crypto";
 import { unzipSync, zipSync } from "fflate";
 import { GABARIT_CDD_ORTHO_ANTO } from "./gabarits-anto.mjs";
+import { ASSOS } from "./cdd-contrat.mjs";
 
 const MAX_DOC = 4 * 1024 * 1024;
 
@@ -169,6 +170,98 @@ export function jetonsCddOrtho(d) {
   };
 }
 
+const jjmmaaaa = (iso) => iso.slice(8, 10) + iso.slice(5, 7) + iso.slice(0, 4);
+function nomFichierContrat(c) {
+  return `CDD ${c.nom} ${c.prenom} ${jjmmaaaa(c.dates[0])} au ${jjmmaaaa(c.dates[c.dates.length - 1])}.docx`;
+}
+
+const echapHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// ---------- notification automatique à la boîte direction du centre ----------
+async function notifierCentre(store, c, t, docxBuf) {
+  try {
+    const cfg = (await store.get("config.json", { type: "json" })) || {};
+    const dest = (cfg.fromByCentre || {})[c.centre] || (ASSOS[c.centre] || {}).emailRgpd;
+    const key = process.env.BREVO_API_KEY || (await store.get("secret/brevo")) || "";
+    if (!dest) return "non envoyée : boîte direction inconnue pour ce centre";
+    if (!key) return "non envoyée : clé Brevo absente";
+    const qui = `${c.civilite} ${c.nom} ${c.prenom}`;
+    const lignes = [
+      `<p>Nouvelle demande de contrat enregistrée depuis l'admin JARVIS.</p>`,
+      `<p><b>${echapHtml(t.label)}</b> à ${echapHtml(CENTRES[c.centre] || c.centre)}<br>Salarié(e) : <b>${echapHtml(qui)}</b></p>`,
+    ];
+    if (c.dates?.length)
+      lignes.push(`<p>Jours : ${c.dates.map(dateFr).join(", ")}<br>Horaires : ${c.hDebut}h à ${c.hFin}h (1 h de pause déduite)<br>Net horaire : ${c.netHoraire} €</p>`);
+    if (t.gabarit)
+      lignes.push(`<p>Motif : ${c.remplace ? `remplacement de ${echapHtml(c.remplace)} (${echapHtml(c.motifAbsence || "congés maladie")})` : "aucun motif"}</p>`);
+    if (c.note) lignes.push(`<p>Note : ${echapHtml(c.note)}</p>`);
+    lignes.push(`<p>${(c.docs || []).length} document(s) joint(s) à la demande, consultables dans l'admin (onglet Contrats).</p>`);
+    lignes.push(docxBuf
+      ? `<p>Le contrat Word généré depuis le modèle maison est en pièce jointe. Vérifier les champs « A COMPLETER » avant impression et signature.</p>`
+      : `<p>Pas encore de gabarit automatique pour ce type dans ce centre : Jarvis prépare le Word depuis le modèle maison.</p>`);
+    lignes.push(`<p style="color:#888;font-size:12px">Email automatique JARVIS (onglet Contrats de l'admin).</p>`);
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: "JARVIS RH", email: dest },
+        to: [{ email: dest }],
+        subject: `📄 ${docxBuf ? "Contrat prêt" : "Demande de contrat"} : ${t.label} — ${qui}`,
+        htmlContent: lignes.join(""),
+        attachment: docxBuf ? [{ name: nomFichierContrat(c), content: Buffer.from(docxBuf).toString("base64") }] : undefined,
+      }),
+    });
+    if (!r.ok) throw new Error("Brevo " + r.status);
+    return "envoyée à " + dest;
+  } catch (e) {
+    return "non envoyée : " + String(e.message || e).slice(0, 100);
+  }
+}
+
+// ---------- lecture des documents (pré-remplissage du formulaire) ----------
+async function extraireChamps(docs) {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw new Error("ANTHROPIC_API_KEY absente sur Netlify");
+  const contenu = [];
+  for (const d of docs.slice(0, 6)) {
+    const mime = champ(d.mime, 60);
+    const data = String(d.dataBase64 || "");
+    if (!data || Buffer.from(data, "base64").length > MAX_DOC) continue;
+    if (/^image\/(jpeg|png|webp|gif)$/.test(mime))
+      contenu.push({ type: "image", source: { type: "base64", media_type: mime, data } });
+    else if (mime === "application/pdf")
+      contenu.push({ type: "document", source: { type: "base64", media_type: mime, data } });
+  }
+  if (!contenu.length) throw new Error("aucun document lisible (image ou PDF)");
+  contenu.push({
+    type: "text",
+    text:
+      "Ces documents appartiennent à un(e) futur(e) salarié(e) (CNI, carte vitale, diplôme, attestation RPPS, RIB...). " +
+      "Extrais les informations d'identité et réponds UNIQUEMENT avec un objet JSON, sans texte autour, avec exactement ces clés " +
+      '(chaîne vide si l\'information est absente ou illisible) : {"civilite":"M. ou Mme (déduite du sexe sur la CNI ou du n° de sécu : 1 = M., 2 = Mme)","nom":"NOM DE NAISSANCE en majuscules","prenom":"Prénom","naissanceDate":"JJ/MM/AAAA","naissanceLieu":"ville de naissance","nationalite":"Française...","secu":"numéro de sécurité sociale complet à 15 chiffres (13 + clé de 2) tel que sur la carte vitale, sans espaces","adresse":"adresse complète si visible (CNI verso ou justificatif)","rpps":"numéro RPPS à 11 chiffres si présent"}. ' +
+      "Recopie les numéros chiffre par chiffre, sans jamais en inventer un seul : en cas de doute sur un chiffre, renvoie une chaîne vide pour ce champ.",
+  });
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model: "claude-opus-4-8", max_tokens: 600, messages: [{ role: "user", content: contenu }] }),
+  });
+  if (!res.ok) throw new Error("API Anthropic " + res.status);
+  const rep = await res.json();
+  const texte = (rep.content || []).filter((b) => b.type === "text").map((b) => b.text).join("");
+  const m = texte.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("réponse illisible");
+  const brut = JSON.parse(m[0]);
+  const champs = {};
+  for (const k of ["civilite", "nom", "prenom", "naissanceDate", "naissanceLieu", "nationalite", "secu", "adresse", "rpps"])
+    champs[k] = champ(brut[k], 160);
+  if (champs.civilite && !/^(M\.|Mme)$/.test(champs.civilite)) champs.civilite = "";
+  if (champs.secu && !/^\d{13,15}$/.test(champs.secu.replace(/\s/g, ""))) champs.secu = "";
+  else champs.secu = champs.secu.replace(/\s/g, "");
+  if (champs.rpps && !/^\d{11}$/.test(champs.rpps)) champs.rpps = "";
+  return champs;
+}
+
 function validerDemande(body) {
   const type = champ(body.type, 30);
   if (!TYPES[type]) return { error: "type de contrat inconnu" };
@@ -203,7 +296,7 @@ function validerDemande(body) {
     if (d.hFin <= d.hDebut + 1) return { error: "horaires invalides" };
     // motif de remplacement facultatif : sans salarié(e) remplacé(e), le contrat omet la clause
     if (!d.netHoraire) return { error: "taux horaire net obligatoire" };
-    if (t.centres && !t.centres.includes(centre)) return { error: "gabarit disponible pour : " + t.centres.join(", ") };
+    // centre hors gabarit : la demande est acceptée, le Word est préparé par Jarvis
   }
   return { d };
 }
@@ -222,7 +315,7 @@ export default async (req) => {
         if (c) demandes.push(c);
       }
       demandes.sort((a, b) => (b.creeLe || "").localeCompare(a.creeLe || ""));
-      const types = Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, { label: v.label, gen: Boolean(v.gabarit), centres: v.centres || Object.keys(CENTRES) }]));
+      const types = Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, { label: v.label, gen: Boolean(v.gabarit), genCentres: v.gabarit ? (v.centres || Object.keys(CENTRES)) : [] }]));
       return json({ demandes, types, centres: CENTRES });
     }
 
@@ -231,10 +324,11 @@ export default async (req) => {
       const c = await store.get(`contrat/${champ(docxId, 40)}.json`, { type: "json" });
       if (!c) return json({ error: "demande introuvable" }, 404);
       const t = TYPES[c.type];
-      if (!t?.gabarit) return json({ error: "Pas encore de gabarit automatique pour ce type. La demande et les documents sont enregistrés : Jarvis prépare le Word depuis le modèle maison." }, 400);
+      if (!t?.gabarit || (t.centres && !t.centres.includes(c.centre)))
+        return json({ error: "Pas encore de gabarit automatique pour ce type dans ce centre. La demande et les documents sont enregistrés : Jarvis prépare le Word depuis le modèle maison." }, 400);
       try {
         const buf = genererDocx(GABARIT_CDD_ORTHO_ANTO, jetonsCddOrtho(c));
-        const nomFichier = `CDD ${c.nom} ${c.prenom} ${c.dates[0].replace(/-/g, "").slice(6) + c.dates[0].slice(5, 7) + c.dates[0].slice(0, 4)} au ${c.dates[c.dates.length - 1].slice(8) + c.dates[c.dates.length - 1].slice(5, 7) + c.dates[c.dates.length - 1].slice(0, 4)}.docx`;
+        const nomFichier = nomFichierContrat(c);
         return new Response(buf, { headers: {
           "content-type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
           "content-disposition": `attachment; filename="${nomFichier.replace(/[^\w. -]/g, "_")}"`,
@@ -277,13 +371,26 @@ export default async (req) => {
     }
     const demande = { ...d, id, docs, creeLe: new Date().toISOString() };
     // Vérifie la génération tout de suite pour signaler un souci à la création.
-    let genOk = false, genErreur = "";
-    if (TYPES[d.type].gabarit) {
-      try { genererDocx(GABARIT_CDD_ORTHO_ANTO, jetonsCddOrtho(demande)); genOk = true; }
+    const t = TYPES[d.type];
+    const genPossible = Boolean(t.gabarit) && (!t.centres || t.centres.includes(d.centre));
+    let genOk = false, genErreur = "", docxBuf = null;
+    if (genPossible) {
+      try { docxBuf = genererDocx(GABARIT_CDD_ORTHO_ANTO, jetonsCddOrtho(demande)); genOk = true; }
       catch (e) { genErreur = e.message; }
     }
     await store.setJSON(`contrat/${id}.json`, demande);
-    return json({ ok: true, id, genOk, genErreur });
+    const notif = await notifierCentre(store, demande, t, docxBuf);
+    return json({ ok: true, id, genOk, genErreur, notif });
+  }
+
+  if (action === "extraire") {
+    const docsIn = Array.isArray(body.docs) ? body.docs : [];
+    try {
+      const champs = await extraireChamps(docsIn);
+      return json({ ok: true, champs });
+    } catch (e) {
+      return json({ error: "lecture impossible : " + String(e.message || e).slice(0, 120) }, 500);
+    }
   }
 
   if (action === "supprimer") {
