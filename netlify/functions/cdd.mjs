@@ -437,6 +437,20 @@ export default async (req) => {
     const slots = await lireSlots(store);
     const cdis = await lireCdi(store);
 
+    // Auto-réparation : un créneau/une offre resté « en_attente » alors que sa
+    // réservation est déjà traitée (confirmée, refusée, annulée) est resynchronisé,
+    // sinon le compteur « réservations à valider » affiche des fantômes.
+    let repare = false;
+    for (const porteur of [...slots, ...cdis]) {
+      if (porteur.status !== "en_attente" || !porteur.resaId) continue;
+      const r = await store.get(`resa/${porteur.resaId}.json`, { type: "json" });
+      if (!r || r.status === "en_attente") continue;
+      if (r.status === "confirmee") porteur.status = porteur.jours ? "pourvu" : "confirme";
+      else { porteur.status = "libre"; porteur.resaId = null; }
+      repare = true;
+    }
+    if (repare) { await store.setJSON("slots.json", slots); await store.setJSON("cdi.json", cdis); }
+
     // Vue admin complète
     if (url.searchParams.get("list") === "1") {
       if (!adminOk(req)) return json({ error: "code admin invalide" }, 401);
