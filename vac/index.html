@@ -593,7 +593,8 @@ async function lancerScan() {
   // Scan direct : 1 requête par centre ET par mois (chacune reste sous la limite de temps Netlify)
   const moisList = periodeInfo && periodeInfo.length ? periodeInfo : [null];
   let periode = periodeInfo && periodeInfo.length ? periodeInfo : null;
-  if (!Object.keys(alertesAuto).length) await chargerAuto(true); // récupérer les alertes sureffectif si pas encore chargées
+  // Données du dernier scan nocturne : alertes sureffectif + repli si le scan direct échoue
+  const autoData = await chargerAuto(true);
   await Promise.all(centres.map(async (c) => {
     const parts = await Promise.all(moisList.map(m =>
       fetchJsonSafe('../api/majvac?centre=' + c.id + (m ? '&mois=' + m.mois + '&annee=' + m.annee : ''))
@@ -607,7 +608,16 @@ async function lancerScan() {
         if (p.presences) for (const nom in p.presences) presences[nom] = (presences[nom] || []).concat(p.presences[nom]);
       }
     }
-    resultats[c.id] = okCount === 0 ? { error: erreurs[0] || 'échec du scan' } : { days, erreurs: [...new Set(erreurs)], presences, alertes: alertesAuto[c.id] || [] };
+    if (okCount === 0) {
+      // Scan direct en échec (réseau, limite Dropbox…) : on retombe sur les données
+      // du scan nocturne plutôt que d'afficher un triangle d'erreur par centre.
+      const d = autoData && autoData.centres && autoData.centres[c.id];
+      resultats[c.id] = d
+        ? { days: d.days || [], erreurs: ['Scan direct indisponible — données du scan nocturne'].concat(d.notes_jour || []), alertes: d.alertes || [] }
+        : { error: erreurs[0] || 'échec du scan' };
+    } else {
+      resultats[c.id] = { days, erreurs: [...new Set(erreurs)], presences, alertes: alertesAuto[c.id] || [] };
+    }
     majChipDepuisResultat(c.id);
   }));
 
