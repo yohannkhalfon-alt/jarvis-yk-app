@@ -687,7 +687,17 @@ async function init() {
         appliquerAuto(auto);
       } else if (saved && saved.resultats) {
         resultats = saved.resultats;
-        for (const c of centres) if (resultats[c.id] && !resultats[c.id].error) resultats[c.id].alertes = alertesAuto[c.id] || [];
+        for (const c of centres) {
+          const r = resultats[c.id];
+          if (r && r.error) {
+            // Un scan en échec resté en cache ne doit pas réafficher un triangle
+            // à chaque ouverture : on retombe sur les données du scan nocturne.
+            const d = auto && auto.centres && auto.centres[c.id];
+            if (d) resultats[c.id] = { days: d.days || [], erreurs: ['Dernier scan direct en échec — données du scan nocturne'].concat(d.notes_jour || []), alertes: d.alertes || [] };
+          } else if (r) {
+            r.alertes = alertesAuto[c.id] || [];
+          }
+        }
         centres.forEach(c => majChipDepuisResultat(c.id));
         afficherResultat(saved.periode, saved.ts);
       }

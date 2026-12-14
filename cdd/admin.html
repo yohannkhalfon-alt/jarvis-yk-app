@@ -270,6 +270,23 @@ const API = "/api/cdd";
 let CODE = "", DATA = null;
 
 const entetes = () => ({ "content-type": "application/json", "x-cdd-code": CODE });
+
+// Les documents sont servis derrière le code admin : un simple lien ne porte
+// pas l'en-tête x-cdd-code, on récupère donc le fichier par fetch avant de
+// l'ouvrir (images, PDF) ou de le télécharger (Word, Excel).
+async function ouvrirDoc(url, nom){
+  try{
+    const r = await fetch(url, { headers: entetes() });
+    if(!r.ok){ const d = await r.json().catch(()=>({})); alert(d.error || "Document introuvable"); return; }
+    const lien = URL.createObjectURL(await r.blob());
+    if(/\.(docx?|xlsx?|zip)$/i.test(nom || "")){
+      const a = document.createElement("a"); a.href = lien; a.download = nom; a.click();
+    } else {
+      window.open(lien, "_blank");
+    }
+    setTimeout(() => URL.revokeObjectURL(lien), 60_000);
+  }catch(e){ alert("Téléchargement impossible : " + e.message); }
+}
 const dateFr = (iso) => {
   const [a,m,j] = iso.split("-").map(Number);
   const s = new Date(Date.UTC(a,m-1,j)).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
@@ -337,7 +354,7 @@ function afficher(){
     zoneA.className = "";
     zoneA.innerHTML = attente.map(r => {
       const docs = (r.docs || []).map(d =>
-        `<a href="${API}?doc=${r.id}/${d.cle}" target="_blank" onclick="this.href='${API}?doc=${r.id}/${d.cle}'">` +
+        `<a href="#" onclick="event.preventDefault();ouvrirDoc('${API}?doc=${r.id}/${d.cle}','${d.cle}')">` +
         `📎 ${echap((DATA.docs.find(x=>x.cle===d.cle)||{}).label || d.cle)}</a>`).join("");
       return `<div class="item">
         <div class="tete"><b>Dr ${echap(r.prenom)} ${echap(r.nom)}</b><span class="badge attente">En attente</span></div>
@@ -1062,6 +1079,11 @@ async function ctCreer(){
   document.getElementById("ct-btn").disabled = false;
 }
 
+function ctOuvrirDoc(id, n){
+  const c = (CT?.demandes || []).find(x => x.id === id);
+  ouvrirDoc(`${API_CT}?doc=${id}/${n}`, c?.docs?.[n]?.nom || "document");
+}
+
 async function telechargerContrat(id){
   const r = await fetch(API_CT + "?docx=" + id, { headers: entetes() });
   if(!r.ok){ const d = await r.json().catch(()=>({})); alert(d.error || "Génération impossible"); return; }
@@ -1087,7 +1109,8 @@ function afficherContrats(){
   z.innerHTML = demandes.map(c => {
     const t = CT.types[c.type] || { label: c.type };
     const docs = (c.docs || []).map((d,i) =>
-      `<a href="${API_CT}?doc=${c.id}/${i}" target="_blank">📎 ${echap(d.nom)}</a>`).join("");
+      `<a href="#" onclick="event.preventDefault();ctOuvrirDoc('${c.id}',${i})">📎 ${echap(d.nom)}</a>`).join("");
+    const docxJoint = (c.docs || []).findIndex(d => /\.docx?$/i.test(d.nom || ""));
     const dates = (c.dates || []).map(dateFr).join(" · ");
     return `<div class="item">
       <div class="tete"><b>${c.civilite === "Mme" ? "Mme" : "M."} ${echap(c.nom)} ${echap(c.prenom)}</b>
@@ -1101,7 +1124,8 @@ function afficherContrats(){
       </div>
       <div class="docs" style="margin-top:8px">${docs || '<span class="cle" style="font-size:12px">Aucun document</span>'}</div>
       <div class="actions">
-        ${t.gen ? `<button class="vert" onclick="telechargerContrat('${c.id}')">📄 Télécharger le Word</button>` : ""}
+        ${t.gen ? `<button class="vert" onclick="telechargerContrat('${c.id}')">📄 Télécharger le Word</button>`
+          : docxJoint >= 0 ? `<button class="vert" onclick="ctOuvrirDoc('${c.id}',${docxJoint})">📄 Télécharger le Word</button>` : ""}
         <button class="rouge" onclick="ctSupprimer('${c.id}')">Supprimer</button>
       </div>
     </div>`;
