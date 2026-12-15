@@ -644,6 +644,53 @@ export default async (req) => {
     return json({ ok: true });
   }
 
+  // Envoie le dossier complet d'une demande (documents joints) par mail,
+  // depuis la boîte du centre, avec un message rédigé par la direction.
+  if (action === "envoyerDossier") {
+    const id = champ(body.id, 40);
+    const c = await store.get(`contrat/${id}.json`, { type: "json" });
+    if (!c) return json({ error: "demande introuvable" }, 404);
+    const estEmail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+    const dest = champ(body.dest, 120);
+    if (!estEmail(dest)) return json({ error: "destinataire invalide" }, 400);
+    const cc = champ(body.cc, 120);
+    if (cc && !estEmail(cc)) return json({ error: "copie invalide" }, 400);
+    const message = champ(body.message, 2000);
+    const sujet = champ(body.sujet, 150) || `Dossier ${TYPES[c.type]?.label || c.type} : ${c.civilite} ${c.nom} ${c.prenom}`;
+    try {
+      const cfg = (await store.get("config.json", { type: "json" })) || {};
+      const exp = (cfg.fromByCentre || {})[c.centre] || (ASSOS[c.centre] || {}).emailRgpd;
+      const key = process.env.BREVO_API_KEY || (await store.get("secret/brevo")) || "";
+      if (!exp) return json({ error: "boîte direction inconnue pour ce centre" }, 400);
+      if (!key) return json({ error: "clé Brevo absente" }, 400);
+      const attachment = [];
+      for (let i = 0; i < (c.docs || []).length; i++) {
+        const buf = await store.get(`contratdoc/${c.id}/${i}`, { type: "arrayBuffer" });
+        if (buf) attachment.push({ name: c.docs[i].nom, content: Buffer.from(buf).toString("base64") });
+      }
+      const lignes = [];
+      if (message) lignes.push(`<p>${echapHtml(message).replace(/\n/g, "<br>")}</p>`);
+      lignes.push(`<p>${attachment.length} pièce(s) jointe(s) : ${(c.docs || []).map((d) => echapHtml(d.nom)).join(", ")}.</p>`);
+      lignes.push(`<p style="color:#888;font-size:12px">Email envoyé depuis l'onglet Contrats de l'admin JARVIS.</p>`);
+      const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({
+          sender: { name: "Direction " + majuscule(c.centre), email: exp },
+          to: [{ email: dest }],
+          cc: cc ? [{ email: cc }] : undefined,
+          subject: sujet,
+          htmlContent: lignes.join(""),
+          attachment: attachment.length ? attachment : undefined,
+        }),
+      });
+      if (!r.ok) throw new Error("Brevo " + r.status);
+      return json({ ok: true, envoye: `à ${dest}${cc ? " (copie " + cc + ")" : ""}, ${attachment.length} pièce(s) jointe(s)` });
+    } catch (e) {
+      return json({ error: "envoi impossible : " + String(e.message || e).slice(0, 120) }, 502);
+    }
+  }
+
   return json({ error: "action inconnue" }, 400);
 };
 
