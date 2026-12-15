@@ -82,6 +82,21 @@ function raisonSansWord(c) {
   return null;
 }
 
+// Les mimes stockés avant le 15/12/2026 ont pu être tronqués à 60 caractères :
+// l'extension du nom de fichier fait foi au moment de servir le document.
+const MIME_PAR_EXT = {
+  pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
+  webp: "image/webp", gif: "image/gif", heic: "image/heic",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+const mimeDoc = (meta) => {
+  const ext = String(meta?.nom || "").toLowerCase().match(/\.([a-z0-9]{2,5})$/)?.[1];
+  return (ext && MIME_PAR_EXT[ext]) || meta?.mime || "application/octet-stream";
+};
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
 
@@ -526,7 +541,9 @@ export default async (req) => {
       const meta = c?.docs?.[Number(n)];
       const buf = meta && (await store.get(`contratdoc/${c.id}/${Number(n)}`, { type: "arrayBuffer" }));
       if (!buf) return json({ error: "document introuvable" }, 404);
-      return new Response(buf, { headers: { "content-type": meta.mime || "application/octet-stream", "content-disposition": `inline; filename="${String(meta.nom || "document").replace(/[^\w. -]/g, "_")}"` } });
+      const typeDoc = mimeDoc(meta);
+      const dispo = typeDoc.startsWith("image/") || typeDoc === "application/pdf" ? "inline" : "attachment";
+      return new Response(buf, { headers: { "content-type": typeDoc, "content-disposition": `${dispo}; filename="${String(meta.nom || "document").replace(/[^\w. -]/g, "_")}"` } });
     }
 
     return json({ error: "requête inconnue" }, 400);
@@ -548,7 +565,7 @@ export default async (req) => {
       if (!buf.length) continue;
       if (buf.length > MAX_DOC) return json({ error: `document ${i + 1} trop lourd (4 Mo max)` }, 413);
       await store.set(`contratdoc/${id}/${docs.length}`, buf);
-      docs.push({ nom: champ(docsIn[i].nom, 120) || `document-${docs.length + 1}.jpg`, mime: champ(docsIn[i].mime, 60) || "image/jpeg", size: buf.length });
+      docs.push({ nom: champ(docsIn[i].nom, 120) || `document-${docs.length + 1}.jpg`, mime: champ(docsIn[i].mime, 100) || "image/jpeg", size: buf.length });
     }
     const demande = { ...d, id, docs, creeLe: new Date().toISOString() };
     // Vérifie la génération tout de suite pour signaler un souci à la création.
