@@ -15,6 +15,8 @@
 // POST /api/cdd {action:"upload-doc"}  → ajouter un document à sa réservation (token)
 // POST /api/cdd {action:"add-slots"}   → (admin) ajouter des dates
 // POST /api/cdd {action:"remove-slot"} → (admin) retirer une date libre
+// POST /api/cdd {action:"masquer"}     → (admin) cacher une date libre de la page publique (réversible : "demasquer")
+// POST /api/cdd {action:"upload-doc-admin"} → (admin) importer une pièce à la place du praticien (reçue par mail)
 // POST /api/cdd {action:"add-cdi"}     → (admin) ajouter une offre CDI (centre + jours)
 // POST /api/cdd {action:"remove-cdi"}  → (admin) retirer une offre CDI
 // POST /api/cdd {action:"confirm"}     → (admin) confirmer → email à LK Gestion
@@ -530,7 +532,7 @@ export default async (req) => {
       docs: DOCS,
       enAttente: slots.filter((s) => s.status === "en_attente").length + cdis.filter((o) => o.status === "en_attente").length,
       slots: slots
-        .filter((s) => !suspendus[s.centre] && s.date >= new Date().toISOString().slice(0, 10))
+        .filter((s) => !suspendus[s.centre] && s.status !== "masque" && s.date >= new Date().toISOString().slice(0, 10))
         .map((s) => ({ id: s.id, date: s.date, centre: s.centre, type: s.type, libre: s.status === "libre" })),
       cdi: cdis.filter((o) => !suspendus[o.centre]).map((o) => ({ id: o.id, centre: o.centre, jours: o.jours, libre: o.status === "libre" })),
     });
@@ -744,6 +746,51 @@ export default async (req) => {
     return json({ ok: true, slot });
   }
 
+  // ---------- Admin : masquer / rendre visible une date libre ----------
+  // Demande Yohann (16/12) : ne laisser visibles au public que certaines dates
+  // (les autres seront données à Alberto) sans rien supprimer. Une date masquée
+  // n'apparaît plus sur la page publique et n'est pas réservable ; réversible.
+  if (action === "masquer" || action === "demasquer") {
+    const slots = await lireSlots(store);
+    const slot = slots.find((x) => x.id === champ(body.slotId, 20));
+    if (!slot) return json({ error: "date introuvable" }, 404);
+    if (action === "masquer") {
+      if (slot.status !== "libre") return json({ error: "seule une date libre peut être masquée" }, 409);
+      slot.status = "masque";
+    } else {
+      if (slot.status !== "masque") return json({ error: "cette date n'est pas masquée" }, 409);
+      slot.status = "libre";
+    }
+    await store.setJSON("slots.json", slots);
+    return json({ ok: true, slot });
+  }
+
+  // ---------- Admin : importer une pièce à la place du praticien ----------
+  // Cas Alphika : les pièces arrivent par mail. L'admin les attache ici pour
+  // que la réservation devienne validable et que les PJ partent chez la
+  // gestionnaire. Même mécanique qu'upload-doc, sans jeton praticien.
+  if (action === "upload-doc-admin") {
+    const resa = await store.get(`resa/${champ(body.resaId, 40)}.json`, { type: "json" });
+    if (!resa) return json({ error: "réservation introuvable" }, 404);
+    const cle = champ(body.cle, 20);
+    if (!DOCS.some((d) => d.cle === cle)) return json({ error: "type de document inconnu" }, 400);
+    const buf = Buffer.from(String(body.dataBase64 || ""), "base64");
+    if (!buf.length) return json({ error: "document vide" }, 400);
+    if (buf.length > MAX_DOC) return json({ error: "document trop lourd (4 Mo max)" }, 413);
+    await store.set(`doc/${resa.id}/${cle}`, buf);
+    resa.docs = (resa.docs || []).filter((d) => d.cle !== cle);
+    resa.docs.push({ cle, filename: champ(body.filename, 120) || `${cle}.jpg`, mime: champ(body.mime, 60) || "image/jpeg", size: buf.length, parAdmin: true });
+    await store.setJSON(`resa/${resa.id}.json`, resa);
+    return json({ ok: true, docs: resa.docs.map((d) => d.cle) });
+  }
+
+  // Passe de relances immédiate (le cron cdd-cron tourne 1×/jour) : test / rattrapage.
+  if (action === "relances-run") {
+    const { passeRelances } = await import("./cdd-cron.mjs");
+    try { return json(await passeRelances(url.origin)); }
+    catch (e) { return json({ error: String(e.message || e).slice(0, 200) }, 500); }
+  }
+
   // ---------- Admin : suspendre / réactiver d'un coup toutes les dates d'un centre ----------
   if (action === "suspendre-centre" || action === "reactiver-centre") {
     const centre = champ(body.centre, 20).toLowerCase();
@@ -790,6 +837,10 @@ export default async (req) => {
     if (resa.status !== "en_attente") return json({ error: "réservation déjà traitée" }, 409);
 
     if (action === "confirm") {
+      // Règle Yohann (16/12) : une réservation n'est pas validable tant que le
+      // praticien n'a fourni aucune pièce (sauf dossier déjà connu du groupe).
+      if (!(resa.docs || []).length && !resa.dejaDocs)
+        return json({ error: "aucune pièce du praticien au dossier : réservation non validable. Importe au moins une pièce (bouton 📎 Ajouter une pièce) ou attends celles du praticien." }, 409);
       resa.status = "confirmee";
       resa.confirmedAt = new Date().toISOString();
       if (slot) slot.status = "confirme";
