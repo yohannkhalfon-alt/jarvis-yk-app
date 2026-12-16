@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T16:37:37Z",
+ "generated_at": "2026-12-16T16:59:12Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
   {
@@ -46,7 +46,7 @@
      "weekday": "samedi",
      "status": "none",
      "hours": null,
-     "note": "NOUVEAU 16/12 : tous OFF — CDD Kokkinos prévu sur cette date (à signer)"
+     "note": "NOUVEAU 16/12 : tous OFF — Kokkinos est à Antony ce jour-là, le 95 reste à pourvoir"
     }
    ],
    "notes": [
@@ -83,13 +83,14 @@
     "Scan 15/12 : fichiers déc-janv-fév non modifiés dans Dropbox — état identique (6 jours sans ophta : 30-31/12 + 05-08/01). Mars toujours pas déposé.",
     "Scan 16/12 : janvier réécrit le 15/12 — Lozano Satorres Alberto reporté au planning du mar 05 au ven 08/01 (09H-19H) : les 4 jours sans ophta de début janvier disparaissent. NOUVEAU : sam 23/01 sans ophta (cellule Charakidas vide ce samedi, Hadj Slimane et Hajar OFF, Diafa OFF) — secrétaires présentes, centre ouvert. Restent 3 jours : 30-31/12 + 23/01. Orthos max 2/jour, pas de sureffectif. Mars pas déposé.",
     "16/12 (après dépôt d'Audrey) : 31/12 couvert par SEBAKHI INES 09H 18H et 23/01 par CHARAKIDAS 09H 19H — retirés des jours vacants ; créneau 31/12 retiré de JARVIS CDD. 30/12 revérifié cellule par cellule : toujours vacant (Slimane OFF, Papapostolou ABS AR, Hajar OFF, Sebakhi OFF, Charakidas OFF).",
-    "Scan 16/12 (17h30) : mars-juin déposés et scannés par script (double contrôle). Mars : sam 13/03 (Slimane OFF, Bachar OFF, Charakidas OFF, Diafa OFF) et sam 27/03 (idem) sans ophta. Avril-juin (hors période) : ven 02/04, sam 03/04, sam 24/04, ven 30/04, ven 28/05, sam 29/05, sam 05/06, ven 25/06, sam 26/06. Pré-analyse mail partiellement confirmée : 27/03 et 24/04 et 26/06 oui, 22/05 NON (couvert à Argenteuil, mais vacant à Antony). 15/05 couvert. Janv-fév : 0 nouveau, 31/12 Sebakhi et 23/01 Charakidas confirmés."
+    "Scan 16/12 (17h30) : mars-juin déposés et scannés par script (double contrôle). Mars : sam 13/03 (Slimane OFF, Bachar OFF, Charakidas OFF, Diafa OFF) et sam 27/03 (idem) sans ophta. Avril-juin (hors période) : ven 02/04, sam 03/04, sam 24/04, ven 30/04, ven 28/05, sam 29/05, sam 05/06, ven 25/06, sam 26/06. Pré-analyse mail partiellement confirmée : 27/03 et 24/04 et 26/06 oui, 22/05 NON (couvert à Argenteuil, mais vacant à Antony). 15/05 couvert. Janv-fév : 0 nouveau, 31/12 Sebakhi et 23/01 Charakidas confirmés.",
+    "Correctif 16/12 soir : les dates Kokkinos 27/03, 03/04, 24/04, 15/05, 29/05 sont inscrites sur la grille ANTONY (note de la grille fév Antony « AJOUTER DR KOKKINOS » exécutée), pas à Argenteuil. Les samedis vacants d'Argenteuil (13/03, 27/03, 03/04, 24/04, 29/05...) restent donc à pourvoir."
    ],
    "alertes": [],
    "notes_jour": [
     "🔴 3 jours : mer 30/12 + sam 13/03 + sam 27/03 (grilles mars déposées le 16/12)",
     "✅ Avril-juin déposés : vacants 02-03/04, 24/04, 30/04, 28-29/05, 05/06, 25-26/06 (hors période affichée)",
-    "CDD Kokkinos prévus (27/03, 03/04, 24/04, 29/05) couvriront 4 de ces jours une fois signés"
+    "Kokkinos est positionné à ANTONY ces samedis-là (grilles 92) — les samedis vacants du 95 restent à pourvoir"
    ]
   },
   "annecy": {
@@ -306,7 +307,8 @@
     "Scan 14/12 : relecture complète — toujours 0 jour sans ophta : Fdili couvre 23-24/12, Ntovas 30/12, Ionita 31/12, Haffaf Amel couvre les ABS Meskini/Sconamiglio du 04 au 07/01, samedis en rotation jusqu'au 27/02. Ligne #NAME? sem 22-27/02 = Meskini (lun/mar/ven, horaires présents). Kokkinos/Ionita/Benyoucef : aucun conflit de dates avec les autres centres. Mars pas déposé (mémo : Sol Benbunan 06/03, 20/03, 17/04).",
     "Scan 15/12 : déc et fév re-modifiés le 14/12 — toujours 0 jour sans ophta (déc : Meskini lun/mar + Fdili 23-24/12, Ntovas 30/12, Ionita 31/12 ; fév : Meskini lun/mar/ven, Sconamiglio mer/jeu, samedis Kokkinos/Ntovas/Di Clemente). Ligne #NAME? sem 22-27/02 toujours = Meskini (horaires présents). Hamada (ortho) posé 29-30/12, cohérent avec le CDD test en attente. Agouni « ARRET ? » jeu/ven/sam tout février ; Breton CP 15-20/02 ; Fabre arrêt jusqu'au 15/01 inclus. Mémo mars enrichi : Sol Benbunan 06+20/03 (+17/04), Kokkinos 27/03, 03/04, 24/04 (puis 15/05, 29/05). Mars pas déposé.",
     "Scan 16/12 : déc/janv/fév re-déposés le 15/12 — toujours 0 jour sans ophta. Absences Sconamiglio 23-24 et 30-31/12 couvertes (Fdili, Ntovas, Ionita) ; Haffaf Amel couvre la sem 04-07/01 (ABS Meskini puis Sconamiglio). Notes de la grille fév pour les plannings futurs : Sol Benbunan 06/03, 20/03, 17/04 et Kokkinos 27/03, 03/04, 24/04, 15/05, 29/05. ERROR:#NAME? sem 22-27/02 toujours présent (ligne Meskini). Mars pas déposé.",
-    "Scan 16/12 (17h30) : déc (redéposé 16/12) + mars-juin scannés par script. Sam 13/03 sans ophta (Meskini OFF, Sconamiglio OFF, relu cellule par cellule ; samedis voisins couverts par vacataires). Hors période : sam 10/04, sam 22/05, sam 05/06, sam 12/06, sam 19/06, sam 26/06 sans ophta — à pourvoir par vacataires. Rapprochement app : 16/01, 13/02, 20/02 confirmés (Kokkinos) cohérents avec les grilles."
+    "Scan 16/12 (17h30) : déc (redéposé 16/12) + mars-juin scannés par script. Sam 13/03 sans ophta (Meskini OFF, Sconamiglio OFF, relu cellule par cellule ; samedis voisins couverts par vacataires). Hors période : sam 10/04, sam 22/05, sam 05/06, sam 12/06, sam 19/06, sam 26/06 sans ophta — à pourvoir par vacataires. Rapprochement app : 16/01, 13/02, 20/02 confirmés (Kokkinos) cohérents avec les grilles.",
+    "Correctif 16/12 soir : Kokkinos inscrit en grille Antony les sam 27/03, 03/04, 24/04, 15/05, 29/05 (09H 19H) — cohérent avec les CDD Kokkinos prévus."
    ],
    "alertes": [],
    "notes_jour": [
