@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T05:43:00Z",
+ "generated_at": "2026-12-16T09:53:00Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
   {
@@ -200,88 +200,11 @@
      "note": "NOUVEAU 18/11 : Saade (titulaire du mardi) en ABS, aucun autre ophta — le personnel travaille"
     },
     {
-     "date": "2027-01-04",
-     "weekday": "lundi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-01-08",
-     "weekday": "vendredi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-01-22",
-     "weekday": "vendredi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-01-25",
-     "weekday": "lundi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-01-29",
-     "weekday": "vendredi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-02-01",
-     "weekday": "lundi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-02-05",
-     "weekday": "vendredi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-02-08",
-     "weekday": "lundi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-02-15",
-     "weekday": "lundi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-02-19",
-     "weekday": "vendredi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
-     "date": "2027-02-22",
-     "weekday": "lundi",
-     "status": "none",
-     "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
-    },
-    {
      "date": "2027-02-26",
      "weekday": "vendredi",
      "status": "none",
      "hours": null,
-     "note": "Ligne « A REMPLACER » (ex-créneaux Papapostolou, retraite) — aucun ophta positionné"
+     "note": "Seul lun/ven de fév non couvert par Alberto : il est en Espagne ce jour-là (mariage)"
     }
    ],
    "notes": [
@@ -313,13 +236,14 @@
     "Scan 13/12 : aucun fichier Dropbox modifié depuis le 12/12 — état inchangé.",
     "Scan 14/12 : relecture complète — mêmes 13 jours sans ophta (29/12 + lun/ven de janv-fév sur la ligne A REMPLACER ; 12/02 couvert par Slimane). Doublons Slimane/Adalla/Ionita/Pousoulidi re-vérifiés : aucun. 2e ligne A REMPLACER en bas de grille = poste secrétaire (ex-Khattab), à ne pas confondre. Naji « ARRET ? » permanent ; Hadraoui congé mat → 27/02. Mars pas déposé.",
     "Scan 15/12 : aucun fichier Sartrouville modifié depuis le 12/12 — état inchangé (13 jours sans ophta). Mars pas déposé.",
-    "Scan 16/12 : déc/janv/fév re-déposés le 15/12. NOUVEAU jour sans ophta : lun 28/12 (Papapostolou ABS, retraite au 31/12) — le total passe de 13 à 14 jours. Sam 02/01 désormais couvert par Diana Ionita (Hadj Slimane ABS). Renforts janvier confirmés : Pousoulidi lun 11/01, Athanasopoulos lun 18/01. Les 12 autres jours (04, 08, 22, 25, 29/01 + 01, 05, 08, 15, 19, 22, 26/02) inchangés. Mars pas déposé."
+    "Scan 16/12 : déc/janv/fév re-déposés le 15/12. NOUVEAU jour sans ophta : lun 28/12 (Papapostolou ABS, retraite au 31/12) — le total passe de 13 à 14 jours. Sam 02/01 désormais couvert par Diana Ionita (Hadj Slimane ABS). Renforts janvier confirmés : Pousoulidi lun 11/01, Athanasopoulos lun 18/01. Les 12 autres jours (04, 08, 22, 25, 29/01 + 01, 05, 08, 15, 19, 22, 26/02) inchangés. Mars pas déposé.",
+    "16/12 (Yohann) : Alberto (Dr Lozano Satorres, CDI Sartrouville) prend tous les lundis et vendredis des mois à venir, sauf le ven 26/02 (mariage en Espagne). Les 11 lun/ven de janv-fév sont marqués « cdi » dans JARVIS CDD (08, 22, 25, 29/01 faits par Yohann ; 04/01 + 01, 05, 08, 15, 19, 22/02 complétés le 16/12). Restent sans ophta : lun 28/12, mar 29/12, ven 26/02. Dates de fin décembre en cours de validation par Yohann. Quand Audrey dépose les plannings jusqu'à juin-juillet : lun/ven = Alberto par défaut."
    ],
    "alertes": [],
    "notes_jour": [
-    "🔴 14 jours sans ophta (déc-fév) — NOUVEAU : lun 28/12 (Papapostolou ABS, retraite au 31/12)",
-    "⚠️ Mar 29/12 : Saade ABS — toujours 0 candidat",
-    "✅ Sam 02/01 couvert par Diana Ionita (remplace Hadj Slimane ABS)"
+    "🔴 Restent 3 jours : lun 28/12, mar 29/12 (Saade ABS) + ven 26/02 (Alberto en Espagne)",
+    "✅ Alberto (Dr Lozano Satorres, CDI) prend tous les lundis et vendredis de janv-fév sauf le 26/02 — marqués dans JARVIS CDD",
+    "⏳ Plannings jusqu'à juin-juillet attendus d'Audrey : lun/ven à attribuer à Alberto à leur arrivée"
    ]
   },
   "antony": {
