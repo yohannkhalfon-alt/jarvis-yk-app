@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-15T07:02:00Z",
+ "generated_at": "2026-12-16T05:43:00Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
   {
@@ -42,32 +42,11 @@
      "note": "Papapostolou ABS AR — ouvert dans JARVIS CDD"
     },
     {
-     "date": "2027-01-05",
-     "weekday": "mardi",
+     "date": "2027-01-23",
+     "weekday": "samedi",
      "status": "none",
      "hours": null,
-     "note": "ouvert dans JARVIS CDD"
-    },
-    {
-     "date": "2027-01-06",
-     "weekday": "mercredi",
-     "status": "none",
-     "hours": null,
-     "note": "ouvert dans JARVIS CDD"
-    },
-    {
-     "date": "2027-01-07",
-     "weekday": "jeudi",
-     "status": "none",
-     "hours": null,
-     "note": "ouvert dans JARVIS CDD"
-    },
-    {
-     "date": "2027-01-08",
-     "weekday": "vendredi",
-     "status": "none",
-     "hours": null,
-     "note": "ouvert dans JARVIS CDD"
+     "note": "NOUVEAU 16/12 : cellule Charakidas vide ce samedi (ses samedis de janvier sont ailleurs), Hadj Slimane et Hajar OFF, Diafa OFF — secrétaires présentes, centre ouvert"
     }
    ],
    "notes": [
@@ -101,13 +80,14 @@
     "12/12 : janvier re-déposé — sam 02/01 désormais couvert par TSIOLAKIS ELEFTERIOS (nouvel ophta) ; 05-08/01 toujours sans ophta ; nouveaux ophtas janvier : Pousoulidi Paraskevi (12-14/01), Diafa Aspasia (sem 18 et 25), Kokkinos (30/01) ; février confirmé 0 jour (Diafa mar-jeu toutes semaines) ; ligne Charakidas sem 18-23/01 toujours décalée (sam 23/01 incertain)",
     "Scan 13/12 : aucun fichier Dropbox modifié depuis le 12/12 — état inchangé.",
     "Scan 14/12 : relecture complète déc-janv-fév — état inchangé : 6 jours sans ophta (30-31/12, 05-08/01), Diafa couvre mar-mer-jeu dès le 19/01 et tout février, orthos max 2/jour (Benyoucef lun-mar janv-fév, aucun conflit avec son sam 26/12 à Antony). Mars toujours pas déposé.",
-    "Scan 15/12 : fichiers déc-janv-fév non modifiés dans Dropbox — état identique (6 jours sans ophta : 30-31/12 + 05-08/01). Mars toujours pas déposé."
+    "Scan 15/12 : fichiers déc-janv-fév non modifiés dans Dropbox — état identique (6 jours sans ophta : 30-31/12 + 05-08/01). Mars toujours pas déposé.",
+    "Scan 16/12 : janvier réécrit le 15/12 — Lozano Satorres Alberto reporté au planning du mar 05 au ven 08/01 (09H-19H) : les 4 jours sans ophta de début janvier disparaissent. NOUVEAU : sam 23/01 sans ophta (cellule Charakidas vide ce samedi, Hadj Slimane et Hajar OFF, Diafa OFF) — secrétaires présentes, centre ouvert. Restent 3 jours : 30-31/12 + 23/01. Orthos max 2/jour, pas de sureffectif. Mars pas déposé."
    ],
    "alertes": [],
    "notes_jour": [
-    "🔴 Restent 6 jours : 30-31/12 + sem 05-08/01 — ouverts dans JARVIS CDD",
-    "✅ Sam 02/01 couvert par un nouvel ophta : Dr Tsiolakis (09H-19H)",
-    "⚠️ Sam 23/01 : ligne Charakidas toujours décalée — couverture incertaine, fichier à corriger"
+    "🔴 Restent 3 jours : 30-31/12 + sam 23/01 (cellule Charakidas vide, Hadj Slimane et Hajar OFF)",
+    "✅ Sem 05-08/01 couverte par Lozano Satorres Alberto (mar-ven 09H-19H) — 4 jours réglés",
+    "✅ Renforts janvier : Tsiolakis sam 02/01, Pousoulidi mar-jeu 12-14/01, Diafa dès le 19/01, Kokkinos sam 30/01"
    ]
   },
   "annecy": {
@@ -131,7 +111,8 @@
     "12/12 : premier scan ophtas de janvier — 0 jour sans ophta (sem 04 et 25 Spinean, sem 11 et 18 Lahmar Rahma, sam 02/01 Spinean, vendredis fermés) ; orthos janvier réduits à Clark/Sellier/Dupont + Laffon samedis, 24/12 et 30/01 à zéro ortho ; Bonnard partie le 21/12 (STC à vérifier)",
     "Scan 13/12 : aucun fichier Dropbox modifié depuis le 12/12 — état inchangé.",
     "Scan 14/12 : relecture complète — toujours 0 jour sans ophta déc-fév (Pousouslidi sem 14-19/12, Spinean/Lahmar en alternance ensuite, Poullot reprend lun-mer dès le 15/02). Sam 30/01 toujours 0 ortho. Bouvier « ARRET ? » en attente de prolongation dès le 08/01. Bonnard : fin de contrat le 21/12 au soir. Mars pas déposé.",
-    "Scan 15/12 : décembre re-modifié le 14/12 — toujours 0 jour sans ophta (sem 14-19 Pousouslidi lun-jeu + sam, ven fermé ; sem 21-26 et 28-31 Spinean ; 25/12 férié fermé). Bouvier : prolongation d'arrêt affichée jusqu'au 08/01 inclus. Poullot congé naissance jusqu'au 13/02. Bonnard : fin de contrat le 21/12 au soir. Janv-fév non re-modifiés. Mars pas déposé."
+    "Scan 15/12 : décembre re-modifié le 14/12 — toujours 0 jour sans ophta (sem 14-19 Pousouslidi lun-jeu + sam, ven fermé ; sem 21-26 et 28-31 Spinean ; 25/12 férié fermé). Bouvier : prolongation d'arrêt affichée jusqu'au 08/01 inclus. Poullot congé naissance jusqu'au 13/02. Bonnard : fin de contrat le 21/12 au soir. Janv-fév non re-modifiés. Mars pas déposé.",
+    "Scan 16/12 : déc/janv/fév re-déposés le 15/12 — toujours 0 jour sans ophta (alternance Spinean/Lahmar Rahma, Pousouslidi en renfort décembre). Soraya Bendeddouche positionnée au sam 02/01 avec mention « A CONFIRMER + FAIRE CDD ». Bonnard Maeva : fin de contrat le 21/12 au soir. Orgebin maternité 02/01-24/04."
    ],
    "alertes": [],
    "notes_jour": [
@@ -191,7 +172,8 @@
     "11/12 : re-dépôt sans changement — orthos max 3/jour ; Sahin est secrétaire (CP 07-31/12) ; Oubalkas « congés naissance en attente » en INFOS",
     "Scan 13/12 : aucun fichier Dropbox modifié depuis le 12/12 — état inchangé.",
     "Scan 14/12 : relecture complète — mêmes 3 jours sans ophta (29-30/01 et 01/02, ABS AR Adalla). Slimane mercredis + 31/12 + sam 02/01 (aucune date commune avec Sartrouville/Argenteuil, vérifié). Orthos max 3/jour, Oubalkas bien comptée secrétaire. Mars pas déposé.",
-    "Scan 15/12 : déc et janv re-modifiés le 14/12 — rien ne change : décembre couvert jusqu'au bout (Adalla + Slimane mercredis, mer 30 ET jeu 31/12 par Slimane), janvier garde ses 2 jours sans ophta (ven 29 et sam 30/01, ABS AR Adalla) + lun 01/02. Samak CP 30/12→09/01, Sahin CP jusqu'au 06/01 inclus (version janvier). Orthos max 3/jour, aucun sureffectif, Oubalkas bien secrétaire. Mars pas déposé."
+    "Scan 15/12 : déc et janv re-modifiés le 14/12 — rien ne change : décembre couvert jusqu'au bout (Adalla + Slimane mercredis, mer 30 ET jeu 31/12 par Slimane), janvier garde ses 2 jours sans ophta (ven 29 et sam 30/01, ABS AR Adalla) + lun 01/02. Samak CP 30/12→09/01, Sahin CP jusqu'au 06/01 inclus (version janvier). Orthos max 3/jour, aucun sureffectif, Oubalkas bien secrétaire. Mars pas déposé.",
+    "Scan 16/12 : janv et fév re-déposés le 15/12 — rien ne change : ven 29/01, sam 30/01 et lun 01/02 sans ophta (arrêt Adalla, reprise le 02/02). Orthos jamais plus de 3/jour. Mars pas déposé."
    ],
    "alertes": [],
    "notes_jour": [
@@ -203,6 +185,13 @@
   "sartrouville": {
    "label": "SARTROUVILLE",
    "days": [
+    {
+     "date": "2026-12-28",
+     "weekday": "lundi",
+     "status": "none",
+     "hours": null,
+     "note": "NOUVEAU 16/12 : Papapostolou ABS (retraite au 31/12) — aucun autre ophta positionné, secrétaires présentes"
+    },
     {
      "date": "2026-12-29",
      "weekday": "mardi",
@@ -323,13 +312,14 @@
     "10/12 : décembre re-déposé sans changement — 29/12 inchangé ; Naji « arrêt ? » non confirmé depuis le 13/11 ; Hadraoui congé mat jusqu'au 27/02/27 ; Arous « 13H 15H distance » le 02/12",
     "Scan 13/12 : aucun fichier Dropbox modifié depuis le 12/12 — état inchangé.",
     "Scan 14/12 : relecture complète — mêmes 13 jours sans ophta (29/12 + lun/ven de janv-fév sur la ligne A REMPLACER ; 12/02 couvert par Slimane). Doublons Slimane/Adalla/Ionita/Pousoulidi re-vérifiés : aucun. 2e ligne A REMPLACER en bas de grille = poste secrétaire (ex-Khattab), à ne pas confondre. Naji « ARRET ? » permanent ; Hadraoui congé mat → 27/02. Mars pas déposé.",
-    "Scan 15/12 : aucun fichier Sartrouville modifié depuis le 12/12 — état inchangé (13 jours sans ophta). Mars pas déposé."
+    "Scan 15/12 : aucun fichier Sartrouville modifié depuis le 12/12 — état inchangé (13 jours sans ophta). Mars pas déposé.",
+    "Scan 16/12 : déc/janv/fév re-déposés le 15/12. NOUVEAU jour sans ophta : lun 28/12 (Papapostolou ABS, retraite au 31/12) — le total passe de 13 à 14 jours. Sam 02/01 désormais couvert par Diana Ionita (Hadj Slimane ABS). Renforts janvier confirmés : Pousoulidi lun 11/01, Athanasopoulos lun 18/01. Les 12 autres jours (04, 08, 22, 25, 29/01 + 01, 05, 08, 15, 19, 22, 26/02) inchangés. Mars pas déposé."
    ],
    "alertes": [],
    "notes_jour": [
-    "🔴 13 jours sans ophta (déc-fév) — centre suspendu volontairement dans JARVIS CDD (Dr Alberto reprendrait lun-mar de janvier)",
+    "🔴 14 jours sans ophta (déc-fév) — NOUVEAU : lun 28/12 (Papapostolou ABS, retraite au 31/12)",
     "⚠️ Mar 29/12 : Saade ABS — toujours 0 candidat",
-    "🔴 Papapostolou (lundis + 2 vendredis) en retraite le 31/12 — lundis de janvier à pourvoir"
+    "✅ Sam 02/01 couvert par Diana Ionita (remplace Hadj Slimane ABS)"
    ]
   },
   "antony": {
@@ -366,7 +356,8 @@
     "12/12 : déc et janv re-déposés sans changement de couverture ; Benyoucef Naim (ortho Argenteuil lun-mar) apparaît aussi à Antony le sam 26/12, pas de conflit de dates",
     "Scan 13/12 : aucun fichier Dropbox modifié depuis le 12/12 — état inchangé.",
     "Scan 14/12 : relecture complète — toujours 0 jour sans ophta : Fdili couvre 23-24/12, Ntovas 30/12, Ionita 31/12, Haffaf Amel couvre les ABS Meskini/Sconamiglio du 04 au 07/01, samedis en rotation jusqu'au 27/02. Ligne #NAME? sem 22-27/02 = Meskini (lun/mar/ven, horaires présents). Kokkinos/Ionita/Benyoucef : aucun conflit de dates avec les autres centres. Mars pas déposé (mémo : Sol Benbunan 06/03, 20/03, 17/04).",
-    "Scan 15/12 : déc et fév re-modifiés le 14/12 — toujours 0 jour sans ophta (déc : Meskini lun/mar + Fdili 23-24/12, Ntovas 30/12, Ionita 31/12 ; fév : Meskini lun/mar/ven, Sconamiglio mer/jeu, samedis Kokkinos/Ntovas/Di Clemente). Ligne #NAME? sem 22-27/02 toujours = Meskini (horaires présents). Hamada (ortho) posé 29-30/12, cohérent avec le CDD test en attente. Agouni « ARRET ? » jeu/ven/sam tout février ; Breton CP 15-20/02 ; Fabre arrêt jusqu'au 15/01 inclus. Mémo mars enrichi : Sol Benbunan 06+20/03 (+17/04), Kokkinos 27/03, 03/04, 24/04 (puis 15/05, 29/05). Mars pas déposé."
+    "Scan 15/12 : déc et fév re-modifiés le 14/12 — toujours 0 jour sans ophta (déc : Meskini lun/mar + Fdili 23-24/12, Ntovas 30/12, Ionita 31/12 ; fév : Meskini lun/mar/ven, Sconamiglio mer/jeu, samedis Kokkinos/Ntovas/Di Clemente). Ligne #NAME? sem 22-27/02 toujours = Meskini (horaires présents). Hamada (ortho) posé 29-30/12, cohérent avec le CDD test en attente. Agouni « ARRET ? » jeu/ven/sam tout février ; Breton CP 15-20/02 ; Fabre arrêt jusqu'au 15/01 inclus. Mémo mars enrichi : Sol Benbunan 06+20/03 (+17/04), Kokkinos 27/03, 03/04, 24/04 (puis 15/05, 29/05). Mars pas déposé.",
+    "Scan 16/12 : déc/janv/fév re-déposés le 15/12 — toujours 0 jour sans ophta. Absences Sconamiglio 23-24 et 30-31/12 couvertes (Fdili, Ntovas, Ionita) ; Haffaf Amel couvre la sem 04-07/01 (ABS Meskini puis Sconamiglio). Notes de la grille fév pour les plannings futurs : Sol Benbunan 06/03, 20/03, 17/04 et Kokkinos 27/03, 03/04, 24/04, 15/05, 29/05. ERROR:#NAME? sem 22-27/02 toujours présent (ligne Meskini). Mars pas déposé."
    ],
    "alertes": [],
    "notes_jour": [
