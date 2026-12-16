@@ -656,9 +656,12 @@ export default async (req) => {
     let slots = await lireSlots(store);
     const slot = slots.find((s) => s.id === body.slotId);
     if (slot?.resaId) {
-      const resa = await store.get(`resa/${slot.resaId}.json`, { type: "json" });
-      if (resa) for (const d of resa.docs || []) await store.delete(`doc/${resa.id}/${d.cle}`);
-      await store.delete(`resa/${slot.resaId}.json`);
+      // Incident Athanasopoulos 18/01 : retirer un créneau portant une réservation
+      // supprimait silencieusement la réservation (et ses documents) sans que
+      // personne ne la valide ni ne la refuse — la demande disparaissait de
+      // l'admin et rien ne partait chez la gestionnaire. On refuse désormais :
+      // il faut d'abord valider, refuser ou annuler la réservation.
+      return json({ error: "cette date porte une réservation — valide, refuse ou annule-la d'abord" }, 409);
     }
     slots = slots.filter((s) => s.id !== body.slotId);
     await store.setJSON("slots.json", slots);
