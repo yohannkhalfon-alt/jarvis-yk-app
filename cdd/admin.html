@@ -476,24 +476,51 @@ async function deplacerResa(resaId, centreActuel, dateActuelle){
   charger();
 }
 function diffuserTout(){
-  // Toutes les dates libres, groupées par centre, dans un seul message WhatsApp.
+  // Panneau de sélection : centres et mois à inclure dans la diffusion.
   const libres = (DATA.slots||[]).filter(s => s.status === "libre");
   if(!libres.length){ alert("Aucune date libre à diffuser."); return; }
+  const centres = [...new Set(libres.map(s => s.centre))].sort();
+  const mois = [...new Set(libres.map(s => s.date.slice(0,7)))].sort();
+  const moisFr = (ym) => { const [a,m] = ym.split("-").map(Number); const t = new Date(Date.UTC(a,m-1,1)).toLocaleDateString("fr-FR",{month:"long",year:"numeric",timeZone:"UTC"}); return t.charAt(0).toUpperCase()+t.slice(1); };
+  const old = document.getElementById("diff-panel"); if(old) old.remove();
+  const div = document.createElement("div");
+  div.id = "diff-panel";
+  div.style.cssText = "position:fixed;inset:0;background:rgba(8,12,24,.6);display:flex;align-items:center;justify-content:center;z-index:99";
+  div.innerHTML =
+    '<div style="background:#fff;color:#16233a;border-radius:14px;padding:22px;max-width:440px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.35)">' +
+    '<h3 style="margin:0 0 12px">\ud83d\udce3 Diffuser les dates libres</h3>' +
+    '<p style="margin:0 0 6px;font-weight:700">Centres</p>' +
+    '<div id="diff-centres">' + centres.map(c => '<label style="display:inline-block;margin:0 12px 6px 0;cursor:pointer"><input type="checkbox" value="'+c+'" checked> '+(((DATA.centres||{})[c])||c)+'</label>').join("") + '</div>' +
+    '<p style="margin:12px 0 6px;font-weight:700">Mois</p>' +
+    '<div id="diff-mois">' + mois.map(m => '<label style="display:inline-block;margin:0 12px 6px 0;cursor:pointer"><input type="checkbox" value="'+m+'" checked> '+moisFr(m)+'</label>').join("") + '</div>' +
+    '<div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end">' +
+    '<button onclick="document.getElementById(\'diff-panel\').remove()" style="background:none;border:1px solid #c6cedc;color:#16233a;border-radius:8px;padding:8px 14px;cursor:pointer">Annuler</button>' +
+    '<button onclick="lancerDiffusion()" style="background:#1FAF5E;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer">Ouvrir WhatsApp</button>' +
+    '</div></div>';
+  document.body.appendChild(div);
+}
+function lancerDiffusion(){
+  // Dates libres des centres et mois cochés, groupées par centre, en un seul message WhatsApp.
+  const cSel = [...document.querySelectorAll("#diff-centres input:checked")].map(i => i.value);
+  const mSel = [...document.querySelectorAll("#diff-mois input:checked")].map(i => i.value);
+  const libres = (DATA.slots||[]).filter(s => s.status === "libre" && cSel.includes(s.centre) && mSel.includes(s.date.slice(0,7)));
+  if(!libres.length){ alert("Aucune date libre pour cette s\u00e9lection."); return; }
   const parCentre = {};
   for (const s of libres) (parCentre[s.centre] = parCentre[s.centre] || []).push(s.date);
-  const lignes = ["🩺 Vacations d\u2019ophtalmologie à pourvoir dans nos centres :", ""];
+  const lignes = ["\ud83e\ude7a Vacations d\u2019ophtalmologie \u00e0 pourvoir dans nos centres :", ""];
   for (const c in parCentre) {
     const label = (DATA.centres && DATA.centres[c]) || c;
-    lignes.push("📍 " + label.charAt(0) + label.slice(1).toLowerCase());
+    lignes.push("\ud83d\udccd " + label.charAt(0) + label.slice(1).toLowerCase());
     lignes.push(parCentre[c].sort().map(d => {
       const [a,m,j] = d.split("-").map(Number);
       const t = new Date(Date.UTC(a,m-1,j)).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit",timeZone:"UTC"});
       return t.charAt(0).toUpperCase()+t.slice(1).replace(".","");
-    }).join(" · "));
+    }).join(" \u00b7 "));
     lignes.push("");
   }
-  lignes.push("Réservation en ligne en 1 minute 👇");
+  lignes.push("R\u00e9servation en ligne en 1 minute \ud83d\udc47");
   lignes.push("https://jarvis-yk-app.netlify.app/cdd/");
+  document.getElementById("diff-panel").remove();
   window.open("https://wa.me/?text=" + encodeURIComponent(lignes.join("\n")), "_blank");
 }
 function diffuser(centre, date){

@@ -144,7 +144,62 @@ async function alerterDirection(store, resa, origin) {
             ? `<p>📁 Le praticien indique que <b>tous ses documents sont déjà au dossier</b> (il/elle a déjà travaillé dans le groupe).</p>`
             : `<p>Documents importés : ${(resa.docs || []).length}.</p>`) +
           `<p><a href="${origin}/cdd/admin.html" style="background:#1B6FD8;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700;">Valider ou refuser →</a></p>` +
-          `<p style="color:#888;font-size:12px;">Rien ne part chez la gestionnaire tant que tu n'as pas validé.</p>`,
+          `<p style="color:#888;font-size:12px;">La demande officielle de contrat ne part chez la gestionnaire qu'après validation.</p>`,
+      }),
+    });
+    // Information immédiate à la gestionnaire (demande Yohann 16/12) : elle
+    // sait qu'une vacation vient d'être prise, la demande officielle de
+    // contrat (avec les pièces) suit dans un second mail après validation.
+    if (cfg.to) {
+      await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({
+          sender: { name: "JARVIS CDD", email: expediteur },
+          to: [{ email: cfg.to }],
+          replyTo: cfg.fromByCentre[resa.centre] ? { email: cfg.fromByCentre[resa.centre] } : undefined,
+          subject: `ℹ️ Vacation prise ce jour : Dr ${resa.prenom} ${resa.nom}, ${quand} (${centreLabel})`,
+          htmlContent:
+            `<p>Bonjour,</p>` +
+            `<p>Une vacation vient d'être prise dans JARVIS : <b>Dr ${echapHtml(resa.prenom)} ${echapHtml(resa.nom)}</b>, ` +
+            `<b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b> (${echapHtml(resa.type || "CDD")}).</p>` +
+            `<p>La direction doit encore valider la réservation : la demande officielle de contrat, avec les pièces du praticien, suivra dans un second mail. Rien à faire pour le moment.</p>` +
+            `<p style="color:#888;font-size:12px;">Email automatique JARVIS CDD.</p>`,
+        }),
+      });
+    }
+  } catch {}
+}
+
+// À la validation d'une réservation : confirmation aux adresses d'alerte et à
+// la boîte du centre, avec l'état réel de l'envoi à la gestionnaire
+// (demande Yohann 16/12 : « quand ça a été validé, on n'a rien reçu »).
+// Jamais bloquant.
+async function notifierValidation(store, resa, objet) {
+  try {
+    const key = await cleBrevo(store);
+    const cfg = await lireConfig(store);
+    const dests = new Set(String(cfg.notif || "").split(/[,;\s]+/).filter((x) => x.includes("@")));
+    if (cfg.fromByCentre[resa.centre]) dests.add(cfg.fromByCentre[resa.centre]);
+    const expediteur = cfg.fromByCentre[resa.centre] || process.env.BREVO_FROM;
+    if (!key || !dests.size || !expediteur) return;
+    const centreLabel = CENTRES[resa.centre] || resa.centre;
+    const quand = objet.date ? dateFr(objet.date) : (objet.jours || "");
+    const etatLk = resa.notif?.sent
+      ? `✅ La demande de contrat est partie chez la gestionnaire (${echapHtml(resa.notif.to || "")}).`
+      : `⚠️ La demande de contrat n'est PAS partie chez la gestionnaire : ${echapHtml(resa.notif?.error || resa.notif?.skipped || "raison inconnue")}.`;
+    await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: "JARVIS CDD", email: expediteur },
+        to: [...dests].map((email) => ({ email })),
+        subject: `✅ Vacation validée : Dr ${resa.prenom} ${resa.nom}, ${quand} (${centreLabel})`,
+        htmlContent:
+          `<p>La réservation de <b>Dr ${echapHtml(resa.prenom)} ${echapHtml(resa.nom)}</b> pour ` +
+          `<b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b> (${echapHtml(objet.type || resa.type || "CDD")}) vient d'être validée.</p>` +
+          `<p>${etatLk}</p>` +
+          `<p style="color:#888;font-size:12px;">Email automatique JARVIS CDD.</p>`,
       }),
     });
   } catch {}
@@ -744,6 +799,7 @@ export default async (req) => {
         : { centre: offre.centre, type: "CDI", jours: offre.jours };
       await envoyerDemandeContrat(store, resa, objet, url.origin);
       await alerterNouveauMedecin(store, resa, objet, url.origin);
+      await notifierValidation(store, resa, objet);
     } else {
       resa.status = "refusee";
       if (slot) { slot.status = "libre"; slot.resaId = null; }     // la date redevient réservable
