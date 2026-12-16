@@ -356,6 +356,8 @@ function afficher(){
       const docs = (r.docs || []).map(d =>
         `<a href="#" onclick="event.preventDefault();ouvrirDoc('${API}?doc=${r.id}/${d.cle}','${d.cle}')">` +
         `📎 ${echap((DATA.docs.find(x=>x.cle===d.cle)||{}).label || d.cle)}</a>`).join("");
+      // Règle Yohann (16/12) : non validable sans au moins une pièce du praticien.
+      const validable = (r.docs || []).length || r.dejaDocs;
       return `<div class="item">
         <div class="tete"><b>Dr ${echap(r.prenom)} ${echap(r.nom)}</b><span class="badge attente">En attente</span></div>
         <div class="detail">
@@ -365,9 +367,12 @@ function afficher(){
           <span class="cle">Adresse :</span> ${echap(r.adresse)}<br>
           <span class="cle">Contact :</span> ${echap(r.tel || "non renseigné")} · ${echap(r.email || "non renseigné")}
         </div>
-        <div class="docs" style="margin-top:8px">${docs || (r.dejaDocs ? '<span style="color:var(--ok);font-size:12px">📁 Documents déjà au dossier (a déjà travaillé chez nous)</span>' : '<span class="cle" style="font-size:12px">Aucun document importé</span>')}</div>
+        <div class="docs" style="margin-top:8px">${docs || (r.dejaDocs ? '<span style="color:var(--ok);font-size:12px">📁 Documents déjà au dossier (a déjà travaillé chez nous)</span>' : '<span style="color:var(--err);font-size:12px">Aucun document importé : non validable tant qu’aucune pièce</span>')}</div>
         <div class="actions">
-          <button class="vert" onclick="decider('${r.id}','confirm')">✅ Valider → mail ${r.type === "CDI" ? "CDI" : "CDD"}</button>
+          ${validable
+            ? `<button class="vert" onclick="decider('${r.id}','confirm')">✅ Valider → mail ${r.type === "CDI" ? "CDI" : "CDD"}</button>`
+            : `<button class="vert" disabled style="opacity:.45;cursor:default" title="Aucune pièce du praticien : non validable">🔒 Valider (aucune pièce)</button>`}
+          <button class="ghost" onclick="ajouterPiece('${r.id}')">📎 Ajouter une pièce</button>
           <button class="rouge" onclick="decider('${r.id}','reject')">Refuser (libère la date)</button>
           <button class="ghost" onclick="voirMail('${r.id}')">✉️ Mail (brouillon)</button>
           ${r.date ? `<button class="ghost" onclick="voirContrat('${r.id}')">📄 Contrat (brouillon)</button>` : ""}
@@ -387,11 +392,14 @@ function afficher(){
       const badge = s.status === "libre" ? '<span class="badge libre">Libre</span>'
         : s.status === "confirme" ? '<span class="badge confirme">Confirmée</span>'
         : s.status === "cdi" ? `<span class="badge confirme">Déjà en CDI · ${echap(s.medecin||"")}</span>`
+        : s.status === "masque" ? '<span class="badge" style="background:rgba(107,124,147,.25);color:#9FB0C3">Masquée</span>'
         : '<span class="badge attente">En attente</span>';
       const qui = resa ? ` · Dr ${echap(resa.prenom)} ${echap(resa.nom)}` : "";
-      const suppr = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="retirer('${s.id}')">Retirer</button>`
+      const suppr = (s.status === "libre" || s.status === "masque") ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="retirer('${s.id}')">Retirer</button>`
         : s.status === "cdi" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="libererCdi('${s.id}')">Libérer</button>` : "";
       const btnCdi = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="marquerCdi('${s.id}')">Déjà en CDI</button>` : "";
+      const btnMasq = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="masquer('${s.id}','masquer')">🙈 Masquer</button>`
+        : s.status === "masque" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="masquer('${s.id}','demasquer')">👁 Rendre visible</button>` : "";
       const btnDiff = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px;border-color:#1FAF5E;color:#1FAF5E" onclick="diffuser('${s.centre}','${s.date}')">📣 Diffuser</button>` : "";
       const notif = resa?.notif?.sent ? ' <span style="color:var(--ok);font-size:12px">✉️ mail envoyé</span>'
         : resa?.notif?.error ? ` <span style="color:var(--err);font-size:12px">✉️ échec : ${echap(resa.notif.error)}</span>`
@@ -404,7 +412,7 @@ function afficher(){
         : "";
       return `<div class="item"><div class="tete">
         <span><b>${dateFr(s.date)}</b> <span class="centre-tag">${echap(DATA.centres[s.centre]||s.centre)}</span> · ${echap(s.type||"CDD")}${qui}${notif}</span>
-        <span style="display:flex;gap:8px;align-items:center">${badge}${boutons}${btnDiff}${btnCdi}${suppr}</span></div></div>`;
+        <span style="display:flex;gap:8px;align-items:center">${badge}${boutons}${btnDiff}${btnCdi}${btnMasq}${suppr}</span></div></div>`;
     }).join("");
   }
 
@@ -536,6 +544,37 @@ async function retirer(slotId){
   if(!confirm("Retirer cette date ?")) return;
   await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"remove-slot", slotId }) });
   recharger();
+}
+
+// Masquer / rendre visible une date libre (demande Yohann 16/12) : la date
+// disparaît de la page publique sans être supprimée, réversible d'un clic.
+async function masquer(slotId, action){
+  const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action, slotId }) });
+  const rep = await r.json();
+  if(!r.ok) alert(rep.error || "Échec");
+  recharger();
+}
+
+// Pièces reçues par mail (cas Alphika) : l'admin les attache à la réservation
+// pour la rendre validable et pour que les PJ partent chez la gestionnaire.
+async function ajouterPiece(resaId){
+  const liste = (DATA.docs||[]).map((d,i) => (i+1) + ". " + d.label).join("\n");
+  const n = parseInt(prompt("Type de pièce :\n" + liste + "\n\nNuméro :"), 10);
+  const type = (DATA.docs||[])[n-1];
+  if(!type) return;
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = "image/*,.pdf";
+  input.onchange = async () => {
+    const f = input.files[0];
+    if(!f) return;
+    if(f.size > 4*1024*1024){ alert("Fichier trop lourd (4 Mo max)"); return; }
+    const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(f); });
+    const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"upload-doc-admin", resaId, cle: type.cle, filename: f.name || type.cle, mime: f.type || "application/octet-stream", dataBase64: b64 }) });
+    const rep = await r.json();
+    if(!r.ok) alert(rep.error || "Échec d'import");
+    recharger();
+  };
+  input.click();
 }
 
 async function decider(resaId, action){
