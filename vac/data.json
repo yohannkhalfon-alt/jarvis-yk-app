@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T12:56:19Z",
+  "generated_at": "2026-12-16T13:01:05Z",
   "source": "Scan JARVIS via connecteur Dropbox",
   "periode": [
     {
@@ -33,20 +33,6 @@
           "status": "none",
           "hours": null,
           "note": "Papapostolou ABS AR (départ retraite au 31/12) — ouvert dans JARVIS CDD"
-        },
-        {
-          "date": "2026-12-31",
-          "weekday": "jeudi",
-          "status": "none",
-          "hours": null,
-          "note": "Papapostolou ABS AR — ouvert dans JARVIS CDD"
-        },
-        {
-          "date": "2027-01-23",
-          "weekday": "samedi",
-          "status": "none",
-          "hours": null,
-          "note": "NOUVEAU 16/12 : cellule Charakidas vide ce samedi (ses samedis de janvier sont ailleurs), Hadj Slimane et Hajar OFF, Diafa OFF — secrétaires présentes, centre ouvert"
         }
       ],
       "notes": [
@@ -81,13 +67,14 @@
         "Scan 13/12 : aucun fichier Dropbox modifié depuis le 12/12 — état inchangé.",
         "Scan 14/12 : relecture complète déc-janv-fév — état inchangé : 6 jours sans ophta (30-31/12, 05-08/01), Diafa couvre mar-mer-jeu dès le 19/01 et tout février, orthos max 2/jour (Benyoucef lun-mar janv-fév, aucun conflit avec son sam 26/12 à Antony). Mars toujours pas déposé.",
         "Scan 15/12 : fichiers déc-janv-fév non modifiés dans Dropbox — état identique (6 jours sans ophta : 30-31/12 + 05-08/01). Mars toujours pas déposé.",
-        "Scan 16/12 : janvier réécrit le 15/12 — Lozano Satorres Alberto reporté au planning du mar 05 au ven 08/01 (09H-19H) : les 4 jours sans ophta de début janvier disparaissent. NOUVEAU : sam 23/01 sans ophta (cellule Charakidas vide ce samedi, Hadj Slimane et Hajar OFF, Diafa OFF) — secrétaires présentes, centre ouvert. Restent 3 jours : 30-31/12 + 23/01. Orthos max 2/jour, pas de sureffectif. Mars pas déposé."
+        "Scan 16/12 : janvier réécrit le 15/12 — Lozano Satorres Alberto reporté au planning du mar 05 au ven 08/01 (09H-19H) : les 4 jours sans ophta de début janvier disparaissent. NOUVEAU : sam 23/01 sans ophta (cellule Charakidas vide ce samedi, Hadj Slimane et Hajar OFF, Diafa OFF) — secrétaires présentes, centre ouvert. Restent 3 jours : 30-31/12 + 23/01. Orthos max 2/jour, pas de sureffectif. Mars pas déposé.",
+        "16/12 (après dépôt d'Audrey) : 31/12 couvert par SEBAKHI INES 09H 18H et 23/01 par CHARAKIDAS 09H 19H — retirés des jours vacants ; créneau 31/12 retiré de JARVIS CDD. 30/12 revérifié cellule par cellule : toujours vacant (Slimane OFF, Papapostolou ABS AR, Hajar OFF, Sebakhi OFF, Charakidas OFF)."
       ],
       "alertes": [],
       "notes_jour": [
-        "🔴 Restent 3 jours : 30-31/12 + sam 23/01 (cellule Charakidas vide, Hadj Slimane et Hajar OFF)",
-        "✅ Sem 05-08/01 couverte par Lozano Satorres Alberto (mar-ven 09H-19H) — 4 jours réglés",
-        "✅ Renforts janvier : Tsiolakis sam 02/01, Pousoulidi mar-jeu 12-14/01, Diafa dès le 19/01, Kokkinos sam 30/01"
+        "🔴 Reste 1 jour : mer 30/12 (tous OFF/ABS, contrôle cellule par cellule du 16/12)",
+        "✅ 31/12 couvert par Sebakhi Ines (09H 18H) et sam 23/01 par Charakidas — grilles déposées le 16/12",
+        "✅ Sem 05-08/01 : mar-jeu couverts par Lozano Satorres (le ven 08/01 il est à Sartrouville)"
       ]
     },
     "annecy": {
@@ -231,13 +218,14 @@
         "Scan 15/12 : aucun fichier Sartrouville modifié depuis le 12/12 — état inchangé (13 jours sans ophta). Mars pas déposé.",
         "Scan 16/12 : déc/janv/fév re-déposés le 15/12. NOUVEAU jour sans ophta : lun 28/12 (Papapostolou ABS, retraite au 31/12) — le total passe de 13 à 14 jours. Sam 02/01 désormais couvert par Diana Ionita (Hadj Slimane ABS). Renforts janvier confirmés : Pousoulidi lun 11/01, Athanasopoulos lun 18/01. Les 12 autres jours (04, 08, 22, 25, 29/01 + 01, 05, 08, 15, 19, 22, 26/02) inchangés. Mars pas déposé.",
         "16/12 (Yohann) : Alberto (Dr Lozano Satorres, CDI Sartrouville) prend tous les lundis et vendredis des mois à venir, sauf le ven 26/02 (mariage en Espagne). Les 11 lun/ven de janv-fév sont marqués « cdi » dans JARVIS CDD (08, 22, 25, 29/01 faits par Yohann ; 04/01 + 01, 05, 08, 15, 19, 22/02 complétés le 16/12). Restent sans ophta : lun 28/12, mar 29/12, ven 26/02. Dates de fin décembre en cours de validation par Yohann. Quand Audrey dépose les plannings jusqu'à juin-juillet : lun/ven = Alberto par défaut.",
-        "16/12 (correction Yohann) : lun 28/12 retiré des jours vacants — CHAHINE RAIF 09H 19H au planning Dropbox (modifié 15/12), le scan du matin l'avait raté. 29/12 reste vacant (tous OFF/ABS), 30/12 Addala, 31/12 Chahine."
+        "16/12 (correction Yohann) : lun 28/12 retiré des jours vacants — CHAHINE RAIF 09H 19H au planning Dropbox (modifié 15/12), le scan du matin l'avait raté. 29/12 reste vacant (tous OFF/ABS), 30/12 Addala, 31/12 Chahine.",
+        "16/12 : grille FEVRIER 2027 déposée à 11h22 — LOZANO SATORRES 09H 19H le 26/02 alors que Yohann a confirmé son absence (mariage en Espagne) : écart signalé, le 26/02 reste un jour à pourvoir."
       ],
       "alertes": [],
       "notes_jour": [
         "🔴 Restent 2 jours : mar 29/12 (Saade ABS) + ven 26/02 (Alberto en Espagne)",
         "✅ Alberto (Dr Lozano Satorres, CDI) prend tous les lundis et vendredis de janv-fév sauf le 26/02 — marqués dans JARVIS CDD",
-        "⏳ Plannings jusqu'à juin-juillet attendus d'Audrey : lun/ven à attribuer à Alberto à leur arrivée"
+        "⚠️ Grille février : Alberto positionné le ven 26/02 alors qu'il est en Espagne (mariage) — Audrey doit corriger"
       ]
     },
     "antony": {
