@@ -195,6 +195,15 @@ export function genererDocx(gabaritB64, jetons) {
   return Buffer.from(zipSync(zip, { level: 6 }));
 }
 
+// N° de sécurité sociale écrit par groupes comme sur la carte vitale : 2 85 12 74 010 144 81
+function secuFr(s) {
+  const t = String(s || "").replace(/[\s.\-]/g, "").toUpperCase();
+  if (!/^[12]\d{4}(?:\d{2}|2A|2B)\d{6}(?:\d{2})?$/.test(t)) return s;
+  const g = [1, 2, 2, 2, 3, 3, 2];
+  let i = 0;
+  return g.map((n) => { const x = t.slice(i, i + n); i += n; return x; }).filter(Boolean).join(" ");
+}
+
 export function jetonsCddOrtho(d) {
   const fem = d.civilite === "Mme";
   const dates = d.dates;
@@ -213,12 +222,12 @@ export function jetonsCddOrtho(d) {
   const posteOccupe = d.remplace ? ` habituellement occupé par ${d.remplace}` : "";
   return {
     CIV_LONGUE: fem ? "Madame" : "Monsieur",
-    REF: `${fem ? "Mme" : "M."} ${d.nom} ${d.prenom}`,
+    REF: `${fem ? "Mme" : "Mr"} ${d.nom} ${d.prenom}`,
     NOM: d.nom, PRENOM: d.prenom,
     E: fem ? "e" : "",
     NAISSANCE_DATE: d.naissanceDate, NAISSANCE_LIEU: d.naissanceLieu,
     NATIONALITE: d.nationalite || "Française",
-    NUM_SECU: d.secu || "[N° DE SECURITE SOCIALE A COMPLETER]",
+    NUM_SECU: d.secu ? secuFr(d.secu) : "[N° DE SECURITE SOCIALE A COMPLETER]",
     ADRESSE: d.adresse || "[ADRESSE A COMPLETER]",
     RPPS_LIGNE: d.rpps ? `Numéro RPPS : ${d.rpps}` : "En attente de RPPS",
     CLAUSE_MOTIF: clauseMotif,
@@ -268,11 +277,11 @@ function jetonsTrame(d) {
     CIV_LONGUE: fem ? "Madame" : "Monsieur",
     NOM_PRENOM: `${d.nom} ${d.prenom}`,
     NOM: d.nom,
-    REF: `${fem ? "Mme" : "M"} ${d.nom} ${d.prenom}`,
+    REF: `${fem ? "Mme" : "Mr"} ${d.nom} ${d.prenom}`,
     NAISSANCE_DATE: d.naissanceDate || "[DATE DE NAISSANCE A COMPLETER]",
     NAISSANCE_LIEU: d.naissanceLieu || "[LIEU DE NAISSANCE A COMPLETER]",
     NATIONALITE: d.nationalite || "Française",
-    NUM_SECU: d.secu || "[N° DE SECURITE SOCIALE A COMPLETER]",
+    NUM_SECU: d.secu ? secuFr(d.secu) : "[N° DE SECURITE SOCIALE A COMPLETER]",
     ADRESSE: d.adresse || "[ADRESSE A COMPLETER]",
     RPPS: d.rpps || "[N° RPPS A COMPLETER]",
     TITRE_SEJOUR_LIGNE: d.titreSejour || "",
@@ -396,7 +405,7 @@ async function extraireChamps(docs) {
     text:
       "Ces documents appartiennent à un(e) futur(e) salarié(e) (CNI, carte vitale, diplôme, attestation RPPS, RIB...). " +
       "Extrais les informations d'identité et réponds UNIQUEMENT avec un objet JSON, sans texte autour, avec exactement ces clés " +
-      '(chaîne vide si l\'information est absente ou illisible) : {"civilite":"M. ou Mme (déduite du sexe sur la CNI ou du n° de sécu : 1 = M., 2 = Mme)","nom":"NOM DE NAISSANCE en majuscules","prenom":"Prénom","naissanceDate":"JJ/MM/AAAA","naissanceLieu":"ville de naissance","nationalite":"Française...","secu":"numéro de sécurité sociale complet à 15 chiffres (13 + clé de 2) tel que sur la carte vitale, sans espaces","adresse":"adresse complète si visible (CNI verso ou justificatif)","rpps":"numéro RPPS à 11 chiffres si présent"}. ' +
+      '(chaîne vide si l\'information est absente ou illisible) : {"civilite":"M. ou Mme (déduite du sexe sur la CNI ou du n° de sécu : 1 = M., 2 = Mme)","nom":"NOM DE NAISSANCE en majuscules","prenom":"PREMIER prénom uniquement, tel qu\'il apparaît en tête de la liste des prénoms de la CNI","naissanceDate":"JJ/MM/AAAA","naissanceLieu":"ville de naissance","nationalite":"Française...","secu":"numéro de sécurité sociale complet à 15 chiffres (13 + clé de 2) tel que sur la carte vitale, sans espaces","adresse":"adresse complète si visible (CNI verso ou justificatif)","rpps":"numéro RPPS à 11 chiffres si présent"}. ' +
       "Recopie les numéros chiffre par chiffre, sans jamais en inventer un seul : en cas de doute sur un chiffre, renvoie une chaîne vide pour ce champ.",
   });
   const res = await fetch("https://api.anthropic.com/v1/messages", {
