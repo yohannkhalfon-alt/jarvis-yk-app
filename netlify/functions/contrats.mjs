@@ -635,6 +635,33 @@ export default async (req) => {
     }
   }
 
+  // Corrige une demande existante (ex. nom rectifié d'après la CNI) et peut
+  // remplacer un document joint. Aucune notification : simple mise à jour.
+  if (action === "corriger") {
+    const id = champ(body.id, 40);
+    const c = await store.get(`contrat/${id}.json`, { type: "json" });
+    if (!c) return json({ error: "demande introuvable" }, 404);
+    const MODIFIABLES = ["civilite", "nom", "prenom", "naissanceDate", "naissanceLieu",
+      "nationalite", "secu", "adresse", "note"];
+    for (const k of MODIFIABLES) if (body[k] !== undefined) c[k] = champ(body[k], k === "note" ? 2000 : 200);
+    if (body.remplaceDoc !== undefined) {
+      const n = Number(body.remplaceDoc);
+      if (!Number.isInteger(n) || n < 0 || n >= (c.docs || []).length)
+        return json({ error: "document à remplacer introuvable" }, 400);
+      const buf = Buffer.from(String(body.docBase64 || ""), "base64");
+      if (!buf.length) return json({ error: "document vide" }, 400);
+      if (buf.length > MAX_DOC) return json({ error: "document trop lourd (4 Mo max)" }, 413);
+      await store.set(`contratdoc/${id}/${n}`, buf);
+      c.docs[n] = {
+        nom: champ(body.docNom, 120) || c.docs[n].nom,
+        mime: champ(body.docMime, 100) || c.docs[n].mime,
+        size: buf.length,
+      };
+    }
+    await store.setJSON(`contrat/${id}.json`, c);
+    return json({ ok: true, id, nom: c.nom, prenom: c.prenom, docs: c.docs });
+  }
+
   if (action === "supprimer") {
     const id = champ(body.id, 40);
     const c = await store.get(`contrat/${id}.json`, { type: "json" });
