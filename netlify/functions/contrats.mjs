@@ -102,7 +102,11 @@ const json = (data, status = 200) =>
 
 const adminOk = (req) => {
   const code = process.env.CDD_ADMIN_CODE;
-  return !code || req.headers.get("x-cdd-code") === code;
+  if (!code) return true;
+  if (req.headers.get("x-cdd-code") === code) return true;
+  // Le code peut aussi venir en paramètre d'URL (téléchargement direct d'un
+  // document par un client qui ne sait pas poser d'en-tête).
+  try { return new URL(req.url).searchParams.get("code") === code; } catch { return false; }
 };
 
 const champ = (v, max) => String(v ?? "").trim().slice(0, max);
