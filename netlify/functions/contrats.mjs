@@ -648,6 +648,8 @@ export default async (req) => {
     const MODIFIABLES = ["civilite", "nom", "prenom", "naissanceDate", "naissanceLieu",
       "nationalite", "secu", "adresse", "note"];
     for (const k of MODIFIABLES) if (body[k] !== undefined) c[k] = champ(body[k], k === "note" ? 2000 : 200);
+    const NUMERIQUES = ["netHoraire", "brutJour", "netJour", "brutMensuel", "netMensuel", "hDebut", "hFin"];
+    for (const k of NUMERIQUES) if (body[k] !== undefined && Number.isFinite(Number(body[k]))) c[k] = Number(body[k]);
     if (body.remplaceDoc !== undefined) {
       const n = Number(body.remplaceDoc);
       if (!Number.isInteger(n) || n < 0 || n >= (c.docs || []).length)
