@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-16T16:59:12Z",
+ "generated_at": "2026-12-18T05:37:43Z",
  "source": "Scan JARVIS via connecteur Dropbox",
  "periode": [
   {
@@ -116,11 +116,12 @@
     "Scan 14/12 : relecture complète — toujours 0 jour sans ophta déc-fév (Pousouslidi sem 14-19/12, Spinean/Lahmar en alternance ensuite, Poullot reprend lun-mer dès le 15/02). Sam 30/01 toujours 0 ortho. Bouvier « ARRET ? » en attente de prolongation dès le 08/01. Bonnard : fin de contrat le 21/12 au soir. Mars pas déposé.",
     "Scan 15/12 : décembre re-modifié le 14/12 — toujours 0 jour sans ophta (sem 14-19 Pousouslidi lun-jeu + sam, ven fermé ; sem 21-26 et 28-31 Spinean ; 25/12 férié fermé). Bouvier : prolongation d'arrêt affichée jusqu'au 08/01 inclus. Poullot congé naissance jusqu'au 13/02. Bonnard : fin de contrat le 21/12 au soir. Janv-fév non re-modifiés. Mars pas déposé.",
     "Scan 16/12 : déc/janv/fév re-déposés le 15/12 — toujours 0 jour sans ophta (alternance Spinean/Lahmar Rahma, Pousouslidi en renfort décembre). Soraya Bendeddouche positionnée au sam 02/01 avec mention « A CONFIRMER + FAIRE CDD ». Bonnard Maeva : fin de contrat le 21/12 au soir. Orgebin maternité 02/01-24/04.",
-    "Scan 16/12 (17h30) : déc (fichier modifié le 16/12 à 15h28), janv, fév re-scannés par script — toujours 0 jour sans ophta. Mars non déposé. Doublons IDF : aucun (Annecy exclu du contrôle)."
+    "Scan 16/12 (17h30) : déc (fichier modifié le 16/12 à 15h28), janv, fév re-scannés par script — toujours 0 jour sans ophta. Mars non déposé. Doublons IDF : aucun (Annecy exclu du contrôle).",
+    "Scan 18/12 : grille décembre re-déposée le 17/12 08h49 — seuls changements : CROZET CLAIRE ajoutée (opticienne, OFF sauf mer 30/12 09H-19H, conforme à son CDD) et ORGEBIN LUCIE ABS -9H le sam 12/12 (passé). SPINEAN et KARKAMANI inchangés, 0 impact sur les jours sans ophta. Mars toujours pas déposé. Autres centres : aucun fichier modifié depuis le 16/12 (Sartrouville mars absent aussi)."
    ],
    "alertes": [],
    "notes_jour": [
-    "✅ Déc-fév : 0 jour sans ophta (fichiers re-déposés les 15-16/12)",
+    "✅ Déc-fév : 0 jour sans ophta (grille déc re-déposée le 17/12, ophtas inchangés)",
     "🔴 Orthos janvier en sous-effectif : souvent 1 seule, sam 30/01 aucune (détail envoyé à Audrey)",
     "Mars pas encore déposé"
    ]
