@@ -659,6 +659,13 @@ export default async (req) => {
     for (const k of MODIFIABLES) if (body[k] !== undefined) c[k] = champ(body[k], k === "note" ? 2000 : 200);
     const NUMERIQUES = ["netHoraire", "brutJour", "netJour", "brutMensuel", "netMensuel", "hDebut", "hFin"];
     for (const k of NUMERIQUES) if (body[k] !== undefined && Number.isFinite(Number(body[k]))) c[k] = Number(body[k]);
+    if (body.dates !== undefined) {
+      const dates = Array.isArray(body.dates)
+        ? [...new Set(body.dates.filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x))))].sort().slice(0, 31)
+        : [];
+      if (!dates.length) return json({ error: "au moins une date de travail" }, 400);
+      c.dates = dates;
+    }
     if (body.remplaceDoc !== undefined) {
       const n = Number(body.remplaceDoc);
       if (!Number.isInteger(n) || n < 0 || n >= (c.docs || []).length)

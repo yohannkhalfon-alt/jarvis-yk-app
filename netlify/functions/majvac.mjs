@@ -492,11 +492,30 @@ const tokensNom = (nom) => norm(nom).replace(/^DR\.?\s+/, "").split(/[\s,'-]+/).
 const estCdi = (nom, extra) =>
   tokensNom(nom).some((t) => CDI_TOKENS.has(t) || (extra && extra.has(t)));
 
+// Noms de famille des vacataires orthoptistes enregistrés dans l'app (demandes
+// cdd_ortho du centre) : un gestionnaire pose souvent la ligne d'un vacataire en
+// bas de la grille, hors du bloc orthoptistes — la fiche de l'app fait alors foi
+// pour le rôle (ex. BILAL HAMADA à Antony, posé sous les secrétaires).
+async function orthosVacataires(centreId) {
+  const toks = new Set();
+  try {
+    const storeCdd = getStore("cdd");
+    const { blobs } = await storeCdd.list({ prefix: "contrat/" });
+    for (const b of blobs) {
+      const c = await storeCdd.get(b.key, { type: "json" }).catch(() => null);
+      if (c && c.type === "cdd_ortho" && c.centre === centreId)
+        for (const t of tokensNom(c.nom)) toks.add(t);
+    }
+  } catch {}
+  return toks;
+}
+
 // Rôle d'une personne : ophta si classée comme telle, sinon d'après le bloc
 // (bloc 2 = orthoptistes, bloc 3+ = secrétaires ; bloc 1 par défaut = ophta).
-function roleDe(nom, bloc, ophtasSet) {
+function roleDe(nom, bloc, ophtasSet, orthoToks) {
   if (estRenfort(nom)) return "renfort";
   if (ophtasSet.has(norm(nom))) return "ophta";
+  if (orthoToks && orthoToks.size && tokensNom(nom).some((t) => orthoToks.has(t))) return "ortho";
   if (bloc === 2) return "ortho";
   // Un bloc de prénoms seuls sous les orthoptistes = stagiaires (ex. stagiaires
   // orthos d'Antony : SOFIA, BRIGITTE, RAVEENA, INÈS — conventions de stage).
@@ -529,7 +548,7 @@ function semaineDe(ancreIso) {
 
 // À partir des grilles déjà lues, construit le roster par rôle pour les jours donnés.
 // Chaque personne : { nom, jours: { iso: "09H-19H" | null } }.
-function construireEquipe(grilles, joursSemaine, ophtasSet) {
+function construireEquipe(grilles, joursSemaine, ophtasSet, orthoToks) {
   const gens = new Map();
   for (const g of grilles) {
     for (const p of g.personnes.values()) {
@@ -550,7 +569,7 @@ function construireEquipe(grilles, joursSemaine, ophtasSet) {
       const c = cell ? lireCellule(cell) : { travail: false };
       jours[iso] = c.travail ? `${fmtH(c.debut)}-${fmtH(c.fin)}` : null;
     }
-    roles[roleDe(p.nom, p.bloc, ophtasSet)].push({ nom: p.nom, jours });
+    roles[roleDe(p.nom, p.bloc, ophtasSet, orthoToks)].push({ nom: p.nom, jours });
   }
   return [
     { role: "ophta", label: ROLE_LABEL.ophta, personnes: roles.ophta },
@@ -695,7 +714,8 @@ export default async (req) => {
           fichiersE.push({ name: f.name, mois: m.mois, annee: m.annee });
         }
         const ophtasSetE = grillesE.length ? await classifierOphtas(grillesE, centreId, centre.label) : new Set();
-        const roles = construireEquipe(grillesE, joursSemaine, ophtasSetE);
+        const orthoToks = await orthosVacataires(centreId);
+        const roles = construireEquipe(grillesE, joursSemaine, ophtasSetE, orthoToks);
         // Ajoute les stagiaires suivis hors grille (ex. Argenteuil : Oumaya et Belinay)
         const fixes = STAGIAIRES_FIXES[centreId] || {};
         const rStag = roles.find((r) => r.role === "stagiaire");
