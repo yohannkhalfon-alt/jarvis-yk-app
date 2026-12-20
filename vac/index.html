@@ -61,57 +61,39 @@
 
   main { flex:1; width:100%; max-width:560px; margin:0 auto; padding:22px 16px 40px; display:flex; flex-direction:column; gap:16px; }
 
-  /* Bouton principal */
-  .btnwrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+  /* Bouton scan compact (le gros rond + robot sont supprimés — demande Yohann 20/12) */
+  .scanline { display:flex; align-items:center; gap:12px; }
   #btnVac {
-    width:170px; height:170px; border-radius:50%; cursor:pointer; border:2px solid rgba(79,216,235,.55);
-    background:radial-gradient(circle at 50% 35%, rgba(79,216,235,.22), rgba(27,111,216,.10) 60%, transparent);
-    box-shadow:0 0 34px rgba(79,216,235,.28), inset 0 0 22px rgba(79,216,235,.12);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-    color:#EAF4FF; font-family:'Orbitron'; transition:.2s;
+    display:flex; align-items:center; gap:8px; cursor:pointer; flex:none;
+    border:1.5px solid rgba(79,216,235,.55); border-radius:11px; background:rgba(79,216,235,.08);
+    color:#EAF4FF; font-family:'Orbitron'; font-size:11.5px; letter-spacing:2px; font-weight:700; padding:11px 15px;
+    transition:.2s;
   }
-  #btnVac b { font-size:21px; letter-spacing:3px; font-weight:900; }
-  #btnVac span { font-family:'Rajdhani'; font-size:10px; letter-spacing:1.6px; color:var(--dim); text-transform:uppercase; }
-  #btnVac:active { transform:scale(.96); }
+  #btnVac .ic { width:15px; height:15px; border-radius:50%; border:2px solid rgba(79,216,235,.3); border-top-color:var(--cyan); flex:none; }
+  #btnVac:active { transform:scale(.97); }
   #btnVac:disabled { opacity:.55; cursor:wait; }
-  #btnVac.scanning { animation:pulse 1.2s infinite; }
+  #btnVac.scanning .ic { animation:spin .9s linear infinite; }
   #lastScan { font-size:11px; color:var(--dim); letter-spacing:1px; }
-  .btnrow { display:flex; align-items:center; justify-content:center; gap:20px; }
-  @keyframes jarvisSpin { from { transform:rotateY(0); } to { transform:rotateY(360deg); } }
-  #btnJarvis {
-    width:auto; background:none; border:none; cursor:pointer; padding:0;
-    display:flex; flex-direction:column; align-items:center; gap:4px;
-    color:#EAF4FF; font-family:'Orbitron'; perspective:420px;
-  }
-  #btnJarvis img {
-    width:96px; height:96px;
-    animation:jarvisSpin 6s linear infinite; transform-style:preserve-3d;
-    filter:drop-shadow(0 0 18px rgba(79,216,235,.45));
-  }
-  #btnJarvis b { font-size:13px; letter-spacing:2px; font-weight:900; }
-  #btnJarvis span { font-family:'Rajdhani'; font-size:8.5px; letter-spacing:1.2px; color:var(--dim); text-transform:uppercase; }
-  #btnJarvis:active img { animation-duration:1.2s; }
+  #resume { font-size:12px; color:var(--green); letter-spacing:.5px; font-weight:600; }
 
-  /* Pastilles centres — les 5 sur une ligne */
-  .past { display:flex; justify-content:space-between; gap:4px; }
-  .pa { display:flex; flex-direction:column; align-items:center; gap:5px; flex:1; min-width:0; }
-  .pa .r {
-    width:48px; height:48px; border-radius:50%; border:2.5px solid rgba(107,124,147,.55);
-    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px;
-    font-family:'Rajdhani'; color:var(--dim); transition:.3s; background:rgba(10,16,28,.5);
-  }
-  .pa.ok .r { border-color:rgba(51,209,122,.7); color:var(--green); }
-  .pa.mid .r { border-color:var(--orange); color:var(--orange); box-shadow:0 0 10px rgba(255,180,84,.25); }
-  .pa.ko .r { border-color:var(--red); color:var(--red); box-shadow:0 0 12px rgba(255,93,108,.35); }
-  .pa .l { font-size:8.5px; letter-spacing:.8px; color:var(--dim); text-transform:uppercase; white-space:nowrap; }
-
-  /* Actions à faire */
-  #actionsBox { display:none; border:1.5px solid rgba(255,180,84,.5); background:rgba(255,180,84,.06); border-radius:12px; overflow:hidden; animation:fadeUp .3s ease; }
-  #actionsBox .t { padding:9px 13px 5px; font-size:10px; letter-spacing:2px; font-weight:700; color:var(--orange); }
-  .act { display:flex; align-items:center; gap:9px; padding:10px 13px; border-top:1px solid rgba(255,180,84,.16); font-size:13.5px; color:var(--txt); text-decoration:none; }
-  .act b { color:#fff; }
-  .act .bt { margin-left:auto; background:var(--blue); color:#fff; border-radius:8px; padding:6px 12px; font-weight:700; font-size:11.5px; white-space:nowrap; letter-spacing:.5px; text-decoration:none; }
-  .act .bt.vert { margin-left:8px; background:#1FAF5E; color:#04140B; }
+  /* Jours à diffuser — un bloc par centre (V2 validée par Yohann le 20/12) */
+  #diffZone { display:none; flex-direction:column; gap:10px; animation:fadeUp .3s ease; }
+  .dTop { display:flex; align-items:center; gap:8px; }
+  .dTit { font-size:11px; letter-spacing:2px; font-weight:700; color:var(--orange); text-transform:uppercase; }
+  .dAll { margin-left:auto; background:#1FAF5E; color:#04140B; border-radius:9px; padding:8px 13px; font-weight:800; font-size:12px; text-decoration:none; white-space:nowrap; }
+  .dC { border:1.5px solid rgba(255,180,84,.45); background:rgba(255,180,84,.05); border-radius:12px; overflow:hidden; }
+  .dH { display:flex; align-items:center; gap:8px; padding:10px 13px; color:var(--txt); text-decoration:none; }
+  .dH .pt { width:10px; height:10px; border-radius:50%; flex:none; }
+  .dH b { color:#fff; font-size:13.5px; letter-spacing:1px; }
+  .dH .n { color:var(--orange); font-weight:700; font-size:12.5px; }
+  .dH .dAll { padding:6px 11px; font-size:11px; border-radius:8px; }
+  .dL { display:flex; align-items:center; gap:9px; padding:8px 13px; border-top:1px solid rgba(255,180,84,.14); font-size:13.5px; }
+  .dL b { color:#fff; }
+  .dL i { font-style:normal; font-size:11px; color:var(--dim); }
+  .dL .bt { margin-left:auto; background:var(--blue); color:#fff; border-radius:8px; padding:5px 11px; font-weight:700; font-size:11px; text-decoration:none; white-space:nowrap; }
+  .dOk { border:1px solid rgba(51,209,122,.35); background:rgba(51,209,122,.05); border-radius:12px; padding:10px 13px; display:flex; align-items:center; gap:8px; color:var(--txt); text-decoration:none; }
+  .dOk b { color:#fff; font-size:13.5px; letter-spacing:1px; }
+  .dOk .okt { margin-left:auto; color:var(--green); font-weight:700; font-size:12.5px; }
   .puls { width:9px; height:9px; border-radius:50%; background:var(--orange); box-shadow:0 0 0 3px rgba(255,180,84,.16); flex:none; animation:pulse 1.6s infinite; }
   .puls.r { background:var(--red); box-shadow:0 0 0 3px rgba(255,93,108,.16); }
 
@@ -186,19 +168,17 @@
 </header>
 
 <main>
-  <div class="btnwrap">
-    <div class="btnrow">
-      <button id="btnVac" onclick="lancerScan()"><b>MAJ VAC</b><span>Scanner les plannings</span></button>
-      <button id="btnJarvis" onclick="jarvisOuvrir()" title="Ouvrir JARVIS"><img src="/cdd/jarvis-robot.svg" alt=""><b>JARVIS</b><span>Assistant IA</span></button>
+  <div class="scanline">
+    <button id="btnVac" onclick="lancerScan()"><span class="ic"></span>MAJ VAC</button>
+    <div>
+      <div id="lastScan"></div>
+      <div id="resume"></div>
     </div>
-    <div id="lastScan"></div>
   </div>
 
   <div id="setupBox"></div>
 
-  <div class="past" id="chips"></div>
-
-  <div id="actionsBox"><div class="t">⚡ ACTIONS À FAIRE</div><div id="actionsList"></div></div>
+  <div id="diffZone"></div>
 
   <div id="eqZone">
     <div class="rt" id="eqTitre">👥 Équipe du jour</div>
@@ -255,16 +235,10 @@ const joursFuturs = (r) => {
   return (r.days || []).filter(d => !d.date || (d.date >= AUJOURDHUI && (!lim || d.date <= lim)));
 };
 
-const LABELS_COURTS = { argenteuil:'Argenteuil', sartrouville:'Sartrou.', tremblay:'Tremblay', antony:'Antony', annecy:'Annecy' };
-function chipHtml(c, contenu) {
-  return '<a class="pa" id="chip-' + c.id + '" href="/planning/' + c.id + '"><div class="r">' + contenu + '</div><div class="l">' + (LABELS_COURTS[c.id] || c.label) + '</div></a>';
-}
-function setChip(id, contenu, cls) {
-  const pa = document.getElementById('chip-' + id);
-  if (!pa) return;
-  pa.className = 'pa' + (cls ? ' ' + cls : '');
-  pa.querySelector('.r').innerHTML = contenu;
-}
+// Les pastilles rondes par centre ont été supprimées (demande Yohann 20/12) :
+// setChip reste en no-op pour ne pas toucher au reste du code.
+function setChip(id, contenu, cls) {}
+const COUL_CENTRE = { argenteuil:'#FF5D6C', sartrouville:'#FFB454', tremblay:'#4FD8EB', antony:'#C792EA', annecy:'#33d17a' };
 function setStatus(txt, err) {
   document.getElementById('statusTxt').textContent = txt;
   document.getElementById('statusDot').className = 'dot' + (err ? ' err' : '');
@@ -415,41 +389,85 @@ function majCarteEquipe(id, n, cls) {
   else nb.innerHTML = '<span class="' + (cls === 'ko' ? 'ko' : 'mid') + '">' + n + ' j</span>';
 }
 
-// Message WhatsApp tout prêt pour proposer UNE date sans ophta aux médecins
+// Messages WhatsApp tout prêts pour proposer les dates sans ophta aux médecins
 // (à envoyer dans la liste de diffusion « Ophtalmos » — chacun le reçoit en privé).
-function waDiffusion(centreLabel, dateIso) {
-  const dt = new Date(dateIso + 'T12:00:00');
-  const jl = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const c = String(centreLabel).charAt(0).toUpperCase() + String(centreLabel).slice(1).toLowerCase();
-  const msg = '🩺 Vacation d\u2019ophtalmologie disponible : ' + jl + ' — ' + c + '.\nRéservation en ligne en 1 minute 👇\nhttps://jarvis-yk-app.netlify.app/cdd/';
+const capCentre = (l) => String(l).charAt(0).toUpperCase() + String(l).slice(1).toLowerCase();
+const dateLongue = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const WA_PIED = '\nRéservation en ligne en 1 minute 👇\nhttps://jarvis-yk-app.netlify.app/cdd/';
+function waCentre(centreLabel, datesIso) {
+  const c = capCentre(centreLabel);
+  const msg = datesIso.length === 1
+    ? '🩺 Vacation d\u2019ophtalmologie disponible : ' + dateLongue(datesIso[0]) + ' — ' + c + '.' + WA_PIED
+    : '🩺 Vacations d\u2019ophtalmologie disponibles — ' + c + ' :\n' + datesIso.map(d => '• ' + dateLongue(d)).join('\n') + WA_PIED;
   return 'https://wa.me/?text=' + encodeURIComponent(msg);
 }
+function waTout(parCentre) {
+  const lignes = ['🩺 Vacations d\u2019ophtalmologie à pourvoir dans nos centres :', ''];
+  for (const p of parCentre) {
+    if (!p.dates.length) continue;
+    lignes.push('📍 ' + capCentre(p.label));
+    for (const d of p.dates) lignes.push('• ' + dateLongue(d));
+    lignes.push('');
+  }
+  return 'https://wa.me/?text=' + encodeURIComponent(lignes.join('\n').trim() + WA_PIED);
+}
 
-// ---------- Bandeau « actions à faire » ----------
+// ---------- Jours à diffuser : un bloc par centre (V2 validée par Yohann le 20/12) ----------
 let actionsCdd = { attente: 0 };
 function majActions() {
-  const items = [];
-  if (actionsCdd.attente > 0)
-    items.push('<a class="act" href="/cdd/admin.html"><span class="puls r"></span><span><b>' + actionsCdd.attente + ' réservation' + (actionsCdd.attente > 1 ? 's' : '') + '</b> à valider</span><span class="bt">Valider ›</span></a>');
-  const lim = (() => { const d = new Date(); d.setDate(d.getDate() + 10); return d.toLocaleDateString('fr-CA'); })();
-  const proches = [];
+  const zone = document.getElementById('diffZone');
+  const lim10 = (() => { const d = new Date(); d.setDate(d.getDate() + 10); return d.toLocaleDateString('fr-CA'); })();
+  const parCentre = [];
+  let total = 0, charge = false;
   for (const c of centres) {
     const r = resultats[c.id];
     if (!r || r.error) continue;
-    for (const d of r.days || []) if (d.date && d.date >= AUJOURDHUI && d.date <= lim) proches.push({ c: c.label, date: d.date });
+    charge = true;
+    const dates = (r.days || []).filter(d => d.date && d.date >= AUJOURDHUI)
+      .map(d => d.date).sort((a, b) => a.localeCompare(b));
+    parCentre.push({ id: c.id, label: c.label, dates });
+    total += dates.length;
   }
-  proches.sort((a, b) => a.date.localeCompare(b.date));
-  for (const p of proches.slice(0, 3)) {
-    const dt = new Date(p.date + 'T12:00:00');
-    items.push('<div class="act"><span class="puls"></span><span><b>' +
-      JOURS_ABR[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') +
-      ' · ' + p.c + '</b> sans ophta</span>' +
-      '<a class="bt" href="' + waDiffusion(p.c, p.date) + '" target="_blank">📣 Diffuser</a>' +
-      '<a class="bt vert" href="/cdd/admin.html">Voir ›</a></div>');
+  // Centres avec le plus de jours en premier ; les complets (verts) à la fin.
+  parCentre.sort((a, b) => b.dates.length - a.dates.length);
+
+  const items = [];
+  if (actionsCdd.attente > 0)
+    items.push('<a class="dC" style="border-color:rgba(255,93,108,.5)" href="/cdd/admin.html"><span class="dH"><span class="puls r"></span><span style="font-size:13.5px"><b>' +
+      actionsCdd.attente + ' réservation' + (actionsCdd.attente > 1 ? 's' : '') + '</b>&nbsp;à valider</span><span class="dAll" style="background:var(--blue);color:#fff">Valider ›</span></span></a>');
+  if (charge) {
+    items.push('<div class="dTop"><span class="dTit">⚡ Jours à diffuser</span>' +
+      (total ? '<a class="dAll" href="' + waTout(parCentre) + '" target="_blank">📣 Tout (' + total + ')</a>' : '') + '</div>');
+    for (const p of parCentre) {
+      const coul = COUL_CENTRE[p.id] || '#FFB454';
+      if (!p.dates.length) {
+        items.push('<a class="dOk" href="/planning/' + p.id + '"><span class="pt" style="width:10px;height:10px;border-radius:50%;background:' + coul + ';flex:none"></span><b>' +
+          p.label + '</b><span class="okt">✓ complet</span></a>');
+        continue;
+      }
+      const lignes = p.dates.map(d => {
+        const dt = new Date(d + 'T12:00:00');
+        return '<div class="dL">' +
+          '<span class="puls' + (d <= lim10 ? ' r' : '') + '"></span>' +
+          '<b>' + JOURS_ABR[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '</b>' +
+          '<a class="bt" href="' + waCentre(p.label, [d]) + '" target="_blank">📣 Diffuser</a></div>';
+      }).join('');
+      items.push('<div class="dC"><div class="dH"><span class="pt" style="background:' + coul + '"></span><b>' + p.label + '</b><span class="n">' + p.dates.length + ' j</span>' +
+        '<a class="dAll" style="margin-left:auto" href="' + waCentre(p.label, p.dates) + '" target="_blank">📣 Diffuser les ' + p.dates.length + '</a></div>' + lignes + '</div>');
+    }
   }
-  const box = document.getElementById('actionsBox');
-  document.getElementById('actionsList').innerHTML = items.join('');
-  box.style.display = items.length ? 'block' : 'none';
+  zone.innerHTML = items.join('');
+  zone.style.display = items.length ? 'flex' : 'none';
+
+  // Résumé sous le bouton MAJ VAC
+  const resume = document.getElementById('resume');
+  if (!charge) resume.textContent = '';
+  else if (!total) { resume.textContent = 'Aucun jour sans ophta ✓'; resume.style.color = 'var(--green)'; }
+  else {
+    const nbC = parCentre.filter(p => p.dates.length).length;
+    resume.textContent = total + ' jour' + (total > 1 ? 's' : '') + ' sans ophta · ' + nbC + ' centre' + (nbC > 1 ? 's' : '');
+    resume.style.color = 'var(--orange)';
+  }
 }
 
 // ---------- Fins de période d'essai (option F validée par Yohann le 12/12) ----------
@@ -649,7 +667,6 @@ async function init() {
     const info = await res.json();
     centres = info.centres || [];
     periodeInfo = info.periode || [];
-    document.getElementById('chips').innerHTML = centres.map(c => chipHtml(c, '<span class="wait">—</span>')).join('');
     if (info.ok) chargerEquipe();
     if (info.periode && info.periode.length) {
       const p1 = MOIS_FR[info.periode[0].nom] || info.periode[0].nom;
@@ -708,7 +725,6 @@ async function init() {
     if (data && data.centres) {
       mode = 'auto';
       centres = Object.keys(data.centres).map(id => ({ id, label: (data.centres[id].label || id).toUpperCase() }));
-      document.getElementById('chips').innerHTML = centres.map(c => chipHtml(c, '<span class="wait">—</span>')).join('');
       if (data.periode && data.periode.length) {
         const p1 = MOIS_FR[data.periode[0].nom] || data.periode[0].nom;
         const pl = data.periode[data.periode.length - 1];
