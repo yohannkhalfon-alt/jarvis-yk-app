@@ -93,11 +93,15 @@ async function amorcer(store) {
   await store.set("seed.done", "1");
 }
 
+// consistency "strong" : ces fichiers sont relus puis réécrits en entier à
+// chaque action admin. En lecture "eventual" (défaut), deux actions
+// rapprochées repartent d'un état périmé et s'écrasent mutuellement —
+// constaté le 20/12 : 35 marquages CDI envoyés, 17 perdus.
 async function lireSlots(store) {
-  return (await store.get("slots.json", { type: "json" })) || [];
+  return (await store.get("slots.json", { type: "json", consistency: "strong" })) || [];
 }
 async function lireCdi(store) {
-  return (await store.get("cdi.json", { type: "json" })) || [];
+  return (await store.get("cdi.json", { type: "json", consistency: "strong" })) || [];
 }
 // Clé Brevo : variable Netlify en priorité, sinon la clé collée dans l'admin
 // (stockée dans un blob privé séparé, jamais renvoyée au navigateur).
@@ -106,7 +110,7 @@ async function cleBrevo(store) {
 }
 
 async function lireConfig(store) {
-  const c = (await store.get("config.json", { type: "json" })) || {};
+  const c = (await store.get("config.json", { type: "json", consistency: "strong" })) || {};
   return { to: c.to || DEST_DEFAUT, fromByCentre: c.fromByCentre || {}, notif: c.notif || "", remplaceByCentre: c.remplaceByCentre || {}, remplaceByCentreJour: c.remplaceByCentreJour || {}, medecinsCdi: c.medecinsCdi || {}, medecinsEmails: c.medecinsEmails || {}, rappelsCopie: c.rappelsCopie || [], medecinsAlphika: c.medecinsAlphika || [] };
 }
 
@@ -114,7 +118,7 @@ async function lireConfig(store) {
 // centres sont masquées de la page publique et non réservables, sans rien
 // supprimer. Blob suspendus.json : { "argenteuil": true, ... }
 async function lireSuspendus(store) {
-  return (await store.get("suspendus.json", { type: "json" })) || {};
+  return (await store.get("suspendus.json", { type: "json", consistency: "strong" })) || {};
 }
 
 // Alerte direction : email immédiat quand une réservation attend validation
