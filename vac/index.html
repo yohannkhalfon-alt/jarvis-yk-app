@@ -80,14 +80,18 @@
   #diffZone { display:none; flex-direction:column; gap:10px; animation:fadeUp .3s ease; }
   .dTop { display:flex; align-items:center; gap:8px; }
   .dTit { font-size:11px; letter-spacing:2px; font-weight:700; color:var(--orange); text-transform:uppercase; }
-  .dAll { margin-left:auto; background:#1FAF5E; color:#04140B; border-radius:9px; padding:8px 13px; font-weight:800; font-size:12px; text-decoration:none; white-space:nowrap; }
+  .dAll { margin-left:auto; display:inline-flex; align-items:center; gap:6px; background:#1FAF5E; color:#04140B; border-radius:9px; padding:8px 13px; font-weight:800; font-size:12px; text-decoration:none; white-space:nowrap; }
+  .waBtn { width:34px; height:34px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; flex:none; text-decoration:none; }
+  .waBtn.wa30 { width:30px; height:30px; }
+  .megBtn { width:34px; height:34px; border-radius:50%; background:var(--blue); display:flex; align-items:center; justify-content:center; flex:none; font-size:15px; text-decoration:none; }
+  .btns2 { margin-left:auto; display:flex; align-items:center; gap:7px; }
   .dC { border:1.5px solid rgba(255,180,84,.45); background:rgba(255,180,84,.05); border-radius:12px; overflow:hidden; }
   .dH { display:flex; align-items:center; gap:8px; padding:10px 13px; color:var(--txt); text-decoration:none; }
   .dH .pt { width:10px; height:10px; border-radius:50%; flex:none; }
   .dH b { color:#fff; font-size:13.5px; letter-spacing:1px; }
   .dH .n { color:var(--orange); font-weight:700; font-size:12.5px; }
   .dH .dAll { padding:6px 11px; font-size:11px; border-radius:8px; }
-  .dL { display:flex; align-items:center; gap:9px; padding:8px 13px; border-top:1px solid rgba(255,180,84,.14); font-size:13.5px; }
+  .dL { display:flex; align-items:center; gap:9px; padding:6px 13px; border-top:1px solid rgba(255,180,84,.14); font-size:13.5px; }
   .dL b { color:#fff; }
   .dL i { font-style:normal; font-size:11px; color:var(--dim); }
   .dL .bt { margin-left:auto; background:var(--blue); color:#fff; border-radius:8px; padding:5px 11px; font-weight:700; font-size:11px; text-decoration:none; white-space:nowrap; }
@@ -128,11 +132,6 @@
   /* Message */
   #resultZone { display:none; flex-direction:column; gap:10px; animation:fadeUp .3s ease; }
   .rt { font-size:11px; letter-spacing:2px; color:var(--cyan); text-transform:uppercase; font-weight:700; }
-  #msgBox {
-    background:rgba(10,16,28,.85); border:1px solid rgba(79,216,235,.25); border-radius:12px;
-    padding:14px; font-size:14.5px; line-height:1.6; white-space:pre-wrap; color:#DDE7F4;
-    font-family:'Rajdhani',sans-serif; font-weight:500;
-  }
   #alerteBox {
     background:rgba(70,6,6,.92); border:2px solid #FF4D4D; border-radius:12px;
     padding:14px; font-size:15px; line-height:1.65; white-space:pre-wrap; color:#FF6B6B; font-weight:700;
@@ -142,15 +141,6 @@
     padding:14px; font-size:14.5px; line-height:1.6; white-space:pre-wrap; color:#FFC9B8;
     font-family:'Rajdhani',sans-serif; font-weight:600;
   }
-  .acts { display:flex; gap:9px; }
-  .acts button {
-    flex:1; border-radius:11px; padding:13px 0; font-size:14px; font-weight:700; letter-spacing:1px;
-    cursor:pointer; font-family:'Rajdhani'; transition:.15s;
-  }
-  #btnCopy { background:transparent; border:1.5px solid rgba(79,216,235,.5); color:var(--cyan); }
-  #btnCopy:active { background:rgba(79,216,235,.12); }
-  #btnWa { background:#1FAF5E; border:none; color:#04140B; }
-  #btnWa:active { filter:brightness(1.1); }
 
   /* Setup / erreurs */
   #setupBox { display:none; border:1px dashed rgba(255,180,84,.5); border-radius:12px; padding:14px; font-size:13.5px; color:var(--orange); line-height:1.5; }
@@ -185,16 +175,12 @@
     <div id="eqCards" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 
+  <!-- Le bloc « Message prêt à envoyer » (COPIER / WHATSAPP / VISUEL) a été retiré
+       le 20/12 à la demande de Yohann : la diffusion se fait par les boutons
+       WhatsApp du bloc « Jours à diffuser ». On garde les alertes et notes. -->
   <div id="resultZone">
     <div id="alerteBox" style="display:none;"></div>
     <div id="doublonBox" style="display:none;"></div>
-    <div class="rt">Message prêt à envoyer</div>
-    <div id="msgBox"></div>
-    <div class="acts">
-      <button id="btnCopy" onclick="copierMsg()">📋 COPIER</button>
-      <button id="btnWa" onclick="envoyerWa()">WHATSAPP</button>
-      <button id="btnImg" onclick="window.open('vacation-ophta.png','_blank')">🖼️ VISUEL</button>
-    </div>
   </div>
 
   <div class="foot" id="footTxt">Période analysée : mois en cours + 3 suivants · Source : Dropbox</div>
@@ -210,7 +196,6 @@ const AUJOURDHUI = new Date().toLocaleDateString('fr-CA'); // YYYY-MM-DD local
 let centres = [];
 let alertesAuto = {}; // alertes sureffectif du dernier scan auto (data.json), conservées en scan direct
 let resultats = {};   // id -> réponse API ou données du scan auto
-let dernierMsg = "";
 let mode = "live";    // "live" = scan Dropbox à la demande · "auto" = données publiées par JARVIS
 let rangeJours = 0;  // filtres 7/30 jours supprimés : toujours toute la période
 let lastPeriode = null, lastTs = null;
@@ -356,8 +341,6 @@ function afficherDoublons() {
 
 function afficherResultat(periode, ts) {
   lastPeriode = periode; lastTs = ts;
-  dernierMsg = construireMessage(periode);
-  document.getElementById('msgBox').textContent = dernierMsg;
   afficherDoublons();
   majActions();
   document.getElementById('resultZone').style.display = 'flex';
@@ -392,6 +375,8 @@ function majCarteEquipe(id, n, cls) {
 // Messages WhatsApp tout prêts pour proposer les dates sans ophta aux médecins
 // (à envoyer dans la liste de diffusion « Ophtalmos » — chacun le reçoit en privé).
 const capCentre = (l) => String(l).charAt(0).toUpperCase() + String(l).slice(1).toLowerCase();
+// Logo WhatsApp (remplace le mégaphone partout — demande Yohann 20/12)
+const WA_SVG = (s, f) => '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="' + (f || '#fff') + '" style="display:block" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
 const dateLongue = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 const WA_PIED = '\nRéservation en ligne en 1 minute 👇\nhttps://jarvis-yk-app.netlify.app/cdd/';
 function waCentre(centreLabel, datesIso) {
@@ -410,6 +395,25 @@ function waTout(parCentre) {
     lignes.push('');
   }
   return 'https://wa.me/?text=' + encodeURIComponent(lignes.join('\n').trim() + WA_PIED);
+}
+// Version « dispo » : petit message perso, dates seules, SANS lien de réservation
+// (bouton logo WhatsApp à côté du mégaphone — demande Yohann 20/12).
+function waDispo(centreLabel, datesIso) {
+  const c = capCentre(centreLabel);
+  const msg = datesIso.length === 1
+    ? 'Bonjour Docteur, êtes-vous disponible le ' + dateLongue(datesIso[0]) + ' pour une vacation d\u2019ophtalmologie à ' + c + ' ?'
+    : 'Bonjour Docteur, êtes-vous disponible pour une vacation d\u2019ophtalmologie à ' + c + ' sur l\u2019une de ces dates ?\n' + datesIso.map(d => '• ' + dateLongue(d)).join('\n');
+  return 'https://wa.me/?text=' + encodeURIComponent(msg);
+}
+function waDispoTout(parCentre) {
+  const lignes = ['Bonjour Docteur, êtes-vous disponible pour une vacation d\u2019ophtalmologie sur l\u2019une de ces dates ?', ''];
+  for (const p of parCentre) {
+    if (!p.dates.length) continue;
+    lignes.push('📍 ' + capCentre(p.label));
+    for (const d of p.dates) lignes.push('• ' + dateLongue(d));
+    lignes.push('');
+  }
+  return 'https://wa.me/?text=' + encodeURIComponent(lignes.join('\n').trim());
 }
 
 // ---------- Jours à diffuser : un bloc par centre (V2 validée par Yohann le 20/12) ----------
@@ -437,7 +441,8 @@ function majActions() {
       actionsCdd.attente + ' réservation' + (actionsCdd.attente > 1 ? 's' : '') + '</b>&nbsp;à valider</span><span class="dAll" style="background:var(--blue);color:#fff">Valider ›</span></span></a>');
   if (charge) {
     items.push('<div class="dTop"><span class="dTit">⚡ Jours à diffuser</span>' +
-      (total ? '<a class="dAll" href="' + waTout(parCentre) + '" target="_blank">📣 Tout (' + total + ')</a>' : '') + '</div>');
+      (total ? '<span class="btns2"><a class="dAll" style="margin-left:0" href="' + waTout(parCentre) + '" target="_blank">📣 Tout (' + total + ')</a>' +
+        '<a class="waBtn" href="' + waDispoTout(parCentre) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(17) + '</a></span>' : '') + '</div>');
     for (const p of parCentre) {
       const coul = COUL_CENTRE[p.id] || '#FFB454';
       if (!p.dates.length) {
@@ -450,10 +455,13 @@ function majActions() {
         return '<div class="dL">' +
           '<span class="puls' + (d <= lim10 ? ' r' : '') + '"></span>' +
           '<b>' + JOURS_ABR[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '</b>' +
-          '<a class="bt" href="' + waCentre(p.label, [d]) + '" target="_blank">📣 Diffuser</a></div>';
+          '<span class="btns2">' +
+          '<a class="megBtn" href="' + waCentre(p.label, [d]) + '" target="_blank" title="Diffuser avec lien de réservation">📣</a>' +
+          '<a class="waBtn" href="' + waDispo(p.label, [d]) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(17) + '</a></span></div>';
       }).join('');
       items.push('<div class="dC"><div class="dH"><span class="pt" style="background:' + coul + '"></span><b>' + p.label + '</b><span class="n">' + p.dates.length + ' j</span>' +
-        '<a class="dAll" style="margin-left:auto" href="' + waCentre(p.label, p.dates) + '" target="_blank">📣 Diffuser les ' + p.dates.length + '</a></div>' + lignes + '</div>');
+        '<span class="btns2"><a class="dAll" style="margin-left:0;padding:6px 11px;font-size:11px;border-radius:8px" href="' + waCentre(p.label, p.dates) + '" target="_blank">📣 les ' + p.dates.length + '</a>' +
+        '<a class="waBtn wa30" href="' + waDispo(p.label, p.dates) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(15) + '</a></span></div>' + lignes + '</div>');
     }
   }
   zone.innerHTML = items.join('');
