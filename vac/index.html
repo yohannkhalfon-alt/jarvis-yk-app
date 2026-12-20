@@ -80,8 +80,11 @@
   #diffZone { display:none; flex-direction:column; gap:10px; animation:fadeUp .3s ease; }
   .dTop { display:flex; align-items:center; gap:8px; }
   .dTit { font-size:11px; letter-spacing:2px; font-weight:700; color:var(--orange); text-transform:uppercase; }
-  .dAll { margin-left:auto; display:inline-flex; align-items:center; gap:6px; background:#25D366; color:#04140B; border-radius:9px; padding:8px 13px; font-weight:800; font-size:12px; text-decoration:none; white-space:nowrap; }
-  .waBtn { width:34px; height:34px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; flex:none; margin-left:auto; }
+  .dAll { margin-left:auto; display:inline-flex; align-items:center; gap:6px; background:#1FAF5E; color:#04140B; border-radius:9px; padding:8px 13px; font-weight:800; font-size:12px; text-decoration:none; white-space:nowrap; }
+  .waBtn { width:34px; height:34px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; flex:none; text-decoration:none; }
+  .waBtn.wa30 { width:30px; height:30px; }
+  .megBtn { width:34px; height:34px; border-radius:50%; background:var(--blue); display:flex; align-items:center; justify-content:center; flex:none; font-size:15px; text-decoration:none; }
+  .btns2 { margin-left:auto; display:flex; align-items:center; gap:7px; }
   .dC { border:1.5px solid rgba(255,180,84,.45); background:rgba(255,180,84,.05); border-radius:12px; overflow:hidden; }
   .dH { display:flex; align-items:center; gap:8px; padding:10px 13px; color:var(--txt); text-decoration:none; }
   .dH .pt { width:10px; height:10px; border-radius:50%; flex:none; }
@@ -393,6 +396,25 @@ function waTout(parCentre) {
   }
   return 'https://wa.me/?text=' + encodeURIComponent(lignes.join('\n').trim() + WA_PIED);
 }
+// Version « dispo » : petit message perso, dates seules, SANS lien de réservation
+// (bouton logo WhatsApp à côté du mégaphone — demande Yohann 20/12).
+function waDispo(centreLabel, datesIso) {
+  const c = capCentre(centreLabel);
+  const msg = datesIso.length === 1
+    ? 'Bonjour Docteur, êtes-vous disponible le ' + dateLongue(datesIso[0]) + ' pour une vacation d\u2019ophtalmologie à ' + c + ' ?'
+    : 'Bonjour Docteur, êtes-vous disponible pour une vacation d\u2019ophtalmologie à ' + c + ' sur l\u2019une de ces dates ?\n' + datesIso.map(d => '• ' + dateLongue(d)).join('\n');
+  return 'https://wa.me/?text=' + encodeURIComponent(msg);
+}
+function waDispoTout(parCentre) {
+  const lignes = ['Bonjour Docteur, êtes-vous disponible pour une vacation d\u2019ophtalmologie sur l\u2019une de ces dates ?', ''];
+  for (const p of parCentre) {
+    if (!p.dates.length) continue;
+    lignes.push('📍 ' + capCentre(p.label));
+    for (const d of p.dates) lignes.push('• ' + dateLongue(d));
+    lignes.push('');
+  }
+  return 'https://wa.me/?text=' + encodeURIComponent(lignes.join('\n').trim());
+}
 
 // ---------- Jours à diffuser : un bloc par centre (V2 validée par Yohann le 20/12) ----------
 let actionsCdd = { attente: 0 };
@@ -419,7 +441,8 @@ function majActions() {
       actionsCdd.attente + ' réservation' + (actionsCdd.attente > 1 ? 's' : '') + '</b>&nbsp;à valider</span><span class="dAll" style="background:var(--blue);color:#fff">Valider ›</span></span></a>');
   if (charge) {
     items.push('<div class="dTop"><span class="dTit">⚡ Jours à diffuser</span>' +
-      (total ? '<a class="dAll" href="' + waTout(parCentre) + '" target="_blank">' + WA_SVG(14, '#04140B') + ' Tout (' + total + ')</a>' : '') + '</div>');
+      (total ? '<span class="btns2"><a class="dAll" style="margin-left:0" href="' + waTout(parCentre) + '" target="_blank">📣 Tout (' + total + ')</a>' +
+        '<a class="waBtn" href="' + waDispoTout(parCentre) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(17) + '</a></span>' : '') + '</div>');
     for (const p of parCentre) {
       const coul = COUL_CENTRE[p.id] || '#FFB454';
       if (!p.dates.length) {
@@ -432,10 +455,13 @@ function majActions() {
         return '<div class="dL">' +
           '<span class="puls' + (d <= lim10 ? ' r' : '') + '"></span>' +
           '<b>' + JOURS_ABR[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '</b>' +
-          '<a class="waBtn" href="' + waCentre(p.label, [d]) + '" target="_blank" title="Diffuser sur WhatsApp">' + WA_SVG(17) + '</a></div>';
+          '<span class="btns2">' +
+          '<a class="megBtn" href="' + waCentre(p.label, [d]) + '" target="_blank" title="Diffuser avec lien de réservation">📣</a>' +
+          '<a class="waBtn" href="' + waDispo(p.label, [d]) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(17) + '</a></span></div>';
       }).join('');
       items.push('<div class="dC"><div class="dH"><span class="pt" style="background:' + coul + '"></span><b>' + p.label + '</b><span class="n">' + p.dates.length + ' j</span>' +
-        '<a class="dAll" style="margin-left:auto" href="' + waCentre(p.label, p.dates) + '" target="_blank">' + WA_SVG(14, '#04140B') + ' les ' + p.dates.length + '</a></div>' + lignes + '</div>');
+        '<span class="btns2"><a class="dAll" style="margin-left:0;padding:6px 11px;font-size:11px;border-radius:8px" href="' + waCentre(p.label, p.dates) + '" target="_blank">📣 les ' + p.dates.length + '</a>' +
+        '<a class="waBtn wa30" href="' + waDispo(p.label, p.dates) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(15) + '</a></span></div>' + lignes + '</div>');
     }
   }
   zone.innerHTML = items.join('');
