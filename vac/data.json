@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T05:40:00Z",
+  "generated_at": "2026-12-21T11:13:02Z",
   "source": "Scan JARVIS via connecteur Dropbox",
   "periode": [
     {
@@ -86,13 +86,14 @@
         "Scan 16/12 (17h30) : mars-juin déposés et scannés par script (double contrôle). Mars : sam 13/03 (Slimane OFF, Bachar OFF, Charakidas OFF, Diafa OFF) et sam 27/03 (idem) sans ophta. Avril-juin (hors période) : ven 02/04, sam 03/04, sam 24/04, ven 30/04, ven 28/05, sam 29/05, sam 05/06, ven 25/06, sam 26/06. Pré-analyse mail partiellement confirmée : 27/03 et 24/04 et 26/06 oui, 22/05 NON (couvert à Argenteuil, mais vacant à Antony). 15/05 couvert. Janv-fév : 0 nouveau, 31/12 Sebakhi et 23/01 Charakidas confirmés.",
         "Correctif 16/12 soir : les dates Kokkinos 27/03, 03/04, 24/04, 15/05, 29/05 sont inscrites sur la grille ANTONY (note de la grille fév Antony « AJOUTER DR KOKKINOS » exécutée), pas à Argenteuil. Les samedis vacants d'Argenteuil (13/03, 27/03, 03/04, 24/04, 29/05...) restent donc à pourvoir.",
         "Scan 19/12 : les 4 grilles (déc-mars) re-déposées le 18/12 08h45 — seul changement : MESBAH Imane ajoutée en bas des blocs (zone secrétaires, classée secrétaire par la vue Équipe), contrat débutant le 21/12, lun/mar/mer/sam 09H 19H. Aucun changement sur les lignes ophtas, jours vacants inchangés (30/12, 13/03, 27/03 revérifiés par scan complet). MESBAH absente des autres centres : pas de doublon. Avril aussi re-déposé (hors période).",
-        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau."
+        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
+        "Scan 21/12 : grille déc inchangée (18/12) — 30/12 seul jour vacant (Papa ABS AR, autres OFF), 31/12 couvert Sebakhi. App : 30/12 re-libéré (Alberto commence le 05/01), 08/01 re-masqué (doublon corrigé, Alberto au 78)."
       ],
       "alertes": [],
       "notes_jour": [
-        "🔴 3 jours : mer 30/12 + sam 13/03 + sam 27/03 (inchangés au scan du 19/12)",
-        "Nouvelle recrue MESBAH Imane (secrétaire) dès le 21/12 dans les 4 grilles re-déposées le 18/12",
-        "Kokkinos est positionné à ANTONY les samedis vacants du 95 — restent à pourvoir"
+        "🔴 3 jours : mer 30/12 (diffusable), sam 13/03 + sam 27/03 (réservés Alberto, à confirmer)",
+        "Alberto au 95 du 05 au 07/01 (CDI app) ; il commence le 05/01, rien avant",
+        "Kokkinos positionné à Antony les samedis vacants du 95 — restent à pourvoir"
       ]
     },
     "annecy": {
@@ -121,11 +122,12 @@
         "Scan 16/12 (17h30) : déc (fichier modifié le 16/12 à 15h28), janv, fév re-scannés par script — toujours 0 jour sans ophta. Mars non déposé. Doublons IDF : aucun (Annecy exclu du contrôle).",
         "Scan 18/12 : grille décembre re-déposée le 17/12 08h49 — seuls changements : CROZET CLAIRE ajoutée (opticienne, OFF sauf mer 30/12 09H-19H, conforme à son CDD) et ORGEBIN LUCIE ABS -9H le sam 12/12 (passé). SPINEAN et KARKAMANI inchangés, 0 impact sur les jours sans ophta. Mars toujours pas déposé. Autres centres : aucun fichier modifié depuis le 16/12 (Sartrouville mars absent aussi).",
         "Scan 19/12 : grille déc re-déposée le 18/12 09h25 — seul changement : en-tête 'JEUDI 31/12' devenu 'JEUDI 31/12 C' (caractère parasite, parsing OK, 31/12 couvert par Spinean). Mars toujours absent.",
-        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau."
+        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
+        "Scan 21/12 : grille déc re-déposée le 20/12 — fin de contrat Bonnard Maeva au 21/12 au soir inscrite en grille ; Spinean couvre 21-31/12, Crozet (opticienne) le 30/12. 0 jour sans ophta."
       ],
       "alertes": [],
       "notes_jour": [
-        "✅ Déc-fév : 0 jour sans ophta (31/12 couvert par Spinean)",
+        "✅ Déc-fév : 0 jour sans ophta — fin de contrat Bonnard Maeva le 21/12 confirmée en grille, Spinean couvre",
         "🔴 Orthos janvier en sous-effectif : souvent 1 seule, sam 30/01 aucune (détail envoyé à Audrey)",
         "Mars pas encore déposé"
       ]
@@ -185,15 +187,16 @@
         "Scan 16/12 : janv et fév re-déposés le 15/12 — rien ne change : ven 29/01, sam 30/01 et lun 01/02 sans ophta (arrêt Adalla, reprise le 02/02). Orthos jamais plus de 3/jour. Mars pas déposé.",
         "Scan 16/12 (17h30) : mars, avril, mai, juin déposés le 16/12 et scannés par script — 0 jour sans ophta (Adalla porte quasi tout, Slimane les mercredis). SUREFFECTIF ORTHOS en juin : 4 orthoptistes travaillent les jeu 03, ven 04, sam 05, jeu 10, ven 11, sam 12, mer 16, jeu 17, ven 18, sam 19, mer 23, jeu 24, ven 25, sam 26/06 (Decoste, Samak, Echi de retour de congé maternité, Chemerzelin ; Kamboua et Velupillai OFF ces jours). Seuil Tremblay : 3. Alerte envoyée à Yohann + push. Janv-fév inchangés : 29-30/01 et 01/02 vacants (ABS AR Adalla).",
         "Scan 19/12 : grille déc re-déposée le 18/12 — seul changement : note '+14,95E NET UBER' (L10). Aucun impact planning.",
-        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau."
+        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
+        "Scan 21/12 : grille déc inchangée — 28-31/12 couverts (Adalla 28-29, Slimane 30-31). Aucun doublon IDF sur la fin décembre."
       ],
       "alertes": [
         "⚠️ Sureffectif orthoptistes en JUIN : 4 orthos (seuil 3) les 03-05, 10-12, 16-19, 23-26/06 — retour de maternité Echi"
       ],
       "notes_jour": [
         "⚠️ Juin : 4 orthos sur 14 jours (Decoste, Samak, Echi retour maternité, Chemerzelin) — seuil 3",
-        "🔴 Ven 29/01, sam 30/01, lun 01/02 sans ophta (arrêt Adalla)",
-        "✅ Mars-juin déposés le 16/12 : 0 jour sans ophta"
+        "🔴 Ven 29/01, sam 30/01, lun 01/02 (arrêt Adalla) — réservés Alberto (à confirmer)",
+        "✅ Mars-juin déposés : 0 jour sans ophta ; sam 02/01 Slimane attendu en renfort (note grille 78)"
       ]
     },
     "sartrouville": {
@@ -263,13 +266,14 @@
         "16/12 : grille FEVRIER 2027 déposée à 11h22 — LOZANO SATORRES 09H 19H le 26/02 alors que Yohann a confirmé son absence (mariage en Espagne) : écart signalé, le 26/02 reste un jour à pourvoir.",
         "Scan 16/12 (17h30) : grille janvier (déposée 16/12) relue cellule par cellule — lun 04/01 et ven 08/01 : Slimane OFF, Saade OFF, Chahine OFF, Addala OFF, orthos/secrétaires présents → vacants. Le ven 08/01 Alberto est à Argenteuil (grille 95 : Lozano mar 05 au ven 08/01) alors que l'app le marquait CDI au 78 → Yohann a tranché : trou à combler au 78, slot 4fb2f087e34b libéré dans JARVIS. CDI Alberto en grille : 22, 25, 29/01 + tous lun/ven de février (y compris 26/02 à corriger — mariage). Lun 11/01 Pousoulidi, lun 18/01 Athanasopoulos, sam couverts. Mars non déposé.",
         "Scan 19/12 : aucun fichier modifié. Mars toujours uniquement dans 'A VERIF ORTHO RAPH' (non officiel).",
-        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau."
+        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
+        "Scan 21/12 : grille déc re-déposée le 20/12 — note « Mettre abs Slimane le 02/01 rempla par Diana Ionita et lui va 93 » ; 29/12 reste vacant (Saade ABS), 28/12 couvert Chahine. App : 29/12+04/01 libérés, 08/01 cdi Alberto (à confirmer) — Alberto commence le 05/01."
       ],
       "alertes": [],
       "notes_jour": [
-        "🔴 4 jours : mar 29/12, lun 04/01, ven 08/01 (Alberto au 95 ce jour), ven 26/02 (Alberto en Espagne)",
-        "⚠️ Grille février : Alberto positionné le ven 26/02 alors qu'il est absent (mariage) — Audrey doit corriger",
-        "✅ CDI Alberto confirmé en grille dès le ven 22/01 (lun/ven) ; mars pas encore déposé"
+        "🔴 Grille : 29/12 + lun 04/01 diffusables, ven 08/01 réservé Alberto (à confirmer), 26/02 masqué (mariage)",
+        "Sam 02/01 : Slimane part au 93, remplacé par Diana Ionita — ABS à poser en grille (note du 20/12)",
+        "⚠️ Grille fév : Alberto positionné le 26/02 (absent mariage) — à corriger ; mars pas déposé"
       ]
     },
     "antony": {
@@ -319,7 +323,8 @@
         "Scan 16/12 (17h30) : déc (redéposé 16/12) + mars-juin scannés par script. Sam 13/03 sans ophta (Meskini OFF, Sconamiglio OFF, relu cellule par cellule ; samedis voisins couverts par vacataires). Hors période : sam 10/04, sam 22/05, sam 05/06, sam 12/06, sam 19/06, sam 26/06 sans ophta — à pourvoir par vacataires. Rapprochement app : 16/01, 13/02, 20/02 confirmés (Kokkinos) cohérents avec les grilles.",
         "Correctif 16/12 soir : Kokkinos inscrit en grille Antony les sam 27/03, 03/04, 24/04, 15/05, 29/05 (09H 19H) — cohérent avec les CDD Kokkinos prévus.",
         "Scan 19/12 : déc modifié le 18/12 15h01 par Laura (Bilal Hamada 09H 19H le jeu 31/12, en plus des 29-30 — fiche app alignée sur 29+30+31, validé par Yohann). Fév re-déposé le 18/12 (formule interne seulement). Aucun impact ophta. Rapprochement app/planning : aucun écart nouveau.",
-        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau."
+        "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
+        "Scan 21/12 : grille déc re-déposée le 20/12 — fin déc couverte (Meskini 28-29, Ntovas 30, Ionita Diana 31) ; Bilal Hamada opto 29-31 confirmé, pas de doublon avec le 93."
       ],
       "alertes": [],
       "notes_jour": [
