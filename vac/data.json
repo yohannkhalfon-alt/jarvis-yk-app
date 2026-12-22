@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T05:35:53Z",
+  "generated_at": "2026-12-22T10:34:40Z",
   "source": "Scan JARVIS via connecteur Dropbox",
   "periode": [
     {
@@ -267,11 +267,12 @@
         "Scan 16/12 (17h30) : grille janvier (déposée 16/12) relue cellule par cellule — lun 04/01 et ven 08/01 : Slimane OFF, Saade OFF, Chahine OFF, Addala OFF, orthos/secrétaires présents → vacants. Le ven 08/01 Alberto est à Argenteuil (grille 95 : Lozano mar 05 au ven 08/01) alors que l'app le marquait CDI au 78 → Yohann a tranché : trou à combler au 78, slot 4fb2f087e34b libéré dans JARVIS. CDI Alberto en grille : 22, 25, 29/01 + tous lun/ven de février (y compris 26/02 à corriger — mariage). Lun 11/01 Pousoulidi, lun 18/01 Athanasopoulos, sam couverts. Mars non déposé.",
         "Scan 19/12 : aucun fichier modifié. Mars toujours uniquement dans 'A VERIF ORTHO RAPH' (non officiel).",
         "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
-        "Scan 21/12 : grille déc re-déposée le 20/12 — note « Mettre abs Slimane le 02/01 rempla par Diana Ionita et lui va 93 » ; 29/12 reste vacant (Saade ABS), 28/12 couvert Chahine. App : 29/12+04/01 libérés, 08/01 cdi Alberto (à confirmer) — Alberto commence le 05/01."
+        "Scan 21/12 : grille déc re-déposée le 20/12 — note « Mettre abs Slimane le 02/01 rempla par Diana Ionita et lui va 93 » ; 29/12 reste vacant (Saade ABS), 28/12 couvert Chahine. App : 29/12+04/01 libérés, 08/01 cdi Alberto (à confirmer) — Alberto commence le 05/01.",
+        "22/12 : le 26/02 reste LIBRE à diffuser dans l'app (Alberto absent pour son mariage, il faut un remplaçant) — décision Yohann, ne plus le masquer."
       ],
       "alertes": [],
       "notes_jour": [
-        "🔴 Grille : 29/12 + lun 04/01 diffusables, ven 08/01 réservé Alberto (à confirmer), 26/02 masqué (mariage)",
+        "🔴 Grille : 29/12 + lun 04/01 diffusables, ven 08/01 réservé Alberto (à confirmer), 26/02 libre à pourvoir (Alberto absent, mariage)",
         "Sam 02/01 : Slimane part au 93, remplacé par Diana Ionita — ABS à poser en grille (note du 20/12)",
         "⚠️ Grille fév : Alberto positionné le 26/02 (absent mariage) — à corriger ; mars pas déposé"
       ]
