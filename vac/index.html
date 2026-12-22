@@ -423,13 +423,24 @@ function majActions() {
   const lim10 = (() => { const d = new Date(); d.setDate(d.getDate() + 10); return d.toLocaleDateString('fr-CA'); })();
   const parCentre = [];
   let total = 0, charge = false;
+  // Dates déjà réservées (Alberto « à confirmer », réservation en attente...) ou
+  // volontairement masquées dans l'app CDD : elles ne sont plus « à diffuser ».
+  const resaSet = {}, masqSet = {};
+  if (CDD) {
+    for (const s of (CDD.slots || [])) if (!s.libre) (resaSet[s.centre] = resaSet[s.centre] || new Set()).add(s.date);
+    for (const m of (CDD.masques || [])) (masqSet[m.centre] = masqSet[m.centre] || new Set()).add(m.date);
+  }
   for (const c of centres) {
     const r = resultats[c.id];
     if (!r || r.error) continue;
     charge = true;
-    const dates = (r.days || []).filter(d => d.date && d.date >= AUJOURDHUI)
+    const toutes = (r.days || []).filter(d => d.date && d.date >= AUJOURDHUI)
       .map(d => d.date).sort((a, b) => a.localeCompare(b));
-    parCentre.push({ id: c.id, label: c.label, dates });
+    const rs = resaSet[c.id] || new Set(), ms = masqSet[c.id] || new Set();
+    const dates = toutes.filter(d => !rs.has(d) && !ms.has(d));
+    const resas = toutes.filter(d => rs.has(d));
+    const caches = toutes.filter(d => !rs.has(d) && ms.has(d));
+    parCentre.push({ id: c.id, label: c.label, dates, resas, caches });
     total += dates.length;
   }
   // Centres avec le plus de jours en premier ; les complets (verts) à la fin.
@@ -443,25 +454,31 @@ function majActions() {
     items.push('<div class="dTop"><span class="dTit">⚡ Jours à diffuser</span>' +
       (total ? '<span class="btns2"><a class="dAll" style="margin-left:0" href="' + waTout(parCentre) + '" target="_blank">📣 Tout (' + total + ')</a>' +
         '<a class="waBtn" href="' + waDispoTout(parCentre) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(17) + '</a></span>' : '') + '</div>');
+    const jm = (d) => { const dt = new Date(d + 'T12:00:00'); return JOURS_ABR[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0'); };
     for (const p of parCentre) {
       const coul = COUL_CENTRE[p.id] || '#FFB454';
-      if (!p.dates.length) {
+      if (!p.dates.length && !p.resas.length && !p.caches.length) {
         items.push('<a class="dOk" href="/planning/' + p.id + '"><span class="pt" style="width:10px;height:10px;border-radius:50%;background:' + coul + ';flex:none"></span><b>' +
           p.label + '</b><span class="okt">✓ complet</span></a>');
         continue;
       }
       const lignes = p.dates.map(d => {
-        const dt = new Date(d + 'T12:00:00');
         return '<div class="dL">' +
           '<span class="puls' + (d <= lim10 ? ' r' : '') + '"></span>' +
-          '<b>' + JOURS_ABR[dt.getDay()] + ' ' + String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '</b>' +
+          '<b>' + jm(d) + '</b>' +
           '<span class="btns2">' +
           '<a class="megBtn" href="' + waCentre(p.label, [d]) + '" target="_blank" title="Diffuser avec lien de réservation">📣</a>' +
           '<a class="waBtn" href="' + waDispo(p.label, [d]) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(17) + '</a></span></div>';
-      }).join('');
+      }).join('')
+      + p.resas.map(d =>
+        '<div class="dL" style="opacity:.75"><span style="font-size:12px;flex:none">🔒</span><b style="color:#4FD8EB">' + jm(d) + '</b>' +
+        '<span style="margin-left:auto;font-size:10.5px;color:#4FD8EB;letter-spacing:.3px">réservé · à confirmer</span></div>').join('')
+      + p.caches.map(d =>
+        '<div class="dL" style="opacity:.5"><span style="font-size:12px;flex:none">🚫</span><b style="color:#6B7C93">' + jm(d) + '</b>' +
+        '<span style="margin-left:auto;font-size:10.5px;color:#6B7C93;letter-spacing:.3px">non diffusé</span></div>').join('');
       items.push('<div class="dC"><div class="dH"><span class="pt" style="background:' + coul + '"></span><b>' + p.label + '</b><span class="n">' + p.dates.length + ' j</span>' +
-        '<span class="btns2"><a class="dAll" style="margin-left:0;padding:6px 11px;font-size:11px;border-radius:8px" href="' + waCentre(p.label, p.dates) + '" target="_blank">📣 les ' + p.dates.length + '</a>' +
-        '<a class="waBtn wa30" href="' + waDispo(p.label, p.dates) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(15) + '</a></span></div>' + lignes + '</div>');
+        (p.dates.length ? '<span class="btns2"><a class="dAll" style="margin-left:0;padding:6px 11px;font-size:11px;border-radius:8px" href="' + waCentre(p.label, p.dates) + '" target="_blank">📣 les ' + p.dates.length + '</a>' +
+        '<a class="waBtn wa30" href="' + waDispo(p.label, p.dates) + '" target="_blank" title="Message dispo sans lien">' + WA_SVG(15) + '</a></span>' : '') + '</div>' + lignes + '</div>');
     }
   }
   zone.innerHTML = items.join('');

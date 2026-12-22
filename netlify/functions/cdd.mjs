@@ -539,6 +539,10 @@ export default async (req) => {
         .filter((s) => !suspendus[s.centre] && s.status !== "masque" && s.date >= new Date().toISOString().slice(0, 10))
         .map((s) => ({ id: s.id, date: s.date, centre: s.centre, type: s.type, libre: s.status === "libre" })),
       cdi: cdis.filter((o) => !suspendus[o.centre]).map((o) => ({ id: o.id, centre: o.centre, jours: o.jours, libre: o.status === "libre" })),
+      // Dates volontairement non diffusées (page MAJ VAC) : date + centre seulement, jamais de nom.
+      masques: slots
+        .filter((s) => !suspendus[s.centre] && s.status === "masque" && s.date >= new Date().toISOString().slice(0, 10))
+        .map((s) => ({ date: s.date, centre: s.centre })),
     });
   }
 
