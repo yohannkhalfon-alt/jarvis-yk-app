@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T10:34:40Z",
+  "generated_at": "2026-12-22T10:38:42Z",
   "source": "Scan JARVIS via connecteur Dropbox",
   "periode": [
     {
@@ -87,12 +87,13 @@
         "Correctif 16/12 soir : les dates Kokkinos 27/03, 03/04, 24/04, 15/05, 29/05 sont inscrites sur la grille ANTONY (note de la grille fév Antony « AJOUTER DR KOKKINOS » exécutée), pas à Argenteuil. Les samedis vacants d'Argenteuil (13/03, 27/03, 03/04, 24/04, 29/05...) restent donc à pourvoir.",
         "Scan 19/12 : les 4 grilles (déc-mars) re-déposées le 18/12 08h45 — seul changement : MESBAH Imane ajoutée en bas des blocs (zone secrétaires, classée secrétaire par la vue Équipe), contrat débutant le 21/12, lun/mar/mer/sam 09H 19H. Aucun changement sur les lignes ophtas, jours vacants inchangés (30/12, 13/03, 27/03 revérifiés par scan complet). MESBAH absente des autres centres : pas de doublon. Avril aussi re-déposé (hors période).",
         "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
-        "Scan 21/12 : grille déc inchangée (18/12) — 30/12 seul jour vacant (Papa ABS AR, autres OFF), 31/12 couvert Sebakhi. App : 30/12 re-libéré (Alberto commence le 05/01), 08/01 re-masqué (doublon corrigé, Alberto au 78)."
+        "Scan 21/12 : grille déc inchangée (18/12) — 30/12 seul jour vacant (Papa ABS AR, autres OFF), 31/12 couvert Sebakhi. App : 30/12 re-libéré (Alberto commence le 05/01), 08/01 re-masqué (doublon corrigé, Alberto au 78).",
+        "22/12 (décision Yohann) : Alberto = CDI lun/ven Sartrouville uniquement + 05-08/01 Argenteuil + sam 13/03 et 27/03 Argenteuil (ferme). Réservations annulées : 08/01 sart, 29/01 + 30/01 + 01/02 tremblay (redevenus libres à diffuser). Règle « Alberto max IDF » annulée dans la routine."
       ],
       "alertes": [],
       "notes_jour": [
-        "🔴 3 jours : mer 30/12 (diffusable), sam 13/03 + sam 27/03 (réservés Alberto, à confirmer)",
-        "Alberto au 95 du 05 au 07/01 (CDI app) ; il commence le 05/01, rien avant",
+        "🔴 Mer 30/12 diffusable ; sam 13/03 + sam 27/03 réservés Alberto (ferme)",
+        "Alberto au 95 du 05 au 08/01 (CDI app)",
         "Kokkinos positionné à Antony les samedis vacants du 95 — restent à pourvoir"
       ]
     },
@@ -188,14 +189,15 @@
         "Scan 16/12 (17h30) : mars, avril, mai, juin déposés le 16/12 et scannés par script — 0 jour sans ophta (Adalla porte quasi tout, Slimane les mercredis). SUREFFECTIF ORTHOS en juin : 4 orthoptistes travaillent les jeu 03, ven 04, sam 05, jeu 10, ven 11, sam 12, mer 16, jeu 17, ven 18, sam 19, mer 23, jeu 24, ven 25, sam 26/06 (Decoste, Samak, Echi de retour de congé maternité, Chemerzelin ; Kamboua et Velupillai OFF ces jours). Seuil Tremblay : 3. Alerte envoyée à Yohann + push. Janv-fév inchangés : 29-30/01 et 01/02 vacants (ABS AR Adalla).",
         "Scan 19/12 : grille déc re-déposée le 18/12 — seul changement : note '+14,95E NET UBER' (L10). Aucun impact planning.",
         "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
-        "Scan 21/12 : grille déc inchangée — 28-31/12 couverts (Adalla 28-29, Slimane 30-31). Aucun doublon IDF sur la fin décembre."
+        "Scan 21/12 : grille déc inchangée — 28-31/12 couverts (Adalla 28-29, Slimane 30-31). Aucun doublon IDF sur la fin décembre.",
+        "22/12 (décision Yohann) : Alberto = CDI lun/ven Sartrouville uniquement + 05-08/01 Argenteuil + sam 13/03 et 27/03 Argenteuil (ferme). Réservations annulées : 08/01 sart, 29/01 + 30/01 + 01/02 tremblay (redevenus libres à diffuser). Règle « Alberto max IDF » annulée dans la routine."
       ],
       "alertes": [
         "⚠️ Sureffectif orthoptistes en JUIN : 4 orthos (seuil 3) les 03-05, 10-12, 16-19, 23-26/06 — retour de maternité Echi"
       ],
       "notes_jour": [
-        "⚠️ Juin : 4 orthos sur 14 jours (Decoste, Samak, Echi retour maternité, Chemerzelin) — seuil 3",
-        "🔴 Ven 29/01, sam 30/01, lun 01/02 (arrêt Adalla) — réservés Alberto (à confirmer)",
+        "⚠️ Sureffectif orthos juin : 4 (seuil 3) les 03-05, 10-12, 16-19, 23-26/06",
+        "🔴 Ven 29/01, sam 30/01, lun 01/02 (arrêt Adalla) — diffusables, à pourvoir",
         "✅ Mars-juin déposés : 0 jour sans ophta ; sam 02/01 Slimane attendu en renfort (note grille 78)"
       ]
     },
@@ -268,11 +270,12 @@
         "Scan 19/12 : aucun fichier modifié. Mars toujours uniquement dans 'A VERIF ORTHO RAPH' (non officiel).",
         "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
         "Scan 21/12 : grille déc re-déposée le 20/12 — note « Mettre abs Slimane le 02/01 rempla par Diana Ionita et lui va 93 » ; 29/12 reste vacant (Saade ABS), 28/12 couvert Chahine. App : 29/12+04/01 libérés, 08/01 cdi Alberto (à confirmer) — Alberto commence le 05/01.",
-        "22/12 : le 26/02 reste LIBRE à diffuser dans l'app (Alberto absent pour son mariage, il faut un remplaçant) — décision Yohann, ne plus le masquer."
+        "22/12 : le 26/02 reste LIBRE à diffuser dans l'app (Alberto absent pour son mariage, il faut un remplaçant) — décision Yohann, ne plus le masquer.",
+        "22/12 (décision Yohann) : Alberto = CDI lun/ven Sartrouville uniquement + 05-08/01 Argenteuil + sam 13/03 et 27/03 Argenteuil (ferme). Réservations annulées : 08/01 sart, 29/01 + 30/01 + 01/02 tremblay (redevenus libres à diffuser). Règle « Alberto max IDF » annulée dans la routine."
       ],
       "alertes": [],
       "notes_jour": [
-        "🔴 Grille : 29/12 + lun 04/01 diffusables, ven 08/01 réservé Alberto (à confirmer), 26/02 libre à pourvoir (Alberto absent, mariage)",
+        "🔴 Diffusables : 29/12, lun 04/01, ven 08/01 (Alberto au 95 ce jour-là), ven 26/02 (mariage Alberto)",
         "Sam 02/01 : Slimane part au 93, remplacé par Diana Ionita — ABS à poser en grille (note du 20/12)",
         "⚠️ Grille fév : Alberto positionné le 26/02 (absent mariage) — à corriger ; mars pas déposé"
       ]
