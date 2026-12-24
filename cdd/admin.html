@@ -389,22 +389,25 @@ function afficher(){
     zoneS.className = "";
     zoneS.innerHTML = DATA.slots.map(s => {
       const resa = (DATA.resas||[]).find(r => r.id === s.resaId);
-      const badge = s.status === "libre" ? '<span class="badge libre">Libre</span>'
+      const petit = 'style="padding:4px 8px;font-size:11px"';
+      const badge = s.status === "libre" ? ''
         : s.status === "confirme" ? '<span class="badge confirme">Confirmée</span>'
         : s.status === "cdi" ? `<span class="badge confirme">Déjà en CDI · ${echap(s.medecin||"")}</span>`
+        : s.status === "reserve" ? `<span class="badge libre">🔒 Réservé · ${echap(s.medecin||"")} (à confirmer)</span>`
         : s.status === "masque" ? '<span class="badge" style="background:rgba(107,124,147,.25);color:#9FB0C3">Masquée</span>'
         : '<span class="badge attente">En attente</span>';
       const qui = resa ? ` · Dr ${echap(resa.prenom)} ${echap(resa.nom)}` : "";
-      const suppr = (s.status === "libre" || s.status === "masque") ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="retirer('${s.id}')">Retirer</button>`
-        : s.status === "cdi" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="libererCdi('${s.id}')">Libérer</button>` : "";
-      const btnCdi = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="marquerCdi('${s.id}')">Déjà en CDI</button>` : "";
-      const btnMasq = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="masquer('${s.id}','masquer')">🙈 Masquer</button>`
-        : s.status === "masque" ? `<button class="ghost" style="padding:6px 10px;font-size:12px" onclick="masquer('${s.id}','demasquer')">👁 Rendre visible</button>` : "";
-      const btnDiff = s.status === "libre" ? `<button class="ghost" style="padding:6px 10px;font-size:12px;border-color:#1FAF5E;color:#1FAF5E" onclick="diffuser('${s.centre}','${s.date}')">📣 Diffuser</button>` : "";
+      const suppr = (s.status === "libre" || s.status === "masque") ? `<button class="ghost" ${petit} onclick="retirer('${s.id}')">Retirer</button>`
+        : (s.status === "cdi" || s.status === "reserve") ? `<button class="ghost" ${petit} onclick="libererCdi('${s.id}')">Libérer</button>` : "";
+      const btnResa = s.status === "libre" ? `<button class="ghost" ${petit.slice(0,-1)};border-color:var(--cyan,#4FD8EB);color:var(--cyan,#4FD8EB)" onclick="reserver('${s.id}')">🔒 Réservé</button>` : "";
+      const btnCdi = (s.status === "libre" || s.status === "reserve") ? `<button class="ghost" ${petit} onclick="marquerCdi('${s.id}')">Déjà en CDI</button>` : "";
+      const btnMasq = s.status === "libre" ? `<button class="ghost" ${petit} onclick="masquer('${s.id}','masquer')">🙈 Masquer</button>`
+        : s.status === "masque" ? `<button class="ghost" ${petit} onclick="masquer('${s.id}','demasquer')">👁 Rendre visible</button>` : "";
+      const btnDiff = s.status === "libre" ? `<button class="ghost" ${petit.slice(0,-1)};border-color:#1FAF5E;color:#1FAF5E" onclick="diffuser('${s.centre}','${s.date}')">📣 Diffuser</button>` : "";
       const notif = resa?.notif?.sent ? ' <span style="color:var(--ok);font-size:12px">✉️ mail envoyé</span>'
         : resa?.notif?.error ? ` <span style="color:var(--err);font-size:12px">✉️ échec : ${echap(resa.notif.error)}</span>`
         : resa?.notif?.skipped ? ` <span style="color:var(--or);font-size:12px">✉️ non envoyé : ${echap(resa.notif.skipped)}</span>` : "";
-      const btnStyle = 'style="padding:6px 10px;font-size:12px"';
+      const btnStyle = petit;
       const boutons = resa
         ? `<button class="ghost" ${btnStyle} onclick="voirMail('${resa.id}')">✉️ Mail</button>` +
           (resa.date ? `<button class="ghost" ${btnStyle} onclick="voirContrat('${resa.id}')">📄 Contrat</button>` : "") +
@@ -412,7 +415,7 @@ function afficher(){
         : "";
       return `<div class="item"><div class="tete">
         <span><b>${dateFr(s.date)}</b> <span class="centre-tag">${echap(DATA.centres[s.centre]||s.centre)}</span> · ${echap(s.type||"CDD")}${qui}${notif}</span>
-        <span style="display:flex;gap:8px;align-items:center">${badge}${boutons}${btnDiff}${btnCdi}${btnMasq}${suppr}</span></div></div>`;
+        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${badge}${boutons}${btnDiff}${btnResa}${btnCdi}${btnMasq}${suppr}</span></div></div>`;
     }).join("");
   }
 
@@ -739,6 +742,15 @@ async function marquerCdi(slotId){
 async function libererCdi(slotId){
   if(!confirm("Libérer cette date ? Elle redevient réservable.")) return;
   await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"liberer-cdi", slotId }) });
+  recharger();
+}
+
+async function reserver(slotId){
+  const medecin = prompt("Nom de l'ophta pressenti pour cette date (à confirmer) ?", "Dr ");
+  if(!medecin) return;
+  const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"reserver", slotId, medecin }) });
+  const d = await r.json();
+  if(!r.ok) alert(d.error || "Erreur");
   recharger();
 }
 

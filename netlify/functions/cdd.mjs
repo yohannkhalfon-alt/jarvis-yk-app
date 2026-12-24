@@ -737,7 +737,7 @@ export default async (req) => {
   // Règle Yohann (19/11) : quand un médecin déjà en CDI dans la structure
   // prend la date, on ne fait PAS de CDD — la date sort de la réservation
   // avec une simple note. Réversible avec liberer-cdi.
-  if (action === "marquer-cdi" || action === "liberer-cdi") {
+  if (action === "marquer-cdi" || action === "liberer-cdi" || action === "reserver") {
     const slots = await lireSlots(store);
     const slot = slots.find((x) => x.id === champ(body.slotId, 20));
     if (!slot) return json({ error: "date introuvable" }, 404);
@@ -745,8 +745,14 @@ export default async (req) => {
       if (slot.resaId) return json({ error: "cette date porte déjà une réservation — traite-la d'abord" }, 409);
       slot.status = "cdi";
       slot.medecin = champ(body.medecin, 80) || "médecin en CDI";
+    } else if (action === "reserver") {
+      // La date sort de la réservation publique mais reste « à confirmer » :
+      // l'ophta pressenti n'a pas encore donné son accord ferme.
+      if (slot.resaId) return json({ error: "cette date porte déjà une réservation — traite-la d'abord" }, 409);
+      slot.status = "reserve";
+      slot.medecin = champ(body.medecin, 80) || "médecin pressenti";
     } else {
-      if (slot.status !== "cdi") return json({ error: "cette date n'est pas marquée CDI" }, 409);
+      if (slot.status !== "cdi" && slot.status !== "reserve") return json({ error: "cette date n'est ni marquée CDI ni réservée" }, 409);
       slot.status = "libre";
       delete slot.medecin;
     }
