@@ -123,6 +123,118 @@ charger();
 // Message par défaut pour tous les centres ; surcharger un centre dans NOEL_PAR_CENTRE.
 const NOEL_MESSAGE = "🎄 Toute la direction vous souhaite de très belles fêtes ✨ Joyeuses fêtes à toute l'équipe ❄";
 const NOEL_PAR_CENTRE = { tremblay: "🎄 Au secrétariat, vos blouses svp ! ❄ Toute la direction vous souhaite de très belles fêtes ✨" };
+const TRAINEAU_SVG = `<svg viewBox="0 0 650 175" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="caisse" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D93B32"/><stop offset="1" stop-color="#A31F1F"/>
+    </linearGradient>
+  </defs>
+  <!-- ======== RENNE (x3) ======== -->
+  <g class="renne r1" transform="translate(10,38)">
+    <g class="trot">
+      <rect class="patte pA" x="30" y="62" width="5.5" height="28" rx="2.7" fill="#6B3F1D"/>
+      <rect class="patte pB" x="64" y="62" width="5.5" height="28" rx="2.7" fill="#6B3F1D"/>
+      <ellipse cx="48" cy="54" rx="31" ry="16" fill="#8B5A2B"/>
+      <ellipse cx="52" cy="61" rx="18" ry="7" fill="#A9743E" opacity=".75"/>
+      <path d="M77,46 q9,-7 7,2 q-2,7 -9,5" fill="#8B5A2B"/>
+      <path d="M24,46 Q16,38 13,26 L30,30 Q31,44 36,50 Z" fill="#8B5A2B"/>
+      <circle cx="15" cy="24" r="10" fill="#8B5A2B"/>
+      <ellipse cx="4" cy="28" rx="7" ry="5" fill="#A9743E"/>
+      <circle class="nez" cx="-2" cy="27" r="3.6" fill="#FF3B30"/>
+      <circle cx="13" cy="20" r="1.8" fill="#241508"/>
+      <path d="M21,16 q7,-3 9,3 q-5,4 -9,1 Z" fill="#7A4A22"/>
+      <path d="M12,15 C10,7 4,5 2,0 M9,9 L3,8 M12,11 C16,4 22,4 25,0 M15,7 L21,5" stroke="#E8D9B0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <rect class="patte pC" x="21" y="62" width="5.5" height="28" rx="2.7" fill="#7A4A22"/>
+      <rect class="patte pD" x="55" y="62" width="5.5" height="28" rx="2.7" fill="#7A4A22"/>
+      <path d="M22,38 q7,9 14,11" stroke="#C62828" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="33" cy="48" r="2.8" fill="#F2C94C"/>
+    </g>
+  </g>
+  <g class="renne r2" transform="translate(128,34)">
+    <g class="trot">
+      <rect class="patte pA" x="30" y="62" width="5.5" height="28" rx="2.7" fill="#6B3F1D"/>
+      <rect class="patte pB" x="64" y="62" width="5.5" height="28" rx="2.7" fill="#6B3F1D"/>
+      <ellipse cx="48" cy="54" rx="31" ry="16" fill="#926130"/>
+      <ellipse cx="52" cy="61" rx="18" ry="7" fill="#B07A42" opacity=".75"/>
+      <path d="M77,46 q9,-7 7,2 q-2,7 -9,5" fill="#926130"/>
+      <path d="M24,46 Q16,38 13,26 L30,30 Q31,44 36,50 Z" fill="#926130"/>
+      <circle cx="15" cy="24" r="10" fill="#926130"/>
+      <ellipse cx="4" cy="28" rx="7" ry="5" fill="#B07A42"/>
+      <circle cx="-1" cy="27" r="3" fill="#4A2E14"/>
+      <circle cx="13" cy="20" r="1.8" fill="#241508"/>
+      <path d="M21,16 q7,-3 9,3 q-5,4 -9,1 Z" fill="#7A4A22"/>
+      <path d="M12,15 C10,7 4,5 2,0 M9,9 L3,8 M12,11 C16,4 22,4 25,0 M15,7 L21,5" stroke="#E8D9B0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <rect class="patte pC" x="21" y="62" width="5.5" height="28" rx="2.7" fill="#7A4A22"/>
+      <rect class="patte pD" x="55" y="62" width="5.5" height="28" rx="2.7" fill="#7A4A22"/>
+      <path d="M22,38 q7,9 14,11" stroke="#C62828" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="33" cy="48" r="2.8" fill="#F2C94C"/>
+    </g>
+  </g>
+  <g class="renne r3" transform="translate(246,38)">
+    <g class="trot">
+      <rect class="patte pA" x="30" y="62" width="5.5" height="28" rx="2.7" fill="#6B3F1D"/>
+      <rect class="patte pB" x="64" y="62" width="5.5" height="28" rx="2.7" fill="#6B3F1D"/>
+      <ellipse cx="48" cy="54" rx="31" ry="16" fill="#8B5A2B"/>
+      <ellipse cx="52" cy="61" rx="18" ry="7" fill="#A9743E" opacity=".75"/>
+      <path d="M77,46 q9,-7 7,2 q-2,7 -9,5" fill="#8B5A2B"/>
+      <path d="M24,46 Q16,38 13,26 L30,30 Q31,44 36,50 Z" fill="#8B5A2B"/>
+      <circle cx="15" cy="24" r="10" fill="#8B5A2B"/>
+      <ellipse cx="4" cy="28" rx="7" ry="5" fill="#A9743E"/>
+      <circle cx="-1" cy="27" r="3" fill="#4A2E14"/>
+      <circle cx="13" cy="20" r="1.8" fill="#241508"/>
+      <path d="M21,16 q7,-3 9,3 q-5,4 -9,1 Z" fill="#7A4A22"/>
+      <path d="M12,15 C10,7 4,5 2,0 M9,9 L3,8 M12,11 C16,4 22,4 25,0 M15,7 L21,5" stroke="#E8D9B0" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <rect class="patte pC" x="21" y="62" width="5.5" height="28" rx="2.7" fill="#7A4A22"/>
+      <rect class="patte pD" x="55" y="62" width="5.5" height="28" rx="2.7" fill="#7A4A22"/>
+      <path d="M22,38 q7,9 14,11" stroke="#C62828" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="33" cy="48" r="2.8" fill="#F2C94C"/>
+    </g>
+  </g>
+  <!-- rênes -->
+  <path d="M44,86 C 90,70 150,88 172,82 C 208,74 268,88 290,82 C 330,72 372,88 408,96" stroke="#8E2B23" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/>
+  <!-- ======== TRAÎNEAU ======== -->
+  <g transform="translate(386,28)">
+    <path d="M-16,86 Q-28,72 -12,66 L-9,71 Q-20,74 -12,80 L158,80 Q176,78 182,60" fill="none" stroke="#F2C94C" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M-2,70 L-2,76 M60,70 L60,80 M130,70 L130,80" stroke="#F2C94C" stroke-width="3.5"/>
+    <path d="M-4,70 Q-12,38 22,36 L138,36 Q154,36 158,20 L166,23 Q164,46 144,50 L142,70 Z" fill="url(#caisse)" stroke="#7E1515" stroke-width="1.5"/>
+    <path d="M-2,54 L141,54" stroke="#F2C94C" stroke-width="2.6"/>
+    <!-- hotte -->
+    <path d="M96,38 Q90,4 118,6 Q148,8 138,38 Z" fill="#C89158" stroke="#9A6B38" stroke-width="1.5"/>
+    <rect x="103" y="10" width="12" height="12" rx="2" fill="#2E7D52" transform="rotate(-14 109 16)"/>
+    <rect x="119" y="7" width="10" height="10" rx="2" fill="#3F6FB5" transform="rotate(16 124 12)"/>
+    <!-- Père Noël -->
+    <g transform="translate(34,6)">
+      <path d="M2,32 Q2,12 18,12 Q34,12 34,32 Z" fill="#D93B32"/>
+      <rect x="2" y="26" width="32" height="5.5" rx="2" fill="#3A2A1A"/>
+      <rect x="15" y="25.5" width="7" height="6.5" rx="1.5" fill="#F2C94C"/>
+      <circle cx="18" cy="4" r="8.5" fill="#F4C9A3"/>
+      <path d="M9.5,6 Q11,20 18,20 Q25,20 26.5,6 Q22,11 18,10 Q14,11 9.5,6 Z" fill="#FFF"/>
+      <path d="M12,12.5 q6,4 12,0 q-6,2 -12,0Z" fill="#E8B88E"/>
+      <path d="M9,1 Q11,-10 24,-7 L28,-1 Z" fill="#D93B32"/>
+      <rect x="7.5" y="-2" width="21" height="4.5" rx="2.2" fill="#FFF"/>
+      <circle cx="27" cy="-7" r="3.2" fill="#FFF"/>
+      <g transform="translate(4,18)"><g class="bras">
+        <rect x="-15" y="-3" width="17" height="6.5" rx="3.2" fill="#D93B32"/>
+        <circle cx="-16" cy="0" r="4" fill="#2E7D52"/>
+      </g></g>
+    </g>
+  </g>
+  <!-- trainée d'étoiles -->
+  <g fill="#FFE9A8">
+    <path class="tw"     transform="translate(584,60)"  d="M0,-5.5 L1.3,-1.3 L5.5,0 L1.3,1.3 L0,5.5 L-1.3,1.3 L-5.5,0 L-1.3,-1.3 Z"/>
+    <path class="tw tw2" transform="translate(612,86)"  d="M0,-4 L1,-1 L4,0 L1,1 L0,4 L-1,1 L-4,0 L-1,-1 Z"/>
+    <path class="tw tw3" transform="translate(600,116)" d="M0,-4.6 L1.1,-1.1 L4.6,0 L1.1,1.1 L0,4.6 L-1.1,1.1 L-4.6,0 L-1.1,-1.1 Z"/>
+    <circle class="tw tw4" cx="632" cy="70" r="2.2"/>
+    <circle class="tw tw5" cx="622" cy="104" r="1.8"/>
+    <circle class="tw tw6" cx="640" cy="92" r="1.5"/>
+  </g>
+  <!-- cadeau qui tombe -->
+  <g class="cadeau">
+    <rect x="-7" y="-7" width="14" height="14" rx="2.5" fill="#2E7D52"/>
+    <path d="M-7,0 L7,0 M0,-7 L0,7" stroke="#F2C94C" stroke-width="2.4"/>
+    <circle cx="0" cy="-7" r="2.2" fill="#F2C94C"/>
+  </g>
+</svg>`;
 (function noel(){
   const p = new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Paris"}));
   const m = p.getMonth(), j = p.getDate();
@@ -157,7 +269,7 @@ const NOEL_PAR_CENTRE = { tremblay: "🎄 Au secrétariat, vos blouses svp ! ❄
   if(p < new Date("2026-12-26T17:00:00")){
     const t = document.createElement("div");
     t.id = "traineau";
-    t.innerHTML = '<span class="bob">\uD83E\uDD8C\uD83E\uDD8C\uD83E\uDD8C\uD83D\uDEF7\uD83C\uDF85</span>';
+    t.innerHTML = '<span class="bob">' + TRAINEAU_SVG + "</span>";
     document.body.appendChild(t);
     const hauteur = () => { t.style.top = (4 + Math.random()*60).toFixed(0) + "vh"; };
     hauteur();
