@@ -58,25 +58,8 @@ td.nom.rouge{color:var(--red)}
 #nav-centres a.nc:active{background:rgba(79,216,235,.15)}
 #nav-centres .nc.on{background:rgba(79,216,235,.16);color:var(--cyan);border-color:rgba(79,216,235,.55)}
 #traineau{position:fixed;left:0;top:12vh;z-index:41;pointer-events:none;animation:traineauVol 30s linear infinite}
-#traineau svg{width:240px;height:auto;overflow:visible;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+#traineau img{width:250px;height:auto;display:block;filter:drop-shadow(0 3px 10px rgba(0,0,0,.4))}
 #traineau .bob{display:inline-block;animation:traineauBob 2.4s ease-in-out infinite}
-.patte{transform-box:fill-box;transform-origin:50% 8%;animation:galop .55s ease-in-out infinite}
-.pB,.pC{animation-delay:-.28s}
-.trot{transform-box:fill-box;transform-origin:50% 50%;animation:trotR .55s ease-in-out infinite}
-.r2 .patte{animation-delay:-.15s}.r2 .pB,.r2 .pC{animation-delay:-.43s}
-.r3 .patte{animation-delay:-.3s}.r3 .pB,.r3 .pC{animation-delay:-.58s}
-.r2 .trot{animation-delay:-.15s}.r3 .trot{animation-delay:-.3s}
-.nez{animation:nezPulse 1.2s ease-in-out infinite;filter:drop-shadow(0 0 4px #FF5252)}
-.bras{transform-box:fill-box;transform-origin:100% 60%;animation:salut 1.6s ease-in-out infinite}
-.tw{animation:twinkle 1.8s ease-in-out infinite}
-.tw2{animation-delay:-.6s}.tw3{animation-delay:-1.2s}.tw4{animation-delay:-.9s}.tw5{animation-delay:-.3s}.tw6{animation-delay:-1.5s}
-.cadeau{animation:chuteCadeau 7s linear infinite}
 @keyframes traineauVol{0%{transform:translateX(105vw)}60%{transform:translateX(-45vw)}100%{transform:translateX(-45vw)}}
 @keyframes traineauBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@keyframes galop{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
-@keyframes trotR{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-@keyframes nezPulse{0%,100%{opacity:1}50%{opacity:.45}}
-@keyframes salut{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(26deg)}}
-@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
-@keyframes chuteCadeau{0%{transform:translate(498px,52px) rotate(0);opacity:0}6%{opacity:1}55%{transform:translate(545px,160px) rotate(150deg);opacity:1}62%{opacity:0}100%{transform:translate(498px,52px);opacity:0}}
 @media (prefers-reduced-motion: reduce){ #traineau{display:none} }
