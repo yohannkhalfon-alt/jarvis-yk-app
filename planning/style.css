@@ -60,6 +60,6 @@ td.nom.rouge{color:var(--red)}
 #traineau{position:fixed;left:0;top:12vh;z-index:41;pointer-events:none;animation:traineauVol 30s linear infinite}
 #traineau img{width:250px;height:auto;display:block;filter:drop-shadow(0 3px 10px rgba(0,0,0,.4))}
 #traineau .bob{display:inline-block;animation:traineauBob 2.4s ease-in-out infinite}
-@keyframes traineauVol{0%{transform:translateX(105vw)}60%{transform:translateX(-45vw)}100%{transform:translateX(-45vw)}}
+@keyframes traineauVol{0%{transform:translateX(105vw)}60%{transform:translateX(-120%)}100%{transform:translateX(-120%)}}
 @keyframes traineauBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @media (prefers-reduced-motion: reduce){ #traineau{display:none} }
