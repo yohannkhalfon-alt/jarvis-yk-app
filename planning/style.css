@@ -57,3 +57,8 @@ td.nom.rouge{color:var(--red)}
 #nav-centres .nc{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(79,216,235,.05);color:var(--dim);text-decoration:none}
 #nav-centres a.nc:active{background:rgba(79,216,235,.15)}
 #nav-centres .nc.on{background:rgba(79,216,235,.16);color:var(--cyan);border-color:rgba(79,216,235,.55)}
+#traineau{position:fixed;left:0;top:12vh;z-index:41;pointer-events:none;font-size:22px;filter:drop-shadow(0 0 6px rgba(255,255,255,.35));animation:traineauVol 26s linear infinite}
+#traineau .bob{display:inline-block;animation:traineauBob 2.2s ease-in-out infinite}
+@keyframes traineauVol{0%{transform:translateX(105vw)}55%{transform:translateX(-30vw)}100%{transform:translateX(-30vw)}}
+@keyframes traineauBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion: reduce){ #traineau{display:none} }
