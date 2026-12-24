@@ -153,6 +153,16 @@ const NOEL_PAR_CENTRE = { tremblay: "🎄 Au secrétariat, vos blouses svp ! ❄
     f.style.animationDelay = (-Math.random()*16).toFixed(1) + "s";
     document.body.appendChild(f);
   }
+  // Traîneau du Père Noël — éphémère : visible jusqu'au 26/12 à 17H (demande Yohann du 24/12).
+  if(p < new Date("2026-12-26T17:00:00")){
+    const t = document.createElement("div");
+    t.id = "traineau";
+    t.innerHTML = '<span class="bob">\uD83E\uDD8C\uD83E\uDD8C\uD83E\uDD8C\uD83D\uDEF7\uD83C\uDF85</span>';
+    document.body.appendChild(t);
+    const hauteur = () => { t.style.top = (4 + Math.random()*60).toFixed(0) + "vh"; };
+    hauteur();
+    t.addEventListener("animationiteration", e => { if(e.animationName === "traineauVol") hauteur(); });
+  }
 })();
 
 // ---------- Espace salariées : message direction, anniversaires ----------
