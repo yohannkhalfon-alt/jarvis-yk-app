@@ -755,9 +755,71 @@ export default async (req) => {
       if (slot.status !== "cdi" && slot.status !== "reserve") return json({ error: "cette date n'est ni marquée CDI ni réservée" }, 409);
       slot.status = "libre";
       delete slot.medecin;
+      delete slot.confirme;
+      delete slot.cddMail;
     }
     await store.setJSON("slots.json", slots);
     return json({ ok: true, slot });
+  }
+
+  // ---------- Admin : confirmer une date réservée ----------
+  // Demande Yohann (27/12) : quand l'ophta pressenti donne son accord ferme,
+  // un clic garde « Réservé · nom » et envoie le mail automatique à la
+  // gestionnaire pour préparer son CDD. Chaque structure est indépendante :
+  // un CDI ailleurs dans le groupe ne couvre pas ce centre.
+  if (action === "confirmer-reserve") {
+    const slots = await lireSlots(store);
+    const slot = slots.find((x) => x.id === champ(body.slotId, 20));
+    if (!slot) return json({ error: "date introuvable" }, 404);
+    if (slot.status !== "reserve") return json({ error: "cette date n'est pas en statut réservé" }, 409);
+    const medecin = champ(body.medecin, 80) || String(slot.medecin || "").replace(/\s*\((à confirmer|confirmé)\)\s*/gi, " ").trim() || "médecin pressenti";
+    slot.medecin = medecin;
+    slot.confirme = true;
+    const key = await cleBrevo(store);
+    const cfg = await lireConfig(store);
+    const centreLabel = CENTRES[slot.centre] || slot.centre;
+    const quand = dateFr(slot.date);
+    let mail;
+    if (!key) mail = { skipped: "clé Brevo absente : colle-la dans l'admin (ou variable BREVO_API_KEY)" };
+    else if (!cfg.to) mail = { skipped: "adresse de la gestionnaire absente (config admin)" };
+    else {
+      const sujet = `Merci de créer le ${slot.type || "CDD"} pour ${medecin} : ${quand} (${centreLabel})`;
+      const html =
+        `<p>Bonjour Laura,</p>` +
+        `<p>Merci de créer le <b>${echapHtml(slot.type || "CDD")}</b> pour <b>${echapHtml(medecin)}</b> : la journée du <b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b>.</p>` +
+        `<table style="border-collapse:collapse;font-size:14px;">` +
+        `<tr><td style="padding:4px 12px 4px 0;color:#667;white-space:nowrap;">Rémunération</td><td style="padding:4px 0;"><b>${echapHtml(CONDITIONS.remuneration)} (fixe)</b></td></tr>` +
+        `<tr><td style="padding:4px 12px 4px 0;color:#667;white-space:nowrap;">Horaires</td><td style="padding:4px 0;"><b>${echapHtml(CONDITIONS.horaires)}</b></td></tr>` +
+        `</table>` +
+        `<p>Cette date a été réservée directement par la direction, sans passage par la page de réservation : le praticien est déjà connu du groupe, merci de reprendre les éléments de son dossier et de nous signaler ce qui manquerait.</p>` +
+        `<p style="background:#FFF6E0;border:1px solid #E8C66B;border-radius:8px;padding:10px 12px;">⚠️ <b>Pensez à mettre à jour le planning Excel</b> (Dropbox) : la journée du ${echapHtml(quand)} au centre de ${echapHtml(centreLabel)} est désormais couverte par ${echapHtml(medecin)}.</p>` +
+        `<p style="color:#888;font-size:12px;">JARVIS CDD : date confirmée par la direction le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.</p>`;
+      const boiteCentre = cfg.fromByCentre[slot.centre];
+      const envoyer = (expediteur) => fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({
+          sender: { name: `Direction ${centreLabel}`, email: expediteur },
+          to: [{ email: cfg.to }],
+          replyTo: boiteCentre ? { email: boiteCentre } : undefined,
+          subject: sujet,
+          htmlContent: html,
+        }),
+      });
+      try {
+        let expediteur = boiteCentre || process.env.BREVO_FROM;
+        if (!expediteur) throw new Error("aucune boîte d'envoi : configure la boîte du centre dans l'admin ou BREVO_FROM");
+        let res = await envoyer(expediteur);
+        if (!res.ok && process.env.BREVO_FROM && expediteur !== process.env.BREVO_FROM) { expediteur = process.env.BREVO_FROM; res = await envoyer(expediteur); }
+        if (!res.ok) throw new Error((await res.text()).slice(0, 200));
+        mail = { sent: true, to: cfg.to, from: expediteur, at: new Date().toISOString() };
+      } catch (e) {
+        mail = { error: String(e.message || e).slice(0, 200) };
+      }
+    }
+    slot.cddMail = mail;
+    await store.setJSON("slots.json", slots);
+    return json({ ok: true, slot, mail });
   }
 
   // ---------- Admin : masquer / rendre visible une date libre ----------
