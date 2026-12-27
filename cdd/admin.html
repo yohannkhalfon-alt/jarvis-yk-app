@@ -393,7 +393,9 @@ function afficher(){
       const badge = s.status === "libre" ? ''
         : s.status === "confirme" ? '<span class="badge confirme">Confirmée</span>'
         : s.status === "cdi" ? `<span class="badge confirme">Déjà en CDI · ${echap(s.medecin||"")}</span>`
-        : s.status === "reserve" ? `<span class="badge libre">🔒 Réservé · ${echap(s.medecin||"")} (à confirmer)</span>`
+        : s.status === "reserve" ? (s.confirme
+            ? `<span class="badge confirme">🔒 Réservé · ${echap(s.medecin||"")} · confirmé</span>`
+            : `<span class="badge libre">🔒 Réservé · ${echap(s.medecin||"")} (à confirmer)</span>`)
         : s.status === "masque" ? '<span class="badge" style="background:rgba(107,124,147,.25);color:#9FB0C3">Masquée</span>'
         : '<span class="badge attente">En attente</span>';
       const qui = resa ? ` · Dr ${echap(resa.prenom)} ${echap(resa.nom)}` : "";
@@ -401,6 +403,10 @@ function afficher(){
         : (s.status === "cdi" || s.status === "reserve") ? `<button class="ghost" ${petit} onclick="libererCdi('${s.id}')">Libérer</button>` : "";
       const btnResa = s.status === "libre" ? `<button class="ghost" ${petit.slice(0,-1)};border-color:var(--cyan,#4FD8EB);color:var(--cyan,#4FD8EB)" onclick="reserver('${s.id}')">🔒 Réservé</button>` : "";
       const btnCdi = (s.status === "libre" || s.status === "reserve") ? `<button class="ghost" ${petit} onclick="marquerCdi('${s.id}')">Déjà en CDI</button>` : "";
+      const btnConfR = (s.status === "reserve" && !s.confirme) ? `<button class="ghost" ${petit.slice(0,-1)};border-color:#1FAF5E;color:#1FAF5E" onclick="confirmerReserve('${s.id}')">✅ Confirmé</button>` : "";
+      const cddInfo = s.cddMail?.sent ? ' <span style="color:var(--ok);font-size:12px">✉️ CDD demandé à la gestionnaire</span>'
+        : s.cddMail?.error ? ` <span style="color:var(--err);font-size:12px">✉️ CDD non demandé : ${echap(s.cddMail.error)}</span>`
+        : s.cddMail?.skipped ? ` <span style="color:var(--or);font-size:12px">✉️ CDD non demandé : ${echap(s.cddMail.skipped)}</span>` : "";
       const btnMasq = s.status === "libre" ? `<button class="ghost" ${petit} onclick="masquer('${s.id}','masquer')">🙈 Masquer</button>`
         : s.status === "masque" ? `<button class="ghost" ${petit} onclick="masquer('${s.id}','demasquer')">👁 Rendre visible</button>` : "";
       const btnDiff = s.status === "libre" ? `<button class="ghost" ${petit.slice(0,-1)};border-color:#1FAF5E;color:#1FAF5E" onclick="diffuser('${s.centre}','${s.date}')">📣 Diffuser</button>` : "";
@@ -414,8 +420,8 @@ function afficher(){
           (resa.date ? `<button class="ghost" ${btnStyle} onclick="deplacerResa('${resa.id}','${s.centre}','${s.date}')">📍 Déplacer</button>` : "")
         : "";
       return `<div class="item"><div class="tete">
-        <span><b>${dateFr(s.date)}</b> <span class="centre-tag">${echap(DATA.centres[s.centre]||s.centre)}</span> · ${echap(s.type||"CDD")}${qui}${notif}</span>
-        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${badge}${boutons}${btnDiff}${btnResa}${btnCdi}${btnMasq}${suppr}</span></div></div>`;
+        <span><b>${dateFr(s.date)}</b> <span class="centre-tag">${echap(DATA.centres[s.centre]||s.centre)}</span> · ${echap(s.type||"CDD")}${qui}${notif}${cddInfo}</span>
+        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${badge}${btnConfR}${boutons}${btnDiff}${btnResa}${btnCdi}${btnMasq}${suppr}</span></div></div>`;
     }).join("");
   }
 
@@ -751,6 +757,16 @@ async function reserver(slotId){
   const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"reserver", slotId, medecin }) });
   const d = await r.json();
   if(!r.ok) alert(d.error || "Erreur");
+  recharger();
+}
+
+async function confirmerReserve(slotId){
+  if(!confirm("Confirmer cette date ? Le mail part automatiquement à la gestionnaire pour préparer le CDD.")) return;
+  const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"confirmer-reserve", slotId }) });
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok) alert(d.error || "Erreur");
+  else if(d.mail && d.mail.sent) alert("Date confirmée. Le mail est parti chez la gestionnaire pour préparer le CDD.");
+  else alert("Date confirmée, mais le mail n'est PAS parti : " + ((d.mail && (d.mail.error || d.mail.skipped)) || "raison inconnue"));
   recharger();
 }
 
