@@ -767,96 +767,147 @@ export default async (req) => {
   // un clic garde « Réservé · nom » et envoie le mail automatique à la
   // gestionnaire pour préparer son CDD. Chaque structure est indépendante :
   // un CDI ailleurs dans le groupe ne couvre pas ce centre.
-  if (action === "confirmer-reserve") {
-    const slots = await lireSlots(store);
-    const slot = slots.find((x) => x.id === champ(body.slotId, 20));
-    if (!slot) return json({ error: "date introuvable" }, 404);
-    if (slot.status !== "reserve") return json({ error: "cette date n'est pas en statut réservé" }, 409);
-    const medecin = champ(body.medecin, 80) || String(slot.medecin || "").replace(/\s*\((à confirmer|confirmé)\)\s*/gi, " ").trim() || "médecin pressenti";
-    slot.medecin = medecin;
-    slot.confirme = true;
+  // ---------- Admin : confirmer des dates réservées + mail CDD (groupé) ----------
+  // Demandes Yohann des 27-28/12 : la confirmation d'une date réservée envoie
+  // à la gestionnaire le mail « merci de créer le CDD » avec le projet de
+  // contrat pré-rempli joint (modèle avocate, cdd-contrat.mjs). Quand le même
+  // praticien a plusieurs dates réservées dans le même centre, elles peuvent
+  // être confirmées ensemble (body.avec) : UN SEUL CDD multi-dates, un seul
+  // mail, les dates listées — jamais un contrat par date.
+  const normMed = (t) => String(t || "").replace(/\s*\((à confirmer|confirmé)\)\s*/gi, " ")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]+/g, " ").trim();
+
+  // Construit et envoie le mail pour un groupe de dates (1..n) d'un même
+  // praticien dans un même centre. Retourne l'objet consigné dans cddMail.
+  async function envoyerMailCddGroupe(groupe) {
+    const premier = groupe[0];
+    const medecin = premier.medecin || "médecin pressenti";
     const key = await cleBrevo(store);
     const cfg = await lireConfig(store);
-    const centreLabel = CENTRES[slot.centre] || slot.centre;
-    const quand = dateFr(slot.date);
+    const centreLabel = CENTRES[premier.centre] || premier.centre;
+    const datesIso = [...new Set(groupe.map((s) => s.date))].sort();
+    const datesFr = datesIso.map((d) => dateFr(d));
+    const quand = datesFr.length > 1 ? datesFr.slice(0, -1).join(", ") + " et " + datesFr[datesFr.length - 1] : datesFr[0];
+    const multi = datesIso.length > 1;
 
     // Projet de contrat pré-rempli joint au mail (demande Yohann du 28/12) :
-    // modèle avocate « CDD rempla ophta 1 jour » (cdd-contrat.mjs), décliné
-    // pour l'association du centre. Les données personnelles sont reprises de
-    // la réservation la plus complète du praticien dans l'app quand elle
-    // existe ; sinon le PDF part avec des blancs que la gestionnaire complète
-    // depuis le dossier. Une panne de génération n'empêche jamais le mail.
+    // les données personnelles sont reprises de la réservation la plus
+    // complète du praticien dans l'app quand elle existe ; sinon le PDF part
+    // avec des blancs que la gestionnaire complète depuis le dossier. Une
+    // panne de génération n'empêche jamais le mail.
     let pj = null;
     try {
-      const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]+/g, " ").trim();
-      const cibleNom = norm(medecin.replace(/^dr\.?\s*/i, ""));
+      const cibleNom = normMed(medecin).replace(/^DR /, "");
       let resaRef = null, scoreRef = -1;
       if (cibleNom.length >= 4) {
         const { blobs } = await store.list({ prefix: "resa/" });
         for (const b of blobs) {
           const r = await store.get(b.key, { type: "json" });
           if (!r || !r.nom) continue;
-          const nomSeul = norm(r.nom);
+          const nomSeul = normMed(r.nom);
           if (nomSeul.length < 4) continue;
-          if (!cibleNom.includes(nomSeul) && !norm(`${r.nom} ${r.prenom || ""}`).includes(cibleNom)) continue;
+          if (!cibleNom.includes(nomSeul) && !normMed(`${r.nom} ${r.prenom || ""}`).includes(cibleNom)) continue;
           const score = ["dateNaissance", "lieuNaissance", "nationalite", "secu", "adresse", "rpps"].filter((c) => r[c]).length;
           if (score >= scoreRef) { resaRef = r; scoreRef = score; }
         }
       }
       const resaPdf = resaRef || { nom: medecin.replace(/^dr\.?\s*/i, "").trim(), prenom: "", civilite: "M" };
-      const tampon = await store.get(`asset/tampon-${slot.centre}`, { type: "json" });
-      const pdf = await genererContratPdf(resaPdf, { date: slot.date, centre: slot.centre }, cfg,
+      const tampon = await store.get(`asset/tampon-${premier.centre}`, { type: "json" });
+      const pdf = await genererContratPdf(resaPdf, { date: datesIso[0], dates: datesIso, centre: premier.centre }, cfg,
         tampon?.b64 ? Buffer.from(tampon.b64, "base64") : null, tampon?.mime);
       pj = {
-        name: `Projet ${slot.type || "CDD"} ${medecin.replace(/[^\w À-ÿA-Za-z.-]/g, "")} ${slot.date}.pdf`.replace(/\s+/g, " "),
+        name: `Projet ${premier.type || "CDD"} ${medecin.replace(/[^\w À-ÿA-Za-z.-]/g, "")} ${datesIso.join(" ")}.pdf`.replace(/\s+/g, " "),
         content: Buffer.from(pdf).toString("base64"),
         dossier: Boolean(resaRef),
       };
     } catch { pj = null; }
 
-    let mail;
-    if (!key) mail = { skipped: "clé Brevo absente : colle-la dans l'admin (ou variable BREVO_API_KEY)" };
-    else if (!cfg.to) mail = { skipped: "adresse de la gestionnaire absente (config admin)" };
-    else {
-      const sujet = `Merci de créer le ${slot.type || "CDD"} pour ${medecin} : ${quand} (${centreLabel})`;
-      const html =
-        `<p>Bonjour Laura,</p>` +
-        `<p>Merci de créer le <b>${echapHtml(slot.type || "CDD")}</b> pour <b>${echapHtml(medecin)}</b> : la journée du <b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b>.</p>` +
-        `<table style="border-collapse:collapse;font-size:14px;">` +
-        `<tr><td style="padding:4px 12px 4px 0;color:#667;white-space:nowrap;">Rémunération</td><td style="padding:4px 0;"><b>${echapHtml(CONDITIONS.remuneration)} (fixe)</b></td></tr>` +
-        `<tr><td style="padding:4px 12px 4px 0;color:#667;white-space:nowrap;">Horaires</td><td style="padding:4px 0;"><b>${echapHtml(CONDITIONS.horaires)}</b></td></tr>` +
-        `</table>` +
-        (pj ? `<p>Vous trouverez en pièce jointe le <b>projet de contrat pré-rempli</b> (modèle du cabinet d'avocat, décliné pour ${echapHtml(centreLabel)})${pj.dossier ? ", complété avec les éléments du dossier du praticien dans l'application" : ", les éléments personnels restant à compléter depuis son dossier"} : merci de le vérifier avant signature.</p>` : "") +
-        `<p>Cette date a été réservée directement par la direction, sans passage par la page de réservation : le praticien est déjà connu du groupe, merci de reprendre les éléments de son dossier et de nous signaler ce qui manquerait.</p>` +
-        `<p style="background:#FFF6E0;border:1px solid #E8C66B;border-radius:8px;padding:10px 12px;">⚠️ <b>Pensez à mettre à jour le planning Excel</b> (Dropbox) : la journée du ${echapHtml(quand)} au centre de ${echapHtml(centreLabel)} est désormais couverte par ${echapHtml(medecin)}.</p>` +
-        `<p style="color:#888;font-size:12px;">JARVIS CDD : date confirmée par la direction le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.</p>`;
-      const boiteCentre = cfg.fromByCentre[slot.centre];
-      const envoyer = (expediteur) => fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: { "api-key": key, "content-type": "application/json" },
-        body: JSON.stringify({
-          sender: { name: `Direction ${centreLabel}`, email: expediteur },
-          to: [{ email: cfg.to }],
-          replyTo: boiteCentre ? { email: boiteCentre } : undefined,
-          subject: sujet,
-          htmlContent: html,
-          attachment: pj ? [{ name: pj.name, content: pj.content }] : undefined,
-        }),
-      });
-      try {
-        let expediteur = boiteCentre || process.env.BREVO_FROM;
-        if (!expediteur) throw new Error("aucune boîte d'envoi : configure la boîte du centre dans l'admin ou BREVO_FROM");
-        let res = await envoyer(expediteur);
-        if (!res.ok && process.env.BREVO_FROM && expediteur !== process.env.BREVO_FROM) { expediteur = process.env.BREVO_FROM; res = await envoyer(expediteur); }
-        if (!res.ok) throw new Error((await res.text()).slice(0, 200));
-        mail = { sent: true, to: cfg.to, from: expediteur, at: new Date().toISOString(), pj: pj ? pj.name : undefined };
-      } catch (e) {
-        mail = { error: String(e.message || e).slice(0, 200) };
-      }
+    if (!key) return { skipped: "clé Brevo absente : colle-la dans l'admin (ou variable BREVO_API_KEY)" };
+    if (!cfg.to) return { skipped: "adresse de la gestionnaire absente (config admin)" };
+    const sujet = multi
+      ? `Merci de créer le ${premier.type || "CDD"} pour ${medecin} : ${datesIso.length} journées (${centreLabel})`
+      : `Merci de créer le ${premier.type || "CDD"} pour ${medecin} : ${quand} (${centreLabel})`;
+    const html =
+      `<p>Bonjour Laura,</p>` +
+      (multi
+        ? `<p>Merci de créer le <b>${echapHtml(premier.type || "CDD")}</b> pour <b>${echapHtml(medecin)}</b> : les journées du <b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b>.</p>` +
+          `<p><b>Un seul contrat couvrant ces ${datesIso.length} dates</b>, merci de ne pas établir un contrat par date.</p>`
+        : `<p>Merci de créer le <b>${echapHtml(premier.type || "CDD")}</b> pour <b>${echapHtml(medecin)}</b> : la journée du <b>${echapHtml(quand)}</b> au centre de <b>${echapHtml(centreLabel)}</b>.</p>`) +
+      `<table style="border-collapse:collapse;font-size:14px;">` +
+      `<tr><td style="padding:4px 12px 4px 0;color:#667;white-space:nowrap;">Rémunération</td><td style="padding:4px 0;"><b>${echapHtml(CONDITIONS.remuneration)} (fixe${multi ? ", par journée travaillée" : ""})</b></td></tr>` +
+      `<tr><td style="padding:4px 12px 4px 0;color:#667;white-space:nowrap;">Horaires</td><td style="padding:4px 0;"><b>${echapHtml(CONDITIONS.horaires)}</b></td></tr>` +
+      `</table>` +
+      (pj ? `<p>Vous trouverez en pièce jointe le <b>projet de contrat pré-rempli</b> (modèle du cabinet d'avocat, décliné pour ${echapHtml(centreLabel)}${multi ? ", les dates travaillées listées à l'article 1" : ""})${pj.dossier ? ", complété avec les éléments du dossier du praticien dans l'application" : ", les éléments personnels restant à compléter depuis son dossier"} : merci de le vérifier avant signature.</p>` : "") +
+      `<p>${multi ? "Ces dates ont été réservées" : "Cette date a été réservée"} directement par la direction, sans passage par la page de réservation : le praticien est déjà connu du groupe, merci de reprendre les éléments de son dossier et de nous signaler ce qui manquerait.</p>` +
+      `<p style="background:#FFF6E0;border:1px solid #E8C66B;border-radius:8px;padding:10px 12px;">⚠️ <b>Pensez à mettre à jour le planning Excel</b> (Dropbox) : ${multi ? `les journées du ${echapHtml(quand)}` : `la journée du ${echapHtml(quand)}`} au centre de ${echapHtml(centreLabel)} ${multi ? "sont désormais couvertes" : "est désormais couverte"} par ${echapHtml(medecin)}.</p>` +
+      `<p style="color:#888;font-size:12px;">JARVIS CDD : ${multi ? "dates confirmées" : "date confirmée"} par la direction le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.</p>`;
+    const boiteCentre = cfg.fromByCentre[premier.centre];
+    const envoyer = (expediteur) => fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": key, "content-type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: `Direction ${centreLabel}`, email: expediteur },
+        to: [{ email: cfg.to }],
+        replyTo: boiteCentre ? { email: boiteCentre } : undefined,
+        subject: sujet,
+        htmlContent: html,
+        attachment: pj ? [{ name: pj.name, content: pj.content }] : undefined,
+      }),
+    });
+    try {
+      let expediteur = boiteCentre || process.env.BREVO_FROM;
+      if (!expediteur) throw new Error("aucune boîte d'envoi : configure la boîte du centre dans l'admin ou BREVO_FROM");
+      let res = await envoyer(expediteur);
+      if (!res.ok && process.env.BREVO_FROM && expediteur !== process.env.BREVO_FROM) { expediteur = process.env.BREVO_FROM; res = await envoyer(expediteur); }
+      if (!res.ok) throw new Error((await res.text()).slice(0, 200));
+      return { sent: true, to: cfg.to, from: expediteur, at: new Date().toISOString(), pj: pj ? pj.name : undefined };
+    } catch (e) {
+      return { error: String(e.message || e).slice(0, 200) };
     }
-    slot.cddMail = mail;
+  }
+
+  if (action === "confirmer-reserve") {
+    const slots = await lireSlots(store);
+    const slot = slots.find((x) => x.id === champ(body.slotId, 20));
+    if (!slot) return json({ error: "date introuvable" }, 404);
+    if (slot.status !== "reserve") return json({ error: "cette date n'est pas en statut réservé" }, 409);
+    const medecin = champ(body.medecin, 80) || String(slot.medecin || "").replace(/\s*\((à confirmer|confirmé)\)\s*/gi, " ").trim() || "médecin pressenti";
+    // Dates supplémentaires à regrouper dans le même CDD : même praticien,
+    // même centre (chaque structure est indépendante, jamais de contrat
+    // commun à deux centres).
+    const groupe = [slot];
+    for (const idBrut of Array.isArray(body.avec) ? body.avec.slice(0, 11) : []) {
+      const s2 = slots.find((x) => x.id === champ(idBrut, 20));
+      if (!s2 || groupe.includes(s2)) continue;
+      if (s2.status !== "reserve") return json({ error: `regroupement impossible : la date du ${dateFr(s2.date)} n'est pas en statut réservé` }, 409);
+      if (s2.centre !== slot.centre) return json({ error: "regroupement impossible : les dates ne sont pas dans le même centre (un contrat par structure)" }, 409);
+      if (normMed(s2.medecin) !== normMed(slot.medecin)) return json({ error: "regroupement impossible : les dates ne sont pas réservées au même praticien" }, 409);
+      groupe.push(s2);
+    }
+    for (const s of groupe) { s.medecin = medecin; s.confirme = true; }
+    const mail = await envoyerMailCddGroupe(groupe);
+    const datesIso = groupe.map((s) => s.date).sort();
+    for (const s of groupe) s.cddMail = datesIso.length > 1 ? { ...mail, groupe: datesIso } : mail;
     await store.setJSON("slots.json", slots);
-    return json({ ok: true, slot, mail });
+    return json({ ok: true, slot, mail, dates: datesIso });
+  }
+
+  // ---------- Admin : renvoyer le mail CDD d'une date confirmée ----------
+  // Demande Yohann du 28/12 : si la gestionnaire n'a pas reçu le mail, ou
+  // s'il est parti avant que le projet de contrat soit joint, on le renvoie.
+  // Le renvoi reprend TOUTES les dates confirmées du même praticien dans le
+  // même centre, pour rester cohérent avec le CDD multi-dates.
+  if (action === "renvoyer-mail-cdd") {
+    const slots = await lireSlots(store);
+    const slot = slots.find((x) => x.id === champ(body.slotId, 20));
+    if (!slot) return json({ error: "date introuvable" }, 404);
+    if (slot.status !== "reserve" || !slot.confirme) return json({ error: "cette date n'est pas une réservation confirmée" }, 409);
+    const groupe = slots.filter((s) => s.status === "reserve" && s.confirme && s.centre === slot.centre && normMed(s.medecin) === normMed(slot.medecin));
+    const mail = await envoyerMailCddGroupe(groupe);
+    const datesIso = groupe.map((s) => s.date).sort();
+    for (const s of groupe) s.cddMail = datesIso.length > 1 ? { ...mail, groupe: datesIso } : mail;
+    await store.setJSON("slots.json", slots);
+    return json({ ok: true, slot, mail, dates: datesIso });
   }
 
   // ---------- Admin : masquer / rendre visible une date libre ----------

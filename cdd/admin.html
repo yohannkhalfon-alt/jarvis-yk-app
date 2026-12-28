@@ -404,7 +404,8 @@ function afficher(){
       const btnResa = s.status === "libre" ? `<button class="ghost" ${petit.slice(0,-1)};border-color:var(--cyan,#4FD8EB);color:var(--cyan,#4FD8EB)" onclick="reserver('${s.id}')">🔒 Réservé</button>` : "";
       const btnCdi = (s.status === "libre" || s.status === "reserve") ? `<button class="ghost" ${petit} onclick="marquerCdi('${s.id}')">Déjà en CDI</button>` : "";
       const btnConfR = (s.status === "reserve" && !s.confirme) ? `<button class="ghost" ${petit.slice(0,-1)};border-color:#1FAF5E;color:#1FAF5E" onclick="confirmerReserve('${s.id}')">✉️ Confirmé + mail CDD</button>` : "";
-      const cddInfo = s.cddMail?.sent ? ` <span style="color:var(--ok);font-size:12px">✉️ CDD demandé à la gestionnaire${s.cddMail.pj ? " (projet de contrat joint)" : ""}</span>`
+      const btnRenvoi = (s.status === "reserve" && s.confirme) ? `<button class="ghost" ${petit} onclick="renvoyerMailCdd('${s.id}')">🔁 Renvoyer mail</button>` : "";
+      const cddInfo = s.cddMail?.sent ? ` <span style="color:var(--ok);font-size:12px">✉️ CDD demandé à la gestionnaire${s.cddMail.groupe?.length > 1 ? ` (CDD groupé ${s.cddMail.groupe.length} dates${s.cddMail.pj ? ", projet joint" : ""})` : s.cddMail.pj ? " (projet de contrat joint)" : ""}</span>`
         : s.cddMail?.error ? ` <span style="color:var(--err);font-size:12px">✉️ CDD non demandé : ${echap(s.cddMail.error)}</span>`
         : s.cddMail?.skipped ? ` <span style="color:var(--or);font-size:12px">✉️ CDD non demandé : ${echap(s.cddMail.skipped)}</span>` : "";
       const btnMasq = s.status === "libre" ? `<button class="ghost" ${petit} onclick="masquer('${s.id}','masquer')">🙈 Masquer</button>`
@@ -421,7 +422,7 @@ function afficher(){
         : "";
       return `<div class="item"><div class="tete">
         <span><b>${dateFr(s.date)}</b> <span class="centre-tag">${echap(DATA.centres[s.centre]||s.centre)}</span> · ${echap(s.type||"CDD")}${qui}${notif}${cddInfo}</span>
-        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${badge}${btnConfR}${boutons}${btnDiff}${btnResa}${btnCdi}${btnMasq}${suppr}</span></div></div>`;
+        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${badge}${btnConfR}${btnRenvoi}${boutons}${btnDiff}${btnResa}${btnCdi}${btnMasq}${suppr}</span></div></div>`;
     }).join("");
   }
 
@@ -760,13 +761,33 @@ async function reserver(slotId){
   recharger();
 }
 
+const nomMedPropre = (t) => String(t||"").replace(/\s*\((à confirmer|confirmé)\)\s*/gi," ").replace(/\s+/g," ").trim();
+
 async function confirmerReserve(slotId){
-  if(!confirm("Confirmer cette date ? Le mail part automatiquement à la gestionnaire pour préparer le CDD, avec le projet de contrat pré-rempli en pièce jointe.")) return;
-  const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"confirmer-reserve", slotId }) });
+  const slot = (DATA.slots||[]).find(s => s.id === slotId);
+  // Autres dates réservées (non confirmées) du même praticien dans le même
+  // centre : proposées pour un CDD unique multi-dates (demande Yohann 28/12).
+  const freres = slot ? (DATA.slots||[]).filter(s => s.id !== slotId && s.status === "reserve" && !s.confirme
+    && s.centre === slot.centre && nomMedPropre(s.medecin) && nomMedPropre(s.medecin).toLowerCase() === nomMedPropre(slot.medecin).toLowerCase()) : [];
+  let avec = [];
+  if (freres.length && confirm(`${nomMedPropre(slot.medecin) || "Ce praticien"} a ${freres.length} autre(s) date(s) réservée(s) à ${DATA.centres[slot.centre]||slot.centre} : ${freres.map(f=>dateFr(f.date)).join(", ")}.\n\nOK = tout confirmer ensemble : UN SEUL CDD pour toutes ces dates (un mail, un contrat).\nAnnuler = confirmer uniquement cette date.`))
+    avec = freres.map(f=>f.id);
+  if(!confirm(`Confirmer ${avec.length ? (avec.length+1) + " dates" : "cette date"} ? Le mail part automatiquement à la gestionnaire pour préparer le CDD, avec le projet de contrat pré-rempli en pièce jointe.`)) return;
+  const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"confirmer-reserve", slotId, avec }) });
   const d = await r.json().catch(() => ({}));
   if(!r.ok) alert(d.error || "Erreur");
-  else if(d.mail && d.mail.sent) alert("Date confirmée. Le mail est parti chez la gestionnaire pour préparer le CDD.");
-  else alert("Date confirmée, mais le mail n'est PAS parti : " + ((d.mail && (d.mail.error || d.mail.skipped)) || "raison inconnue"));
+  else if(d.mail && d.mail.sent) alert((d.dates && d.dates.length > 1 ? d.dates.length + " dates confirmées (un seul CDD)." : "Date confirmée.") + " Le mail est parti chez la gestionnaire pour préparer le CDD.");
+  else alert("Date(s) confirmée(s), mais le mail n'est PAS parti : " + ((d.mail && (d.mail.error || d.mail.skipped)) || "raison inconnue"));
+  recharger();
+}
+
+async function renvoyerMailCdd(slotId){
+  if(!confirm("Renvoyer le mail CDD à la gestionnaire ? Il reprendra toutes les dates confirmées de ce praticien dans ce centre (un seul CDD), avec le projet de contrat pré-rempli joint.")) return;
+  const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"renvoyer-mail-cdd", slotId }) });
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok) alert(d.error || "Erreur");
+  else if(d.mail && d.mail.sent) alert("Mail renvoyé à la gestionnaire" + (d.dates && d.dates.length > 1 ? " (" + d.dates.length + " dates dans le même CDD)." : "."));
+  else alert("Le mail n'est PAS parti : " + ((d.mail && (d.mail.error || d.mail.skipped)) || "raison inconnue"));
   recharger();
 }
 
