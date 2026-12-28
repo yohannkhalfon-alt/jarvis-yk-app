@@ -159,7 +159,6 @@ export function blocsContrat(resa, slot, cfg) {
   const neLe = resa.dateNaissance ? dateCourte(resa.dateNaissance) : "____________";
   const lieuN = resa.lieuNaissance || "____________";
   const natio = resa.nationalite || "____________";
-  const secu = resa.secu || "____________";
   // Convention des CDD du groupe (vérifiée sur les contrats signés nov. 2026,
   // ex. Kokkinos 30/01, Ionita, Rosati, Amade) : le montant annoncé au médecin
   // (« X € net la journée ») INCLUT la prime de précarité. Le contrat écrit
@@ -182,7 +181,9 @@ export function blocsContrat(resa, slot, cfg) {
     { t: "p", x: `(ci-après désignée « le ${A.nomCourt} » ou « l’employeur » ou « l’Association »)` },
     { t: "droite", x: "d'une part," },
     { t: "bande", x: "Et :" },
-    { t: "p", x: `**${P.civLong} ${P.nom}**, né${P.e} le **${neLe}** à **${lieuN}**, de nationalité **${natio}** inscrit${P.e} à la sécurité sociale sous le numéro **${secu}**, demeurant **${adresseSansRetour}**.`, brut: true },
+    // La mention sécurité sociale n'apparaît que si le numéro est connu :
+    // le contrat doit partir imprimable, sans blancs (Yohann, 28/12).
+    { t: "p", x: `**${P.civLong} ${P.nom}**, né${P.e} le **${neLe}** à **${lieuN}**, de nationalité **${natio}**${resa.secu ? ` inscrit${P.e} à la sécurité sociale sous le numéro **${resa.secu}**` : ""}, demeurant **${adresseSansRetour}**.`, brut: true },
     { t: "p", x: `N° RPPS : ${resa.rpps || "____________"}` },
     { t: "p", x: `(ci-après ${P.designe} « **le Salarié** » ou « **Dr ${P.nom}** » ou « **le Praticien** » )`, brut: true },
     { t: "droite", x: "d'autre part," },
