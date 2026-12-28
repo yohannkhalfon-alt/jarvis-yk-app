@@ -403,8 +403,8 @@ function afficher(){
         : (s.status === "cdi" || s.status === "reserve") ? `<button class="ghost" ${petit} onclick="libererCdi('${s.id}')">Libérer</button>` : "";
       const btnResa = s.status === "libre" ? `<button class="ghost" ${petit.slice(0,-1)};border-color:var(--cyan,#4FD8EB);color:var(--cyan,#4FD8EB)" onclick="reserver('${s.id}')">🔒 Réservé</button>` : "";
       const btnCdi = (s.status === "libre" || s.status === "reserve") ? `<button class="ghost" ${petit} onclick="marquerCdi('${s.id}')">Déjà en CDI</button>` : "";
-      const btnConfR = (s.status === "reserve" && !s.confirme) ? `<button class="ghost" ${petit.slice(0,-1)};border-color:#1FAF5E;color:#1FAF5E" onclick="confirmerReserve('${s.id}')">✅ Confirmé</button>` : "";
-      const cddInfo = s.cddMail?.sent ? ' <span style="color:var(--ok);font-size:12px">✉️ CDD demandé à la gestionnaire</span>'
+      const btnConfR = (s.status === "reserve" && !s.confirme) ? `<button class="ghost" ${petit.slice(0,-1)};border-color:#1FAF5E;color:#1FAF5E" onclick="confirmerReserve('${s.id}')">✉️ Confirmé + mail CDD</button>` : "";
+      const cddInfo = s.cddMail?.sent ? ` <span style="color:var(--ok);font-size:12px">✉️ CDD demandé à la gestionnaire${s.cddMail.pj ? " (projet de contrat joint)" : ""}</span>`
         : s.cddMail?.error ? ` <span style="color:var(--err);font-size:12px">✉️ CDD non demandé : ${echap(s.cddMail.error)}</span>`
         : s.cddMail?.skipped ? ` <span style="color:var(--or);font-size:12px">✉️ CDD non demandé : ${echap(s.cddMail.skipped)}</span>` : "";
       const btnMasq = s.status === "libre" ? `<button class="ghost" ${petit} onclick="masquer('${s.id}','masquer')">🙈 Masquer</button>`
@@ -761,7 +761,7 @@ async function reserver(slotId){
 }
 
 async function confirmerReserve(slotId){
-  if(!confirm("Confirmer cette date ? Le mail part automatiquement à la gestionnaire pour préparer le CDD.")) return;
+  if(!confirm("Confirmer cette date ? Le mail part automatiquement à la gestionnaire pour préparer le CDD, avec le projet de contrat pré-rempli en pièce jointe.")) return;
   const r = await fetch(API, { method:"POST", headers: entetes(), body: JSON.stringify({ action:"confirmer-reserve", slotId }) });
   const d = await r.json().catch(() => ({}));
   if(!r.ok) alert(d.error || "Erreur");
