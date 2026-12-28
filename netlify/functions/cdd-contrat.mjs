@@ -139,11 +139,23 @@ export function blocsContrat(resa, slot, cfg) {
   // Fin de contrat du Dr Papapostolou le 31/12/2026 (grille décembre 78,
   // retour Laura du 28/12) : sur une date 2027 ou après, il n'est plus
   // remplaçable, le contrat bascule sur le motif « attente CDI ».
+  // Succession 2027 (Yohann et Laura, 28/12) : à Argenteuil le poste CDI est
+  // repris par le Dr DIAFA Aspasia (en grille à partir du 19/01/2027) ; à
+  // Sartrouville les lundis et vendredis reviennent au Dr LOZANO SATORRES
+  // Alberto (CDI à compter du 22/01/2027). Entre le 01/01 et ces prises de
+  // poste, motif « attente CDI ».
+  const apresPapapostolou = (d) => {
+    if (slot.centre === "argenteuil") return d >= "2027-01-19" ? "Dr DIAFA Aspasia" : "";
+    if (slot.centre === "sartrouville") return d >= "2027-01-22" ? "Dr LOZANO SATORRES Alberto" : "";
+    return "";
+  };
   const titulaires = [...new Set(dates.map((d) => {
     const t = titulaireDe(d);
-    return /PAPAPOSTOLOU/i.test(t) && d >= "2027-01-01" ? "" : t;
+    return /PAPAPOSTOLOU/i.test(t) && d >= "2027-01-01" ? apresPapapostolou(d) : t;
   }).filter(Boolean))];
   const remplace = titulaires.length === 1 ? titulaires[0] : "";
+  // Accord au féminin pour les praticiennes remplacées.
+  const eRemp = /DIAFA|MESKINI|SPINEAN|IONITA|POUSOULIDI/i.test(remplace) ? "e" : "";
   const neLe = resa.dateNaissance ? dateCourte(resa.dateNaissance) : "____________";
   const lieuN = resa.lieuNaissance || "____________";
   const natio = resa.nationalite || "____________";
@@ -186,7 +198,7 @@ export function blocsContrat(resa, slot, cfg) {
 
     { t: "h", x: "Article 1. Engagement – Objet et durée du contrat" },
     { t: "p", x: remplace
-      ? `Le Centre de santé Ophtalmo Argenteuil engage ${P.mNom} à compter du ${dateVac} en qualité d’Ophtalmologue, pour une durée déterminée pour assurer le remplacement temporaire de ${remplace} habituellement employé dans le centre en qualité d’Ophtalmologue Statut Cadre, Positionnement 15, pendant son absence pour congés.`
+      ? `Le Centre de santé Ophtalmo Argenteuil engage ${P.mNom} à compter du ${dateVac} en qualité d’Ophtalmologue, pour une durée déterminée pour assurer le remplacement temporaire de ${remplace} habituellement employé${eRemp} dans le centre en qualité d’Ophtalmologue Statut Cadre, Positionnement 15, pendant son absence pour congés.`
       : `Le Centre de santé Ophtalmo Argenteuil engage ${P.mNom} à compter du ${dateVac} en qualité d’Ophtalmologue, pour une durée déterminée, pour assurer le remplacement temporaire dans l’attente de l’entrée en service d’un salarié recruté par CDI.` },
     { t: "p", x: dates.length === 1
       ? `**Le présent contrat à durée déterminée est conclu pour une durée d’une journée. Il prend effet le ${dateVac} à 9 heures et se terminera le ${dateVac} au soir.**`
