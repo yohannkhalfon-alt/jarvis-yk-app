@@ -111,7 +111,7 @@ async function cleBrevo(store) {
 
 async function lireConfig(store) {
   const c = (await store.get("config.json", { type: "json", consistency: "strong" })) || {};
-  return { to: c.to || DEST_DEFAUT, fromByCentre: c.fromByCentre || {}, notif: c.notif || "", remplaceByCentre: c.remplaceByCentre || {}, remplaceByCentreJour: c.remplaceByCentreJour || {}, medecinsCdi: c.medecinsCdi || {}, medecinsEmails: c.medecinsEmails || {}, rappelsCopie: c.rappelsCopie || [], medecinsAlphika: c.medecinsAlphika || [] };
+  return { to: c.to || DEST_DEFAUT, fromByCentre: c.fromByCentre || {}, notif: c.notif || "", remplaceByCentre: c.remplaceByCentre || {}, remplaceByCentreJour: c.remplaceByCentreJour || {}, medecinsCdi: c.medecinsCdi || {}, medecinsEmails: c.medecinsEmails || {}, rappelsCopie: c.rappelsCopie || [], medecinsAlphika: c.medecinsAlphika || [], medecinsFiche: c.medecinsFiche || {} };
 }
 
 // Centres suspendus (CDI en pourparlers, etc.) : les dates libres de ces
@@ -815,14 +815,22 @@ export default async (req) => {
           if (score >= scoreRef) { resaRef = r; scoreRef = score; }
         }
       }
-      const resaPdf = resaRef || { nom: medecin.replace(/^dr\.?\s*/i, "").trim(), prenom: "", civilite: "M" };
+      // La fiche permanente du médecin (config) comble les champs que la
+      // réservation n'a pas ; sans réservation elle sert de base complète.
+      let fiche = null;
+      for (const [nomF, f] of Object.entries(cfg.medecinsFiche || {})) {
+        const n = normMed(nomF);
+        if (n.length >= 4 && (cibleNom.includes(n) || n.includes(cibleNom))) { fiche = f; break; }
+      }
+      const resaPdf = { nom: medecin.replace(/^dr\.?\s*/i, "").trim(), prenom: "", civilite: "M", ...(fiche || {}) };
+      for (const [k, v] of Object.entries(resaRef || {})) if (v) resaPdf[k] = v;
       const tampon = await store.get(`asset/tampon-${premier.centre}`, { type: "json" });
       const pdf = await genererContratPdf(resaPdf, { date: datesIso[0], dates: datesIso, centre: premier.centre }, cfg,
         tampon?.b64 ? Buffer.from(tampon.b64, "base64") : null, tampon?.mime);
       pj = {
         name: `Projet ${premier.type || "CDD"} ${medecin.replace(/[^\w À-ÿA-Za-z.-]/g, "")} ${datesIso.join(" ")}.pdf`.replace(/\s+/g, " "),
         content: Buffer.from(pdf).toString("base64"),
-        dossier: Boolean(resaRef),
+        dossier: Boolean(resaRef || fiche),
       };
     } catch { pj = null; }
 
@@ -1305,6 +1313,19 @@ export default async (req) => {
     // Adresses en copie des rappels (cabinet de recrutement) — liste complète à chaque fois.
     if (Array.isArray(body.rappelsCopie))
       cfg.rappelsCopie = body.rappelsCopie.map((x) => champ(x, 120)).filter((x) => x.includes("@")).slice(0, 6);
+    // Fiches d'état civil des médecins récurrents : { "NOM": {...} } ;
+    // valeur vide/null = retrait. Sert à pré-remplir le projet de contrat
+    // quand le médecin n'a pas de réservation dans l'app (demande Yohann 28/12).
+    for (const [nomF, fiche] of Object.entries(body.medecinsFiche || {})) {
+      const cle = champ(nomF, 60).toUpperCase().trim();
+      if (!cle) continue;
+      if (fiche && typeof fiche === "object") {
+        const f = {};
+        for (const k of ["civilite", "nom", "prenom", "dateNaissance", "lieuNaissance", "nationalite", "secu", "adresse", "rpps"])
+          if (fiche[k]) f[k] = champ(fiche[k], k === "adresse" ? 200 : 80);
+        if (Object.keys(f).length) cfg.medecinsFiche[cle] = f;
+      } else delete cfg.medecinsFiche[cle];
+    }
     // Annuaire des médecins en CDI : { "<rpps>": "Dr Nom" } ; nom vide = retrait.
     for (const [rpps, nom] of Object.entries(body.medecinsCdi || {})) {
       const cle = champ(rpps, 20).replace(/\D/g, "");
