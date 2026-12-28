@@ -779,6 +779,41 @@ export default async (req) => {
     const cfg = await lireConfig(store);
     const centreLabel = CENTRES[slot.centre] || slot.centre;
     const quand = dateFr(slot.date);
+
+    // Projet de contrat pré-rempli joint au mail (demande Yohann du 28/12) :
+    // modèle avocate « CDD rempla ophta 1 jour » (cdd-contrat.mjs), décliné
+    // pour l'association du centre. Les données personnelles sont reprises de
+    // la réservation la plus complète du praticien dans l'app quand elle
+    // existe ; sinon le PDF part avec des blancs que la gestionnaire complète
+    // depuis le dossier. Une panne de génération n'empêche jamais le mail.
+    let pj = null;
+    try {
+      const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]+/g, " ").trim();
+      const cibleNom = norm(medecin.replace(/^dr\.?\s*/i, ""));
+      let resaRef = null, scoreRef = -1;
+      if (cibleNom.length >= 4) {
+        const { blobs } = await store.list({ prefix: "resa/" });
+        for (const b of blobs) {
+          const r = await store.get(b.key, { type: "json" });
+          if (!r || !r.nom) continue;
+          const nomSeul = norm(r.nom);
+          if (nomSeul.length < 4) continue;
+          if (!cibleNom.includes(nomSeul) && !norm(`${r.nom} ${r.prenom || ""}`).includes(cibleNom)) continue;
+          const score = ["dateNaissance", "lieuNaissance", "nationalite", "secu", "adresse", "rpps"].filter((c) => r[c]).length;
+          if (score >= scoreRef) { resaRef = r; scoreRef = score; }
+        }
+      }
+      const resaPdf = resaRef || { nom: medecin.replace(/^dr\.?\s*/i, "").trim(), prenom: "", civilite: "M" };
+      const tampon = await store.get(`asset/tampon-${slot.centre}`, { type: "json" });
+      const pdf = await genererContratPdf(resaPdf, { date: slot.date, centre: slot.centre }, cfg,
+        tampon?.b64 ? Buffer.from(tampon.b64, "base64") : null, tampon?.mime);
+      pj = {
+        name: `Projet ${slot.type || "CDD"} ${medecin.replace(/[^\w À-ÿA-Za-z.-]/g, "")} ${slot.date}.pdf`.replace(/\s+/g, " "),
+        content: Buffer.from(pdf).toString("base64"),
+        dossier: Boolean(resaRef),
+      };
+    } catch { pj = null; }
+
     let mail;
     if (!key) mail = { skipped: "clé Brevo absente : colle-la dans l'admin (ou variable BREVO_API_KEY)" };
     else if (!cfg.to) mail = { skipped: "adresse de la gestionnaire absente (config admin)" };
@@ -791,6 +826,7 @@ export default async (req) => {
         `<tr><td style="padding:4px 12px 4px 0;color:#667;white-space:nowrap;">Rémunération</td><td style="padding:4px 0;"><b>${echapHtml(CONDITIONS.remuneration)} (fixe)</b></td></tr>` +
         `<tr><td style="padding:4px 12px 4px 0;color:#667;white-space:nowrap;">Horaires</td><td style="padding:4px 0;"><b>${echapHtml(CONDITIONS.horaires)}</b></td></tr>` +
         `</table>` +
+        (pj ? `<p>Vous trouverez en pièce jointe le <b>projet de contrat pré-rempli</b> (modèle du cabinet d'avocat, décliné pour ${echapHtml(centreLabel)})${pj.dossier ? ", complété avec les éléments du dossier du praticien dans l'application" : ", les éléments personnels restant à compléter depuis son dossier"} : merci de le vérifier avant signature.</p>` : "") +
         `<p>Cette date a été réservée directement par la direction, sans passage par la page de réservation : le praticien est déjà connu du groupe, merci de reprendre les éléments de son dossier et de nous signaler ce qui manquerait.</p>` +
         `<p style="background:#FFF6E0;border:1px solid #E8C66B;border-radius:8px;padding:10px 12px;">⚠️ <b>Pensez à mettre à jour le planning Excel</b> (Dropbox) : la journée du ${echapHtml(quand)} au centre de ${echapHtml(centreLabel)} est désormais couverte par ${echapHtml(medecin)}.</p>` +
         `<p style="color:#888;font-size:12px;">JARVIS CDD : date confirmée par la direction le ${new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.</p>`;
@@ -804,6 +840,7 @@ export default async (req) => {
           replyTo: boiteCentre ? { email: boiteCentre } : undefined,
           subject: sujet,
           htmlContent: html,
+          attachment: pj ? [{ name: pj.name, content: pj.content }] : undefined,
         }),
       });
       try {
@@ -812,7 +849,7 @@ export default async (req) => {
         let res = await envoyer(expediteur);
         if (!res.ok && process.env.BREVO_FROM && expediteur !== process.env.BREVO_FROM) { expediteur = process.env.BREVO_FROM; res = await envoyer(expediteur); }
         if (!res.ok) throw new Error((await res.text()).slice(0, 200));
-        mail = { sent: true, to: cfg.to, from: expediteur, at: new Date().toISOString() };
+        mail = { sent: true, to: cfg.to, from: expediteur, at: new Date().toISOString(), pj: pj ? pj.name : undefined };
       } catch (e) {
         mail = { error: String(e.message || e).slice(0, 200) };
       }
