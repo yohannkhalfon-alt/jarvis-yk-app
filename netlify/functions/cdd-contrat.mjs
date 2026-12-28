@@ -146,9 +146,11 @@ export function blocsContrat(resa, slot, cfg) {
   // poste, motif « attente CDI ».
   const apresPapapostolou = (d) => {
     if (slot.centre === "argenteuil") {
-      // Samedi : le titulaire CDI est le Dr Charakidas (Yohann, 28/12) ;
-      // en semaine, le Dr Diafa à partir de sa prise de poste en grille.
-      if (new Date(d + "T00:00:00Z").getUTCDay() === 6) return "Dr CHARAKIDAS Antonios";
+      // Samedi : le Dr Charakidas n'est en CDI qu'un samedi sur deux, donc
+      // un samedi vacant n'est pas une absence à remplacer : motif
+      // « attente CDI », jamais son nom (Yohann, 28/12). En semaine, le
+      // Dr Diafa à partir de sa prise de poste en grille.
+      if (new Date(d + "T00:00:00Z").getUTCDay() === 6) return "";
       return d >= "2027-01-19" ? "Dr DIAFA Aspasia" : "";
     }
     if (slot.centre === "sartrouville") return d >= "2027-01-22" ? "Dr LOZANO SATORRES Alberto" : "";
