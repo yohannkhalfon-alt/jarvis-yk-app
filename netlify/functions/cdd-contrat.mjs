@@ -145,7 +145,12 @@ export function blocsContrat(resa, slot, cfg) {
   // Alberto (CDI à compter du 22/01/2027). Entre le 01/01 et ces prises de
   // poste, motif « attente CDI ».
   const apresPapapostolou = (d) => {
-    if (slot.centre === "argenteuil") return d >= "2027-01-19" ? "Dr DIAFA Aspasia" : "";
+    if (slot.centre === "argenteuil") {
+      // Samedi : le titulaire CDI est le Dr Charakidas (Yohann, 28/12) ;
+      // en semaine, le Dr Diafa à partir de sa prise de poste en grille.
+      if (new Date(d + "T00:00:00Z").getUTCDay() === 6) return "Dr CHARAKIDAS Antonios";
+      return d >= "2027-01-19" ? "Dr DIAFA Aspasia" : "";
+    }
     if (slot.centre === "sartrouville") return d >= "2027-01-22" ? "Dr LOZANO SATORRES Alberto" : "";
     return "";
   };
