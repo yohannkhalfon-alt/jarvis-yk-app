@@ -69,6 +69,10 @@ export const ASSOS = {
 const PAGE_L = 595.28, PAGE_H = 841.89;       // A4 portrait (points)
 const MARGE = 62, BAS = 70;
 
+// Dates au format court 13/03/2027 dans le corps du contrat (demande Laura
+// du 28/12, alignée sur ses contrats Word).
+const dateCourte = (iso) => { const [a, m, j] = String(iso || "").split("-"); return j && m && a ? `${j}/${m}/${a}` : "____________"; };
+
 const dateLongue = (iso, sansJourSemaine = false) => {
   const [a, m, j] = iso.split("-").map(Number);
   const opts = { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
@@ -100,10 +104,10 @@ export function blocsContrat(resa, slot, cfg) {
   // 28/12 : « on met un CDD et on met les dates »). Triées : la première fixe
   // la prise d'effet, la dernière le terme précis du contrat.
   const dates = [...new Set(slot.dates && slot.dates.length ? slot.dates : [slot.date])].sort();
-  const dateVac = dateLongue(dates[0]);
-  const dateFin = dateLongue(dates[dates.length - 1]);
+  const dateVac = dateCourte(dates[0]);
+  const dateFin = dateCourte(dates[dates.length - 1]);
   const enJours = ["", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][dates.length] || String(dates.length);
-  const listeDates = dates.map((d) => dateLongue(d));
+  const listeDates = dates.map((d) => dateCourte(d));
   const enumDates = listeDates.length > 1 ? listeDates.slice(0, -1).join(", ") + " et " + listeDates[listeDates.length - 1] : listeDates[0];
   // Praticien remplacé : le titulaire CDI du jour de la semaine, d'après les
   // plannings (même logique que les CDD signés : Rosati mercredi Sartrouville
@@ -132,9 +136,15 @@ export function blocsContrat(resa, slot, cfg) {
   // Multi-dates : si les journées ne remplacent pas toutes le même titulaire,
   // le contrat bascule sur le motif « attente CDI » plutôt qu'un remplacement
   // nominatif ambigu.
-  const titulaires = [...new Set(dates.map(titulaireDe).filter(Boolean))];
+  // Fin de contrat du Dr Papapostolou le 31/12/2026 (grille décembre 78,
+  // retour Laura du 28/12) : sur une date 2027 ou après, il n'est plus
+  // remplaçable, le contrat bascule sur le motif « attente CDI ».
+  const titulaires = [...new Set(dates.map((d) => {
+    const t = titulaireDe(d);
+    return /PAPAPOSTOLOU/i.test(t) && d >= "2027-01-01" ? "" : t;
+  }).filter(Boolean))];
   const remplace = titulaires.length === 1 ? titulaires[0] : "";
-  const neLe = resa.dateNaissance ? dateLongue(resa.dateNaissance, true) : "____________";
+  const neLe = resa.dateNaissance ? dateCourte(resa.dateNaissance) : "____________";
   const lieuN = resa.lieuNaissance || "____________";
   const natio = resa.nationalite || "____________";
   const secu = resa.secu || "____________";
