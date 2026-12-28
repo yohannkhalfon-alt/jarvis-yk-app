@@ -96,7 +96,15 @@ function formes(resa) {
 export function blocsContrat(resa, slot, cfg) {
   const P = formes(resa);
   const A = ASSOS[slot.centre] || ASSOS.argenteuil;
-  const dateVac = dateLongue(slot.date);
+  // Dates travaillées : une ou plusieurs (CDD multi-dates, demande Yohann du
+  // 28/12 : « on met un CDD et on met les dates »). Triées : la première fixe
+  // la prise d'effet, la dernière le terme précis du contrat.
+  const dates = [...new Set(slot.dates && slot.dates.length ? slot.dates : [slot.date])].sort();
+  const dateVac = dateLongue(dates[0]);
+  const dateFin = dateLongue(dates[dates.length - 1]);
+  const enJours = ["", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][dates.length] || String(dates.length);
+  const listeDates = dates.map((d) => dateLongue(d));
+  const enumDates = listeDates.length > 1 ? listeDates.slice(0, -1).join(", ") + " et " + listeDates[listeDates.length - 1] : listeDates[0];
   // Praticien remplacé : le titulaire CDI du jour de la semaine, d'après les
   // plannings (même logique que les CDD signés : Rosati mercredi Sartrouville
   // → Dr Addala, Ionita samedi → Dr Slimane, tous les CDD Argenteuil →
@@ -114,11 +122,18 @@ export function blocsContrat(resa, slot, cfg) {
     // ajuster via remplaceByCentreJour si la semaine concernée est à Lahmar.
     annecy: { 1: "Dr SPINEAN Adina", 2: "Dr SPINEAN Adina", 3: "Dr SPINEAN Adina", 4: "Dr SPINEAN Adina", 6: "Dr SPINEAN Adina" },
   };
-  const jourSemaine = slot.date ? new Date(slot.date + "T12:00:00Z").getUTCDay() : 0;
-  const remplace = ((cfg.remplaceByCentreJour || {})[slot.centre] || {})[jourSemaine]
-    || (CDI_PAR_JOUR[slot.centre] || {})[jourSemaine]
-    || (cfg.remplaceByCentre || {})[slot.centre]
-    || "";
+  const titulaireDe = (d) => {
+    const js = d ? new Date(d + "T12:00:00Z").getUTCDay() : 0;
+    return ((cfg.remplaceByCentreJour || {})[slot.centre] || {})[js]
+      || (CDI_PAR_JOUR[slot.centre] || {})[js]
+      || (cfg.remplaceByCentre || {})[slot.centre]
+      || "";
+  };
+  // Multi-dates : si les journées ne remplacent pas toutes le même titulaire,
+  // le contrat bascule sur le motif « attente CDI » plutôt qu'un remplacement
+  // nominatif ambigu.
+  const titulaires = [...new Set(dates.map(titulaireDe).filter(Boolean))];
+  const remplace = titulaires.length === 1 ? titulaires[0] : "";
   const neLe = resa.dateNaissance ? dateLongue(resa.dateNaissance, true) : "____________";
   const lieuN = resa.lieuNaissance || "____________";
   const natio = resa.nationalite || "____________";
@@ -163,7 +178,9 @@ export function blocsContrat(resa, slot, cfg) {
     { t: "p", x: remplace
       ? `Le Centre de santé Ophtalmo Argenteuil engage ${P.mNom} à compter du ${dateVac} en qualité d’Ophtalmologue, pour une durée déterminée pour assurer le remplacement temporaire de ${remplace} habituellement employé dans le centre en qualité d’Ophtalmologue Statut Cadre, Positionnement 15, pendant son absence pour congés.`
       : `Le Centre de santé Ophtalmo Argenteuil engage ${P.mNom} à compter du ${dateVac} en qualité d’Ophtalmologue, pour une durée déterminée, pour assurer le remplacement temporaire dans l’attente de l’entrée en service d’un salarié recruté par CDI.` },
-    { t: "p", x: `**Le présent contrat à durée déterminée est conclu pour une durée d’une journée. Il prend effet le ${dateVac} à 9 heures et se terminera le ${dateVac} au soir.**`, brut: true },
+    { t: "p", x: dates.length === 1
+      ? `**Le présent contrat à durée déterminée est conclu pour une durée d’une journée. Il prend effet le ${dateVac} à 9 heures et se terminera le ${dateVac} au soir.**`
+      : `**Le présent contrat à durée déterminée est conclu pour ${enJours} journées de travail, les ${enumDates}. Il prend effet le ${dateVac} à 9 heures et se terminera le ${dateFin} au soir.**`, brut: true },
     { t: "p", x: `${P.mNom}, qui accepte cet engagement, déclare formellement ne faire l'objet d'aucune restriction pouvant affecter la signature du présent contrat et/ou l'accomplissement de ses fonctions au sein du Centre de santé Ophtalmo Argenteuil.` },
     { t: "p", x: `${P.mNom} déclare au jour de la signature des présentes n’être tenu${P.e} à aucune clause de non-concurrence envers son ancien employeur ou ses autres employeurs éventuels.` },
     { t: "p", x: `${P.mNom} s’engage sur la véracité de l’ensemble des documents et renseignements remis lors de son embauche, ayant trait à sa situation propre. ${P.ilElle} est informé${P.e} que ces documents pourront être vérifiés, et ce conformément aux obligations incombant à l’employeur.` },
@@ -187,7 +204,7 @@ export function blocsContrat(resa, slot, cfg) {
 
     { t: "h", x: "Article 6. Rémunération" },
     { t: "p", x: "La rémunération fixée ci-après correspond à la durée du travail fixée à l’article 5 du présent contrat." },
-    { t: "p", x: `En contrepartie de l’accomplissement de ses fonctions, ${P.mNom} percevra pour la journée travaillée une rémunération nette de ${remu} congés payés inclus, avant déduction des prélèvements sociaux (et étant précisé qu’un jour de travail équivaut à 9 heures).` },
+    { t: "p", x: `En contrepartie de l’accomplissement de ses fonctions, ${P.mNom} percevra pour ${dates.length === 1 ? "la" : "chaque"} journée travaillée une rémunération nette de ${remu} congés payés inclus, avant déduction des prélèvements sociaux (et étant précisé qu’un jour de travail équivaut à 9 heures).` },
     { t: "p", x: `Il est précisé qu’à cette rémunération, s’ajoutera, si elle est due conformément aux conditions légales en vigueur, une prime de précarité à hauteur de ${prime} (équivalant à environ 10% de la rémunération nette de base) le cas échéant.` },
     { t: "p", x: `La rémunération de ${P.mNom} est payée en fin de mois.` },
     { t: "p", x: `${P.mNom} se fera rembourser 50 % de son titre de transport sous réserve d’un justificatif selon les dispositifs légaux et conventionnels en vigueur.` },
@@ -286,7 +303,7 @@ export function blocsContrat(resa, slot, cfg) {
     { t: "p", x: `${P.mNom} reconnaît avoir pris connaissance du présent contrat, en accepte les modalités et s'engage expressément à les respecter.` },
 
     { t: "h", x: "Article 16. Fin du contrat, renouvellement et rupture" },
-    { t: "p", x: `Le présent contrat prendra fin de plein droit et sans formalité à l'échéance de son terme, soit à la date du ${dateVac}.` },
+    { t: "p", x: `Le présent contrat prendra fin de plein droit et sans formalité à l'échéance de son terme, soit à la date du ${dateFin}.` },
     { t: "p", x: "Chacune des deux Parties se réserve mutuellement le droit de mettre fin au contrat immédiatement en cas de faute grave de l'autre Partie (dans ce cas, sans indemnité) ou de force majeure." },
 
     { t: "h", x: "Article 17. Indemnités de précarité d’emploi" },
@@ -318,7 +335,7 @@ export function blocsContrat(resa, slot, cfg) {
   ];
   // Gras automatique (calque du modèle Word de l'avocate) : noms du praticien,
   // du remplacé, dates et montants. Les blocs marqués `brut` gèrent déjà leur gras.
-  const cibles = [P.mNom, `Dr ${P.nom}`, remplace, dateVac, remu, prime].filter(Boolean)
+  const cibles = [P.mNom, `Dr ${P.nom}`, remplace, ...listeDates, remu, prime].filter(Boolean)
     .sort((a, b) => b.length - a.length);
   return blocs.map((b) => {
     let x = b.x.replaceAll("Centre de santé Ophtalmo Argenteuil", A.nomCourt);
