@@ -65,7 +65,6 @@ button.principal:disabled{opacity:.5;cursor:default}
 
   <div class="carte cond">
     <span class="fixe">Conditions de la vacation</span>
-    <span>💶 <b id="c-remu">1 300 € net la journée</b></span>
     <span>🕘 <b id="c-horaires">9h00 à 19h00 (centre fermé de 13h à 14h)</b></span>
   </div>
 
@@ -145,7 +144,6 @@ function onglet(m){
 async function charger(){
   try{
     DATA = await (await fetch(API)).json();
-    document.getElementById("c-remu").textContent = DATA.conditions.remuneration;
     document.getElementById("c-horaires").textContent = DATA.conditions.horaires;
     const el = document.getElementById("liste");
     const libres = DATA.slots || [];
