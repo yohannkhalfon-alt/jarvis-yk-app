@@ -368,6 +368,10 @@ async function envoyerDemandeContrat(store, resa, objet, origin) {
     body: JSON.stringify({
       sender: { name: `Direction ${centreLabel}`, email: expediteur },
       to: [{ email: cfg.to }],
+      // Copie à la boîte direction du centre (demande Yohann 28/12) : l'envoi
+      // passe par Brevo, pas par Gmail, donc sans copie le centre n'a aucune
+      // trace du mail dans sa boîte.
+      cc: boiteCentre ? [{ email: boiteCentre }] : undefined,
       replyTo: boiteCentre ? { email: boiteCentre } : undefined,
       subject: sujet,
       htmlContent: html,
@@ -848,6 +852,7 @@ export default async (req) => {
       body: JSON.stringify({
         sender: { name: `Direction ${centreLabel}`, email: expediteur },
         to: [{ email: cfg.to }],
+        cc: boiteCentre ? [{ email: boiteCentre }] : undefined,
         replyTo: boiteCentre ? { email: boiteCentre } : undefined,
         subject: sujet,
         htmlContent: html,
