@@ -80,13 +80,15 @@ const dateLongue = (iso, sansJourSemaine = false) => {
   return new Date(Date.UTC(a, m - 1, j)).toLocaleDateString("fr-FR", opts);
 };
 
-// Le praticien : formes accordées selon la civilité ("M" ou "Mme"). Il est
-// toujours nommé « Docteur », jamais « M », « Mme » ou « Madame » (Yohann, 30/12).
+// Le praticien : formes accordées selon la civilité ("M" ou "Mme"). Le
+// paragraphe d'identité (« Et : ») garde toujours « Monsieur » ou « Madame » ;
+// partout ailleurs le praticien est nommé « Docteur » (Yohann, 30/12).
 function formes(resa) {
   const f = (resa.civilite || "M") === "Mme";
   const nom = `${(resa.nom || "").toUpperCase()} ${resa.prenom || ""}`.trim();
   return {
     f,
+    civLong: f ? "Madame" : "Monsieur",
     nom,
     mNom: `Docteur ${nom}`,
     e: f ? "e" : "",
@@ -200,7 +202,7 @@ export function blocsContrat(resa, slot, cfg) {
     { t: "bande", x: "Et :" },
     // La mention sécurité sociale n'apparaît que si le numéro est connu :
     // le contrat doit partir imprimable, sans blancs (Yohann, 28/12).
-    { t: "p", x: `**${P.mNom}**, né${P.e} le **${neLe}** à **${lieuN}**, de nationalité **${natio}**${resa.secu ? `, inscrit${P.e} à la sécurité sociale sous le numéro **${resa.secu}**` : ""}, demeurant **${adresseSansRetour}**.`, brut: true },
+    { t: "p", x: `**${P.civLong} ${P.nom}**, né${P.e} le **${neLe}** à **${lieuN}**, de nationalité **${natio}**${resa.secu ? `, inscrit${P.e} à la sécurité sociale sous le numéro **${resa.secu}**` : ""}, demeurant **${adresseSansRetour}**.`, brut: true },
     { t: "p", x: `N° RPPS : ${resa.rpps || "____________"}` },
     { t: "p", x: `(ci-après ${P.designe} « **le Salarié** » ou « **Dr ${P.nom}** » ou « **le Praticien** » )`, brut: true },
     { t: "droite", x: "d'autre part," },
