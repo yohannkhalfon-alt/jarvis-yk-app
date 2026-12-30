@@ -80,20 +80,32 @@ const dateLongue = (iso, sansJourSemaine = false) => {
   return new Date(Date.UTC(a, m - 1, j)).toLocaleDateString("fr-FR", opts);
 };
 
-// Le praticien : formes accordées selon la civilité ("M" ou "Mme").
+// Le praticien : formes accordées selon la civilité ("M" ou "Mme"). Le
+// paragraphe d'identité (« Et : ») garde toujours « Monsieur » ou « Madame » ;
+// partout ailleurs le praticien est nommé « Docteur » (Yohann, 30/12).
 function formes(resa) {
   const f = (resa.civilite || "M") === "Mme";
   const nom = `${(resa.nom || "").toUpperCase()} ${resa.prenom || ""}`.trim();
   return {
     f,
     civLong: f ? "Madame" : "Monsieur",
-    m: f ? "Mme" : "M",
     nom,
-    mNom: `${f ? "Mme" : "M"} ${nom}`,
+    mNom: `Docteur ${nom}`,
     e: f ? "e" : "",
     ilElle: f ? "Elle" : "Il",
     designe: f ? "désignée" : "désigné",
   };
+}
+
+// Article devant « Docteur NOM » : « le », « Le » en début de phrase, et
+// contractions « du » et « au ».
+function avecArticle(texte, mNom) {
+  const morceaux = texte.replaceAll(`de ${mNom}`, `du ${mNom}`).replaceAll(`à ${mNom}`, `au ${mNom}`).split(mNom);
+  return morceaux.map((seg, i) => {
+    if (i === morceaux.length - 1 || /(^|\s)(du|au) $/.test(seg)) return seg;
+    const debutPhrase = seg === "" ? i === 0 : /[.!?\n]\s*$/.test(seg);
+    return seg + (debutPhrase ? "Le " : "le ");
+  }).join(mNom);
 }
 
 // Construit les blocs du contrat : {t:"titre"|"h"|"p"|"li"|"note", x:texte}
@@ -190,7 +202,7 @@ export function blocsContrat(resa, slot, cfg) {
     { t: "bande", x: "Et :" },
     // La mention sécurité sociale n'apparaît que si le numéro est connu :
     // le contrat doit partir imprimable, sans blancs (Yohann, 28/12).
-    { t: "p", x: `**${P.civLong} ${P.nom}**, né${P.e} le **${neLe}** à **${lieuN}**, de nationalité **${natio}**${resa.secu ? ` inscrit${P.e} à la sécurité sociale sous le numéro **${resa.secu}**` : ""}, demeurant **${adresseSansRetour}**.`, brut: true },
+    { t: "p", x: `**${P.civLong} ${P.nom}**, né${P.e} le **${neLe}** à **${lieuN}**, de nationalité **${natio}**${resa.secu ? `, inscrit${P.e} à la sécurité sociale sous le numéro **${resa.secu}**` : ""}, demeurant **${adresseSansRetour}**.`, brut: true },
     { t: "p", x: `N° RPPS : ${resa.rpps || "____________"}` },
     { t: "p", x: `(ci-après ${P.designe} « **le Salarié** » ou « **Dr ${P.nom}** » ou « **le Praticien** » )`, brut: true },
     { t: "droite", x: "d'autre part," },
@@ -369,6 +381,7 @@ export function blocsContrat(resa, slot, cfg) {
     .sort((a, b) => b.length - a.length);
   return blocs.map((b) => {
     let x = b.x.replaceAll("Centre de santé Ophtalmo Argenteuil", A.nomCourt);
+    if (!b.brut) x = avecArticle(x, P.mNom);
     if (!b.brut && (b.t === "p" || b.t === "li"))
       for (const c of cibles) x = x.split(`**${c}**`).join(c).replaceAll(c, `**${c}**`);
     return { ...b, x };
@@ -501,7 +514,7 @@ export async function genererContratPdf(resa, slot, cfg, tamponBytes, tamponMime
 
   // Titre d'article : indenté, « Article N. » gras + intitulé gras souligné.
   const article = (texte, { retrait = 24, taille = TAILLE } = {}) => {
-    assurer(26);
+    assurer(70); // le titre reste avec les premières lignes de son texte
     y -= 9;
     const m = texte.match(/^(Article [^ ]+ ?[.:]?)\s+(.*)$/);
     const avantT = m ? m[1] : "";
@@ -519,7 +532,7 @@ export async function genererContratPdf(resa, slot, cfg, tamponBytes, tamponMime
 
   // Sous-article (11-A, 12.B, 18.1…) : gras souligné, aligné à gauche.
   const sousArticle = (texte) => {
-    assurer(22);
+    assurer(50);
     y -= 5;
     page.drawText(texte, { x: MARGE, y: y - TAILLE, size: TAILLE, font: gras, color: ENCRE });
     const w = gras.widthOfTextAtSize(texte, TAILLE);
@@ -594,8 +607,9 @@ export async function genererContratPdf(resa, slot, cfg, tamponBytes, tamponMime
   page.drawText("Signature* :", { x: MARGE + 12, y: yHaut - 110, size: TAILLE, font: police, color: ENCRE });
   page.drawText("Signature* :", { x: col2 + 12, y: yHaut - 110, size: TAILLE, font: police, color: ENCRE });
   if (tampon) {
-    const dims = tampon.scale(Math.min(150 / tampon.width, 78 / tampon.height));
-    page.drawImage(tampon, { x: MARGE + 78, y: yHaut - 92 - dims.height, width: dims.width, height: dims.height });
+    // Entre la date de signature et le bas du cadre, sans toucher ni l'un ni l'autre.
+    const dims = tampon.scale(Math.min(150 / tampon.width, 70 / tampon.height));
+    page.drawImage(tampon, { x: MARGE + 78, y: yHaut - 80 - dims.height, width: dims.width, height: dims.height });
   }
   y = yHaut - hTab - 18;
 
