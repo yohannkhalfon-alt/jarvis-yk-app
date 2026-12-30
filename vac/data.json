@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T05:38:08Z",
+  "generated_at": "2026-12-30T05:37:39Z",
   "source": "Scan JARVIS via connecteur Dropbox",
   "periode": [
     {
@@ -86,12 +86,13 @@
         "Scan 24/12 : 4 grilles retouchées le 23/12 — Sart jan (vacants 04/01 et 08/01 INCHANGÉS, sam 09/01 Slimane, Alberto lun/ven dès 22/01 confirmé), Antony déc (fin de mois renforcée : Fdili Alaoui 23-24/12, Ntovas 26+30/12, Ionita 31/12, Bilal Hamada 29-31/12 opticien — 0 jour vacant), Argenteuil jan (seules annotations admin MUT/TR changées, ophtas identiques, 0 vacant), Annecy jan (0 vacant, Soraya sam 02/01 toujours « A CONFIRMER + FAIRE CDD », Orgebin congé mat dès le 02/01). Jours sans ophta INCHANGÉS sur les 5 centres. Doublons IDF : Ionita 92 le 31/12 + 78 le 02/01 + 92 le 09/01 (jamais 2 centres le même jour), Slimane/Adalla/Pousoulidi/Alberto déjà contrôlés la veille, rien de nouveau. Orthos : max 2/j au 95, pas d'alerte. Rapprochement app : 8 slots libres = les 8 jours vacants, résas/cdi tous en grille, 0 écart. Rien à purger (aucune date passée).",
         "Scan 26/12: fichier DEC re-modifié le 25/12 20H05 — re-scan: 26/12 Lahmar, 28-29/12 Slimane, 31/12 Sebakhi, 30/12 toujours vacant (Slimane OFF, Papapostolou ABS, Hajar OFF, Sebakhi OFF, Charakidas OFF). Seule vraie nouveauté: Aeshliman ABS le 26/12. Orthos max 2/jour sur 26-31/12: pas de sureffectif. RAS.",
         "Scan 27/12: grilles DEC+JAN re-modifiées le 26/12 13H. DEC: mer 30/12 devient une FERMETURE (Vigand, Parienti, Demas, Mesbah CP OU CSS, Boscher sans solde, Boudjemaa CP, autres OFF) — retiré des jours sans ophta (règle fermeture). JAN: 0 jour sans ophta inchangé (02/01 Tsiolakis, 05-08 Alberto, 12-14 Pousoulidi, 19-21+26-28 Diafa, 30 Kokkinos — tous déjà connus), seules les annotations CP/CSS à déduire du 30/12 ont bougé. Écart app signalé: slot 30/12 encore libre.",
-        "Scan 29/12 : grilles déc+janv 95 re-déposées 28/12, relues : 0 vacant en janvier, 30/12 fermeture totale confirmée, FIN DE CONTRAT 31/12 RETRAITE Papapostolou, infos salariés : Charakidas 2 vendredis + 2 samedis par mois."
+        "Scan 29/12 : grilles déc+janv 95 re-déposées 28/12, relues : 0 vacant en janvier, 30/12 fermeture totale confirmée, FIN DE CONTRAT 31/12 RETRAITE Papapostolou, infos salariés : Charakidas 2 vendredis + 2 samedis par mois.",
+        "Scan 30/12 : grilles déc+janv 95 re-déposées 29/12, relues : janvier toujours 0 vacant, 30/12 fermeture totale confirmée, 31/12 Sebakhi 09H 18H. Nouveau nom en déc : LAHMAR RAHMA les 22-24 et 26/12 (dates passées). Nouvelle secrétaire MESBAH Imane depuis le 21/12."
       ],
       "alertes": [],
       "notes_jour": [
-        "Janvier complet (Lozano 05-08/01, Pousoulidi, Diafa, Kokkinos)",
-        "Papapostolou : fin de contrat 31/12 (retraite), succession Diafa/Charakidas"
+        "Sam 13/03 et 27/03 réservés Alberto (confirmés) : grille mars à mettre à jour",
+        "31/12 couvert par Sebakhi, 30/12 fermeture totale"
       ]
     },
     "annecy": {
@@ -123,13 +124,13 @@
         "Scan 20/12 : aucun fichier Dropbox modifié depuis le 19/12, jours vacants et slots app inchangés, aucun doublon ni sureffectif nouveau.",
         "Scan 21/12 : grille déc re-déposée le 20/12 — fin de contrat Bonnard Maeva au 21/12 au soir inscrite en grille ; Spinean couvre 21-31/12, Crozet (opticienne) le 30/12. 0 jour sans ophta.",
         "Scan 23/12 : gros dépôt du 22/12 — Sartrouville jan-juin 2027, Annecy fév-juin 2027, Tremblay jan re-déposé, Annecy déc/jan retouchés. Fenêtre déc-mars analysée : jours sans ophta INCHANGÉS (arg 30/12+13/03+27/03 ; sart 29/12+04/01+08/01+26/02 ; trem 29/01+30/01+01/02 ; antony 13/03 ; annecy 0). Mars 78 et mars Annecy déposés : 0 jour sans ophta chacun. Grille fév 78 corrigée (26/02 Alberto ABS AR) ; Alberto en grille 78 lun/ven dès 22/01 (note grille : vérifier CDI commence 22/01) et au 95 du 05 au 08/01 — cohérent avec l'app. Doublons IDF janvier contrôlés nom par nom (Slimane 95 lun 04+18, ven 29 / 78 sam / 93 mer ; Adalla 93 lun-mar-jeu-ven-sam / 78 mer ; Pousoulidi 78 le 11/01 + 95 les 12-14/01 ; Ionita 78 le 02/01 + 92 le 09/01 ; Kokkinos 92 le 16/01 + 95 le 30/01) : AUCUN chevauchement. Orthos : max 2/j à Argenteuil (seuil 2), max 3/j à Tremblay (seuil 3) — pas d'alerte. Rapprochement app/planning : 0 écart (18/01 sart couvert par Dr Athanasopoulos Georgios, pas de slot app ; 15/01 sart couvert Slimane). Nouveaux vacataires en grille : Haffaf Amel (92, 04-07/01), Amade Rayan (92, 02/01), Di Clemente Daniele (92, 23/01), Sol Benbunan (92, 30/01), Athanasopoulos Georgios (78, 18/01). Annecy : Lahmar Rahma alterne avec Spinean jan-mars, vendredis fermés ; Soraya Benddedouche 02/01 « A CONFIRMER + FAIRE CDD » en grille.",
-        "Scan 24/12 : 4 grilles retouchées le 23/12 — Sart jan (vacants 04/01 et 08/01 INCHANGÉS, sam 09/01 Slimane, Alberto lun/ven dès 22/01 confirmé), Antony déc (fin de mois renforcée : Fdili Alaoui 23-24/12, Ntovas 26+30/12, Ionita 31/12, Bilal Hamada 29-31/12 opticien — 0 jour vacant), Argenteuil jan (seules annotations admin MUT/TR changées, ophtas identiques, 0 vacant), Annecy jan (0 vacant, Soraya sam 02/01 toujours « A CONFIRMER + FAIRE CDD », Orgebin congé mat dès le 02/01). Jours sans ophta INCHANGÉS sur les 5 centres. Doublons IDF : Ionita 92 le 31/12 + 78 le 02/01 + 92 le 09/01 (jamais 2 centres le même jour), Slimane/Adalla/Pousoulidi/Alberto déjà contrôlés la veille, rien de nouveau. Orthos : max 2/j au 95, pas d'alerte. Rapprochement app : 8 slots libres = les 8 jours vacants, résas/cdi tous en grille, 0 écart. Rien à purger (aucune date passée)."
+        "Scan 24/12 : 4 grilles retouchées le 23/12 — Sart jan (vacants 04/01 et 08/01 INCHANGÉS, sam 09/01 Slimane, Alberto lun/ven dès 22/01 confirmé), Antony déc (fin de mois renforcée : Fdili Alaoui 23-24/12, Ntovas 26+30/12, Ionita 31/12, Bilal Hamada 29-31/12 opticien — 0 jour vacant), Argenteuil jan (seules annotations admin MUT/TR changées, ophtas identiques, 0 vacant), Annecy jan (0 vacant, Soraya sam 02/01 toujours « A CONFIRMER + FAIRE CDD », Orgebin congé mat dès le 02/01). Jours sans ophta INCHANGÉS sur les 5 centres. Doublons IDF : Ionita 92 le 31/12 + 78 le 02/01 + 92 le 09/01 (jamais 2 centres le même jour), Slimane/Adalla/Pousoulidi/Alberto déjà contrôlés la veille, rien de nouveau. Orthos : max 2/j au 95, pas d'alerte. Rapprochement app : 8 slots libres = les 8 jours vacants, résas/cdi tous en grille, 0 écart. Rien à purger (aucune date passée).",
+        "Scan 30/12 : grilles janv/fév/mars 74 re-déposées 29/12 (+ avril-juin, hors fenêtre), relues : LAHMAR RAHMA nouvelle ophta en alternance avec Spinean (sem. du 11 et 18/01, 08 et 15/02, 08 et 15/03), tous les jours ouvrés couverts, vendredis fermés, 29/03 férié fermé. 0 jour sans ophta janv-mars."
       ],
       "alertes": [],
       "notes_jour": [
-        "✅ Mars enfin déposé : 0 jour sans ophta — Spinean/Lahmar en alternance, vendredis fermés",
-        "✅ Déc-fév : 0 jour sans ophta ; Lahmar Rahma couvre les semaines du 11 au 23/01",
-        "Avril-juin 2027 déjà déposés (hors fenêtre) ; sam 02/01 Soraya : CDD à faire (note grille)"
+        "Nouvelle ophta LAHMAR RAHMA : alternance avec Spinean, janv-mars 0 vacant",
+        "Soraya Benddedouche sam 02/01 : à confirmer + faire CDD (note grille)"
       ]
     },
     "tremblay": {
@@ -186,14 +187,15 @@
         "Scan 23/12 : gros dépôt du 22/12 — Sartrouville jan-juin 2027, Annecy fév-juin 2027, Tremblay jan re-déposé, Annecy déc/jan retouchés. Fenêtre déc-mars analysée : jours sans ophta INCHANGÉS (arg 30/12+13/03+27/03 ; sart 29/12+04/01+08/01+26/02 ; trem 29/01+30/01+01/02 ; antony 13/03 ; annecy 0). Mars 78 et mars Annecy déposés : 0 jour sans ophta chacun. Grille fév 78 corrigée (26/02 Alberto ABS AR) ; Alberto en grille 78 lun/ven dès 22/01 (note grille : vérifier CDI commence 22/01) et au 95 du 05 au 08/01 — cohérent avec l'app. Doublons IDF janvier contrôlés nom par nom (Slimane 95 lun 04+18, ven 29 / 78 sam / 93 mer ; Adalla 93 lun-mar-jeu-ven-sam / 78 mer ; Pousoulidi 78 le 11/01 + 95 les 12-14/01 ; Ionita 78 le 02/01 + 92 le 09/01 ; Kokkinos 92 le 16/01 + 95 le 30/01) : AUCUN chevauchement. Orthos : max 2/j à Argenteuil (seuil 2), max 3/j à Tremblay (seuil 3) — pas d'alerte. Rapprochement app/planning : 0 écart (18/01 sart couvert par Dr Athanasopoulos Georgios, pas de slot app ; 15/01 sart couvert Slimane). Nouveaux vacataires en grille : Haffaf Amel (92, 04-07/01), Amade Rayan (92, 02/01), Di Clemente Daniele (92, 23/01), Sol Benbunan (92, 30/01), Athanasopoulos Georgios (78, 18/01). Annecy : Lahmar Rahma alterne avec Spinean jan-mars, vendredis fermés ; Soraya Benddedouche 02/01 « A CONFIRMER + FAIRE CDD » en grille.",
         "Scan 24/12 : 4 grilles retouchées le 23/12 — Sart jan (vacants 04/01 et 08/01 INCHANGÉS, sam 09/01 Slimane, Alberto lun/ven dès 22/01 confirmé), Antony déc (fin de mois renforcée : Fdili Alaoui 23-24/12, Ntovas 26+30/12, Ionita 31/12, Bilal Hamada 29-31/12 opticien — 0 jour vacant), Argenteuil jan (seules annotations admin MUT/TR changées, ophtas identiques, 0 vacant), Annecy jan (0 vacant, Soraya sam 02/01 toujours « A CONFIRMER + FAIRE CDD », Orgebin congé mat dès le 02/01). Jours sans ophta INCHANGÉS sur les 5 centres. Doublons IDF : Ionita 92 le 31/12 + 78 le 02/01 + 92 le 09/01 (jamais 2 centres le même jour), Slimane/Adalla/Pousoulidi/Alberto déjà contrôlés la veille, rien de nouveau. Orthos : max 2/j au 95, pas d'alerte. Rapprochement app : 8 slots libres = les 8 jours vacants, résas/cdi tous en grille, 0 écart. Rien à purger (aucune date passée).",
         "24/12 : Yohann réserve le sam 30/01 pour Alberto via le nouveau statut « réservé à confirmer » (slot d216815d106b). Vérifié : Alberto OFF au 78 ce samedi (Slimane) et absent du 95 (Kokkinos) — aucun doublon. Nouveau bouton 🔒 Réservé dans l'admin (PR #333).",
-        "Scan 29/12 : grille janv 93 re-déposée 28/12, LOZANO SATORRES Alberto 09H 19H le sam 30/01 → 30/01 retiré des jours sans ophta. 29/01 relu cellule par cellule : Sebe ABS, Slimane OFF, Adalla ABS AR, Lozano OFF → toujours vacant."
+        "Scan 29/12 : grille janv 93 re-déposée 28/12, LOZANO SATORRES Alberto 09H 19H le sam 30/01 → 30/01 retiré des jours sans ophta. 29/01 relu cellule par cellule : Sebe ABS, Slimane OFF, Adalla ABS AR, Lozano OFF → toujours vacant.",
+        "Scan 30/12 : nouveau dans l'app : 29/01 réservé+confirmé Dr Roca Hidalgo le 29/12 16:42, mail CDD parti chez LK Gestion (from direction.tremblayophta93) ; la grille janv 93 le montre encore vacant (Adalla ABS AR) → grille à mettre à jour. 01/02 reste à pourvoir (slot libre dans l'app)."
       ],
       "alertes": [
         "⚠️ Sureffectif orthoptistes en JUIN : 4 orthos (seuil 3) les 03-05, 10-12, 16-19, 23-26/06 — retour de maternité Echi"
       ],
       "notes_jour": [
-        "Grille janv à jour : Alberto couvre le sam 30/01 (plus à pourvoir)",
-        "Ven 29/01 toujours sans ophta (Addala ABS)"
+        "Ven 29/01 réservé Dr Roca Hidalgo (confirmé, mail CDD parti 29/12) : grille à mettre à jour",
+        "Lun 01/02 toujours à pourvoir"
       ]
     },
     "sartrouville": {
@@ -258,12 +260,13 @@
         "Scan 26/12: fichier DEC re-modifié le 25/12 10H38 — re-scan: 26/12 Slimane, 28/12 Chahine, 30/12 Addala, 31/12 Chahine, 29/12 toujours vacant (Papapostolou OFF, Slimane OFF, Saade ABS, Chahine OFF, Addala OFF). Aeshliman ABS 26/12 des deux côtés (pas de doublon). RAS.",
         "Scan 27/12: grille DEC re-modifiée le 26/12 12H54. Mar 29/12 devient une FERMETURE (Ben Hamida, Kirra, Monteiro, Filand, Khattab CP OU CSS, Harrabi CP, autres OFF; note grille: Ouhab +9h le 28 'à la place du 29 car fermé') — retiré des jours sans ophta (règle fermeture). Reste couvert: 28/12 Chahine, 30/12 Addala, 31/12 Chahine. Écart app signalé: slot 29/12 encore libre.",
         "Scan 28/12: grilles DEC (27/12 11H46) et JAN (27/12 13H50) re-déposées — changements admin/paie seulement (Ouhab 14H 19H le 28/12, CP/CSS du 29/12 à déduire sur janvier). Jours sans ophta INCHANGÉS: 04/01 et 08/01 (relus cellule par cellule: Slimane, Saade, Chahine, Addala tous OFF). Alberto en grille les 22, 25, 29/01 (CDI dès le 22/01). Pas de doublon.",
-        "Scan 29/12 : grille fév 78 re-déposée 28/12, LOZANO 09H 19H le ven 26/02 (relu : Slimane OFF, Saade OFF, Chahine OFF, Addala OFF) → écart résolu, 26/02 retiré. Janv relu : 04/01 et 08/01 toujours vacants, Ionita 02/01 en rempla Slimane (lui au 93 ce jour, pas un doublon), CDI Alberto en grille dès le 22/01. Déc : 29/12 fermeture confirmée."
+        "Scan 29/12 : grille fév 78 re-déposée 28/12, LOZANO 09H 19H le ven 26/02 (relu : Slimane OFF, Saade OFF, Chahine OFF, Addala OFF) → écart résolu, 26/02 retiré. Janv relu : 04/01 et 08/01 toujours vacants, Ionita 02/01 en rempla Slimane (lui au 93 ce jour, pas un doublon), CDI Alberto en grille dès le 22/01. Déc : 29/12 fermeture confirmée.",
+        "Scan 30/12 : grilles 78 inchangées depuis hier. Nouveau dans l'app : 08/01 réservé+confirmé Dr Roca Hidalgo le 29/12 16:42, mail CDD parti chez LK Gestion (from direction.ophta78) ; la grille janv 78 le montre encore vacant → grille à mettre à jour. 04/01 reste à pourvoir."
       ],
       "alertes": [],
       "notes_jour": [
-        "Grille fév à jour : Alberto couvre le ven 26/02 (plus d'écart)",
-        "Lun 04/01 et ven 08/01 toujours à pourvoir"
+        "Ven 08/01 réservé Dr Roca Hidalgo (confirmé, mail CDD parti 29/12) : grille à mettre à jour",
+        "Lun 04/01 toujours à pourvoir"
       ]
     },
     "antony": {
@@ -320,12 +323,13 @@
         "Scan 24/12 : 4 grilles retouchées le 23/12 — Sart jan (vacants 04/01 et 08/01 INCHANGÉS, sam 09/01 Slimane, Alberto lun/ven dès 22/01 confirmé), Antony déc (fin de mois renforcée : Fdili Alaoui 23-24/12, Ntovas 26+30/12, Ionita 31/12, Bilal Hamada 29-31/12 opticien — 0 jour vacant), Argenteuil jan (seules annotations admin MUT/TR changées, ophtas identiques, 0 vacant), Annecy jan (0 vacant, Soraya sam 02/01 toujours « A CONFIRMER + FAIRE CDD », Orgebin congé mat dès le 02/01). Jours sans ophta INCHANGÉS sur les 5 centres. Doublons IDF : Ionita 92 le 31/12 + 78 le 02/01 + 92 le 09/01 (jamais 2 centres le même jour), Slimane/Adalla/Pousoulidi/Alberto déjà contrôlés la veille, rien de nouveau. Orthos : max 2/j au 95, pas d'alerte. Rapprochement app : 8 slots libres = les 8 jours vacants, résas/cdi tous en grille, 0 écart. Rien à purger (aucune date passée).",
         "Scan 25/12: fichier Antony DEC re-modifié le 24/12 11H55 — re-scan complet: 26/12 Ntovas, 28-29/12 Meskini, 30/12 Ntovas, 31/12 Ionita = 0 jour sans ophta. Doublons vérifiés (Hamada 29-31 absent grille 95, Benyoucef 26 vs 28-29 au 95 jours différents, Ionita 31 absente grille 78): RAS. Fichier JUIN 2027 Antony déposé (hors fenêtre).",
         "Scan 28/12: grille JANVIER re-déposée le 27/12 17H16 — 0 jour sans ophta confirmé (02/01 Amade, 04-07/01 Haffaf Amel, 08 Meskini, 09 Ionita, 16 Kokkinos = résa app confirmée, 23 DI CLEMENTE DANIELE (nouveau), 30 Sol Benbunan). Doublons vérifiés sur les nouveaux noms (Haffaf, Di Clemente, Amade absents des autres grilles IDF, Ionita 02/01 au 78 vs 09/01 au 92 jours différents): RAS. Agouni arrêt à suivre, Bedez en rempla.",
-        "Scan 29/12 : grille janv 92 re-déposée 28/12 13h03, relue : 0 vacant, nouveau nom SOL BENBUNAN sam 30/01 (aucun doublon IDF ce jour), Haffaf 04-07/01, Ionita 09/01, Kokkinos 16/01, Di Clemente 23/01."
+        "Scan 29/12 : grille janv 92 re-déposée 28/12 13h03, relue : 0 vacant, nouveau nom SOL BENBUNAN sam 30/01 (aucun doublon IDF ce jour), Haffaf 04-07/01, Ionita 09/01, Kokkinos 16/01, Di Clemente 23/01.",
+        "Scan 30/12 : grille janv 92 re-déposée 29/12, relue : 0 vacant, samedis Amade 02/01, Ionita 09/01, Kokkinos 16/01, Di Clemente 23/01, Sol Benbunan 30/01, Haffaf 04-07/01 couvre les ABS Meskini/Sconamiglio. Aucun doublon IDF."
       ],
       "alertes": [],
       "notes_jour": [
-        "Sam 30/01 couvert par Dr Sol Benbunan (nouveau nom, pas de doublon IDF)",
-        "Janvier toujours 0 vacant"
+        "Janvier 0 vacant (grille re-déposée 29/12, relue)",
+        "Sam 13/03 toujours à pourvoir"
       ]
     }
   }
