@@ -261,12 +261,14 @@
         "Scan 27/12: grille DEC re-modifiée le 26/12 12H54. Mar 29/12 devient une FERMETURE (Ben Hamida, Kirra, Monteiro, Filand, Khattab CP OU CSS, Harrabi CP, autres OFF; note grille: Ouhab +9h le 28 'à la place du 29 car fermé') — retiré des jours sans ophta (règle fermeture). Reste couvert: 28/12 Chahine, 30/12 Addala, 31/12 Chahine. Écart app signalé: slot 29/12 encore libre.",
         "Scan 28/12: grilles DEC (27/12 11H46) et JAN (27/12 13H50) re-déposées — changements admin/paie seulement (Ouhab 14H 19H le 28/12, CP/CSS du 29/12 à déduire sur janvier). Jours sans ophta INCHANGÉS: 04/01 et 08/01 (relus cellule par cellule: Slimane, Saade, Chahine, Addala tous OFF). Alberto en grille les 22, 25, 29/01 (CDI dès le 22/01). Pas de doublon.",
         "Scan 29/12 : grille fév 78 re-déposée 28/12, LOZANO 09H 19H le ven 26/02 (relu : Slimane OFF, Saade OFF, Chahine OFF, Addala OFF) → écart résolu, 26/02 retiré. Janv relu : 04/01 et 08/01 toujours vacants, Ionita 02/01 en rempla Slimane (lui au 93 ce jour, pas un doublon), CDI Alberto en grille dès le 22/01. Déc : 29/12 fermeture confirmée.",
-        "Scan 30/12 : grilles 78 inchangées depuis hier. Nouveau dans l'app : 08/01 réservé+confirmé Dr Roca Hidalgo le 29/12 16:42, mail CDD parti chez LK Gestion (from direction.ophta78) ; la grille janv 78 le montre encore vacant → grille à mettre à jour. 04/01 reste à pourvoir."
+        "Scan 30/12 : grilles 78 inchangées depuis hier. Nouveau dans l'app : 08/01 réservé+confirmé Dr Roca Hidalgo le 29/12 16:42, mail CDD parti chez LK Gestion (from direction.ophta78) ; la grille janv 78 le montre encore vacant → grille à mettre à jour. 04/01 reste à pourvoir.",
+        "30/12 (décision Yohann) : sam 23/01 et sam 20/02 au 78 = Alberto (Dr Lozano Satorres, CDI) 09H-19H à la place de Hadj Slimane, qui passe OFF. Pas de CDD. Les grilles janv et fév 78 montrent encore Slimane 09H 19H et Lozano OFF ces deux samedis : à mettre à jour par Laura. Ne pas ouvrir ces dates aux vacataires."
       ],
       "alertes": [],
       "notes_jour": [
         "Ven 08/01 réservé Dr Roca Hidalgo (confirmé, mail CDD parti 29/12) : grille à mettre à jour",
-        "Lun 04/01 toujours à pourvoir"
+        "Lun 04/01 toujours à pourvoir",
+        "Sam 23/01 et sam 20/02 : Alberto (CDI) à la place de Slimane, pas de CDD : grilles à mettre à jour"
       ]
     },
     "antony": {
