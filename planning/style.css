@@ -40,9 +40,11 @@ td.nom.rouge{color:var(--red)}
 #noelBande .defile{display:inline-block;white-space:nowrap;font-size:13.5px;font-weight:700;letter-spacing:.4px;color:#FFD9A0;animation:noelDefile 18s linear infinite;padding-left:0}
 #noelBande .defile b{color:#FF8E99}
 @keyframes noelDefile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.flocon{position:fixed;top:-24px;pointer-events:none;z-index:40;color:#EAF4FF;text-shadow:0 0 6px rgba(79,216,235,.45);animation-name:floconChute;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
-@keyframes floconChute{from{transform:translateY(-4vh) translateX(0)}to{transform:translateY(108vh) translateX(var(--derive,0px))}}
-@media (prefers-reduced-motion: reduce){ .flocon{display:none} #noelBande .defile{animation:none} }
+#noelBande.an2027{border-color:rgba(255,200,70,.55);background:linear-gradient(90deg,rgba(255,200,70,.12),rgba(255,235,170,.10))}
+#noelBande.an2027 .defile{color:#FFE2A6}
+.confetti{position:fixed;top:-24px;pointer-events:none;z-index:40;border-radius:2px;box-shadow:0 0 5px rgba(255,210,100,.35);animation-name:confettiChute;animation-timing-function:ease-in;animation-iteration-count:1;animation-fill-mode:forwards;will-change:transform}
+@keyframes confettiChute{from{transform:translateY(-4vh) translateX(0) rotate(0deg);opacity:1}85%{opacity:1}to{transform:translateY(108vh) translateX(var(--derive,0px)) rotate(var(--tours,540deg));opacity:0}}
+@media (prefers-reduced-motion: reduce){ .confetti{display:none} #noelBande .defile{animation:none} }
 
 /* ---- Espace salariées : Ma semaine, message direction, aujourd'hui, anniversaire ---- */
 #dirMsg{margin:0 16px 10px;padding:9px 13px;border:1px solid rgba(79,216,235,.4);border-radius:11px;background:rgba(79,216,235,.07);font-size:13.5px;line-height:1.5}
@@ -57,9 +59,3 @@ td.nom.rouge{color:var(--red)}
 #nav-centres .nc{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(79,216,235,.05);color:var(--dim);text-decoration:none}
 #nav-centres a.nc:active{background:rgba(79,216,235,.15)}
 #nav-centres .nc.on{background:rgba(79,216,235,.16);color:var(--cyan);border-color:rgba(79,216,235,.55)}
-#traineau{position:fixed;left:0;top:12vh;z-index:41;pointer-events:none;animation:traineauVol 30s linear infinite}
-#traineau img{width:250px;height:auto;display:block;filter:drop-shadow(0 3px 10px rgba(0,0,0,.4))}
-#traineau .bob{display:inline-block;animation:traineauBob 2.4s ease-in-out infinite}
-@keyframes traineauVol{0%{transform:translateX(105vw)}60%{transform:translateX(-120%)}100%{transform:translateX(-120%)}}
-@keyframes traineauBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@media (prefers-reduced-motion: reduce){ #traineau{display:none} }

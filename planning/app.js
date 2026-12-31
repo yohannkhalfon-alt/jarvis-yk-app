@@ -119,49 +119,48 @@ document.getElementById("prec").onclick = ()=>{ ancre = decale(ancre,-7); charge
 document.getElementById("suiv").onclick = ()=>{ ancre = decale(ancre,7); charger(); };
 charger();
 
-// ---- Thème de Noël : bandeau défilant + flocons (du 1er décembre au 4 janvier) ----
-// Message par défaut pour tous les centres ; surcharger un centre dans NOEL_PAR_CENTRE.
+// ---- Thème des fêtes (heure de Paris, tout expire seul) ----
+// Jusqu'au 31/12 : bandeau fêtes (flocons retirés — demande Yohann du 31/12).
+// 01/01 et 02/01 : bandeau doré de vœux + une salve de confettis à l'ouverture.
+// À partir du 03/01 : plus rien.
 const NOEL_MESSAGE = "🎄 Toute la direction vous souhaite de très belles fêtes ✨ Joyeuses fêtes à toute l'équipe ❄";
 const NOEL_PAR_CENTRE = { tremblay: "🎄 Au secrétariat, vos blouses svp ! ❄ Toute la direction vous souhaite de très belles fêtes ✨" };
-(function noel(){
+const VOEUX_MESSAGE = "🎉 Bonne année 2027 ! Toute la direction vous souhaite une excellente année, pleine de santé et de réussite ✨ Meilleurs vœux à toute l'équipe 🥂";
+(function fetesTheme(){
   const p = new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Paris"}));
   const m = p.getMonth(), j = p.getDate();
-  if(!(m===11 || (m===0 && j<=4))) return; // décembre → 4 janvier
+  const periodeNoel = (m===11);                 // décembre
+  const periodeVoeux = (m===0 && j<=2);         // 1er et 2 janvier
+  if(!periodeNoel && !periodeVoeux) return;
   // Bandeau défilant de droite à gauche
-  const msg = NOEL_PAR_CENTRE[CENTRE] || NOEL_MESSAGE;
+  const msg = periodeVoeux ? VOEUX_MESSAGE : (NOEL_PAR_CENTRE[CENTRE] || NOEL_MESSAGE);
   const bande = document.createElement("div");
   bande.id = "noelBande";
+  if(periodeVoeux) bande.classList.add("an2027");
   const span = document.createElement("span");
   span.className = "defile";
   span.textContent = msg + "\u2003\u2003\u2756\u2003\u2003" + msg + "\u2003\u2003\u2756\u2003\u2003";
   bande.appendChild(span);
   const sem = document.querySelector(".sem");
   sem.parentNode.insertBefore(bande, sem.nextSibling);
-  // Flocons (légers, aléatoires)
+  // Confettis du Nouvel An : une seule salve à l'ouverture, puis plus rien.
+  if(!periodeVoeux) return;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const N = 16, syms = ["\u2744","\u2745","\u2746","\u2022"];
+  const coul = ["#FFD700","#FFC24B","#F6E7B2","#FF8E99","#9BE1FF","#C9A7FF"];
+  const N = 44;
   for(let i=0;i<N;i++){
-    const f = document.createElement("span");
-    f.className = "flocon";
-    f.textContent = syms[i % syms.length];
-    const taille = 8 + Math.random()*10;
-    f.style.left = (Math.random()*100) + "vw";
-    f.style.fontSize = taille.toFixed(0) + "px";
-    f.style.opacity = (0.35 + Math.random()*0.5).toFixed(2);
-    f.style.setProperty("--derive", ((Math.random()*80-40).toFixed(0)) + "px");
-    f.style.animationDuration = (7 + Math.random()*9).toFixed(1) + "s";
-    f.style.animationDelay = (-Math.random()*16).toFixed(1) + "s";
-    document.body.appendChild(f);
-  }
-  // Traîneau du Père Noël — éphémère : visible jusqu'au 26/12 à 17H (demande Yohann du 24/12).
-  if(p < new Date("2026-12-26T17:00:00")){
-    const t = document.createElement("div");
-    t.id = "traineau";
-    t.innerHTML = '<span class="bob"><img src="traineau2.webp" alt=""></span>';
-    document.body.appendChild(t);
-    const hauteur = () => { t.style.top = (4 + Math.random()*60).toFixed(0) + "vh"; };
-    hauteur();
-    t.addEventListener("animationiteration", e => { if(e.animationName === "traineauVol") hauteur(); });
+    const c = document.createElement("span");
+    c.className = "confetti";
+    c.style.left = (Math.random()*100) + "vw";
+    c.style.background = coul[i % coul.length];
+    c.style.width = (5 + Math.random()*5).toFixed(0) + "px";
+    c.style.height = (9 + Math.random()*7).toFixed(0) + "px";
+    c.style.setProperty("--derive", ((Math.random()*120-60).toFixed(0)) + "px");
+    c.style.setProperty("--tours", (360 + Math.random()*720).toFixed(0) + "deg");
+    c.style.animationDuration = (3.2 + Math.random()*2.8).toFixed(1) + "s";
+    c.style.animationDelay = (Math.random()*1.2).toFixed(2) + "s";
+    c.addEventListener("animationend", () => c.remove());
+    document.body.appendChild(c);
   }
 })();
 
