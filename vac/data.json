@@ -1,12 +1,7 @@
 {
-  "generated_at": "2026-12-31T05:35:54Z",
+  "generated_at": "2027-01-01T05:41:19Z",
   "source": "Scan JARVIS via connecteur Dropbox",
   "periode": [
-    {
-      "mois": 12,
-      "annee": 2026,
-      "nom": "DECEMBRE"
-    },
     {
       "mois": 1,
       "annee": 2027,
@@ -21,6 +16,11 @@
       "mois": 3,
       "annee": 2027,
       "nom": "MARS"
+    },
+    {
+      "mois": 4,
+      "annee": 2027,
+      "nom": "AVRIL"
     }
   ],
   "centres": {
@@ -28,18 +28,32 @@
       "label": "ARGENTEUIL",
       "days": [
         {
-          "date": "2027-03-13",
-          "weekday": "samedi",
+          "date": "2027-04-02",
+          "weekday": "vendredi",
           "status": "none",
           "hours": null,
-          "note": "NOUVEAU 16/12 : grille mars déposée — Slimane, Bachar, Charakidas, Diafa tous OFF, orthos présents (Yalingui)"
+          "note": "NOUVEAU 01/01 : tous OFF (Slimane, Hajar, Charakidas, Diafa) — centre ouvert (orthos Yalingui, Vigand)"
         },
         {
-          "date": "2027-03-27",
+          "date": "2027-04-03",
           "weekday": "samedi",
           "status": "none",
           "hours": null,
-          "note": "NOUVEAU 16/12 : tous OFF — Kokkinos est à Antony ce jour-là, le 95 reste à pourvoir"
+          "note": "NOUVEAU 01/01 : tous OFF (Slimane, Hajar, Charakidas, Diafa) — centre ouvert"
+        },
+        {
+          "date": "2027-04-24",
+          "weekday": "samedi",
+          "status": "none",
+          "hours": null,
+          "note": "NOUVEAU 01/01 : tous OFF (Slimane, Hajar, Charakidas, Diafa) — centre ouvert"
+        },
+        {
+          "date": "2027-04-30",
+          "weekday": "vendredi",
+          "status": "none",
+          "hours": null,
+          "note": "NOUVEAU 01/01 : tous OFF (Slimane, Hajar, Charakidas, Diafa) — centre ouvert"
         }
       ],
       "notes": [
@@ -87,12 +101,14 @@
         "Scan 26/12: fichier DEC re-modifié le 25/12 20H05 — re-scan: 26/12 Lahmar, 28-29/12 Slimane, 31/12 Sebakhi, 30/12 toujours vacant (Slimane OFF, Papapostolou ABS, Hajar OFF, Sebakhi OFF, Charakidas OFF). Seule vraie nouveauté: Aeshliman ABS le 26/12. Orthos max 2/jour sur 26-31/12: pas de sureffectif. RAS.",
         "Scan 27/12: grilles DEC+JAN re-modifiées le 26/12 13H. DEC: mer 30/12 devient une FERMETURE (Vigand, Parienti, Demas, Mesbah CP OU CSS, Boscher sans solde, Boudjemaa CP, autres OFF) — retiré des jours sans ophta (règle fermeture). JAN: 0 jour sans ophta inchangé (02/01 Tsiolakis, 05-08 Alberto, 12-14 Pousoulidi, 19-21+26-28 Diafa, 30 Kokkinos — tous déjà connus), seules les annotations CP/CSS à déduire du 30/12 ont bougé. Écart app signalé: slot 30/12 encore libre.",
         "Scan 29/12 : grilles déc+janv 95 re-déposées 28/12, relues : 0 vacant en janvier, 30/12 fermeture totale confirmée, FIN DE CONTRAT 31/12 RETRAITE Papapostolou, infos salariés : Charakidas 2 vendredis + 2 samedis par mois.",
-        "Scan 30/12 : grilles déc+janv 95 re-déposées 29/12, relues : janvier toujours 0 vacant, 30/12 fermeture totale confirmée, 31/12 Sebakhi 09H 18H. Nouveau nom en déc : LAHMAR RAHMA les 22-24 et 26/12 (dates passées). Nouvelle secrétaire MESBAH Imane depuis le 21/12."
+        "Scan 30/12 : grilles déc+janv 95 re-déposées 29/12, relues : janvier toujours 0 vacant, 30/12 fermeture totale confirmée, 31/12 Sebakhi 09H 18H. Nouveau nom en déc : LAHMAR RAHMA les 22-24 et 26/12 (dates passées). Nouvelle secrétaire MESBAH Imane depuis le 21/12.",
+        "Scan 01/01 : mars re-depose 31/12 09:23 : LOZANO SATORRES ALBERTO 09H 19H les sam 13/03 et 27/03 -> ecart resolu, retires de days, mars 0 vacant. Janv re-depose 31/12 16:19 relu : 0 vacant (02 Tsiolakis, 04+18 Slimane, 05-08 Lozano, 09+15-16+22-23 Charakidas, 11+25 Hajar, 12-14 Pousoulidi, 19-21+26-28 Diafa, 29 Slimane, 30 Kokkinos). Avril relu cellule par cellule : ven 02/04, sam 03/04, sam 24/04, ven 30/04 vacants (Slimane OFF/ABS, Hajar OFF, Charakidas OFF, Diafa OFF sur ces 4 jours) ; autres jours couverts (09-10 Charakidas, 12 Slimane, 16-17 Charakidas, 19 Hajar, 23 Slimane, 26 Slimane, mar-jeu Diafa, lun 05 Hajar). Orthos max 2/jour OK."
       ],
       "alertes": [],
       "notes_jour": [
-        "Sam 13/03 et 27/03 réservés Alberto (confirmés) : grille mars à mettre à jour",
-        "31/12 couvert par Sebakhi, 30/12 fermeture totale"
+        "Avril : 4 jours a pourvoir (ven 02, sam 03, sam 24, ven 30)",
+        "Grille mars a jour : Alberto couvre les sam 13/03 et 27/03 (plus a pourvoir)",
+        "Janvier complet, 0 vacant"
       ]
     },
     "annecy": {
@@ -126,12 +142,13 @@
         "Scan 23/12 : gros dépôt du 22/12 — Sartrouville jan-juin 2027, Annecy fév-juin 2027, Tremblay jan re-déposé, Annecy déc/jan retouchés. Fenêtre déc-mars analysée : jours sans ophta INCHANGÉS (arg 30/12+13/03+27/03 ; sart 29/12+04/01+08/01+26/02 ; trem 29/01+30/01+01/02 ; antony 13/03 ; annecy 0). Mars 78 et mars Annecy déposés : 0 jour sans ophta chacun. Grille fév 78 corrigée (26/02 Alberto ABS AR) ; Alberto en grille 78 lun/ven dès 22/01 (note grille : vérifier CDI commence 22/01) et au 95 du 05 au 08/01 — cohérent avec l'app. Doublons IDF janvier contrôlés nom par nom (Slimane 95 lun 04+18, ven 29 / 78 sam / 93 mer ; Adalla 93 lun-mar-jeu-ven-sam / 78 mer ; Pousoulidi 78 le 11/01 + 95 les 12-14/01 ; Ionita 78 le 02/01 + 92 le 09/01 ; Kokkinos 92 le 16/01 + 95 le 30/01) : AUCUN chevauchement. Orthos : max 2/j à Argenteuil (seuil 2), max 3/j à Tremblay (seuil 3) — pas d'alerte. Rapprochement app/planning : 0 écart (18/01 sart couvert par Dr Athanasopoulos Georgios, pas de slot app ; 15/01 sart couvert Slimane). Nouveaux vacataires en grille : Haffaf Amel (92, 04-07/01), Amade Rayan (92, 02/01), Di Clemente Daniele (92, 23/01), Sol Benbunan (92, 30/01), Athanasopoulos Georgios (78, 18/01). Annecy : Lahmar Rahma alterne avec Spinean jan-mars, vendredis fermés ; Soraya Benddedouche 02/01 « A CONFIRMER + FAIRE CDD » en grille.",
         "Scan 24/12 : 4 grilles retouchées le 23/12 — Sart jan (vacants 04/01 et 08/01 INCHANGÉS, sam 09/01 Slimane, Alberto lun/ven dès 22/01 confirmé), Antony déc (fin de mois renforcée : Fdili Alaoui 23-24/12, Ntovas 26+30/12, Ionita 31/12, Bilal Hamada 29-31/12 opticien — 0 jour vacant), Argenteuil jan (seules annotations admin MUT/TR changées, ophtas identiques, 0 vacant), Annecy jan (0 vacant, Soraya sam 02/01 toujours « A CONFIRMER + FAIRE CDD », Orgebin congé mat dès le 02/01). Jours sans ophta INCHANGÉS sur les 5 centres. Doublons IDF : Ionita 92 le 31/12 + 78 le 02/01 + 92 le 09/01 (jamais 2 centres le même jour), Slimane/Adalla/Pousoulidi/Alberto déjà contrôlés la veille, rien de nouveau. Orthos : max 2/j au 95, pas d'alerte. Rapprochement app : 8 slots libres = les 8 jours vacants, résas/cdi tous en grille, 0 écart. Rien à purger (aucune date passée).",
         "Scan 30/12 : grilles janv/fév/mars 74 re-déposées 29/12 (+ avril-juin, hors fenêtre), relues : LAHMAR RAHMA nouvelle ophta en alternance avec Spinean (sem. du 11 et 18/01, 08 et 15/02, 08 et 15/03), tous les jours ouvrés couverts, vendredis fermés, 29/03 férié fermé. 0 jour sans ophta janv-mars.",
-        "Scan 31/12 : grille janv 74 re-déposée 30/12 21:39 : la ligne BENDDEDOUCHE SORAYA (sam 02/01, à confirmer + faire CDD) a été retirée ; le 02/01 reste couvert par Spinean 09H 19H. Toujours 0 jour sans ophta."
+        "Scan 31/12 : grille janv 74 re-déposée 30/12 21:39 : la ligne BENDDEDOUCHE SORAYA (sam 02/01, à confirmer + faire CDD) a été retirée ; le 02/01 reste couvert par Spinean 09H 19H. Toujours 0 jour sans ophta.",
+        "Scan 01/01 : avril 74 relu : 0 vacant — jeu 01 + sam 03 Spinean, semaines 05-10 et 12-17 Lahmar, 19-24 et 26-30 Spinean, vendredis fermes. Orgebin conges maternite jusqu au 24/04, Bouvier en arret (Dupont CDD rempla)."
       ],
       "alertes": [],
       "notes_jour": [
-        "Nouvelle ophta LAHMAR RAHMA : alternance avec Spinean, janv-mars 0 vacant",
-        "Ligne Soraya Benddedouche retirée de la grille janv (02/01 couvert par Spinean)"
+        "Avril 0 vacant (Lahmar sem 05-17, Spinean sem 19-30, vendredis fermes)",
+        "Janv-mars 0 vacant"
       ]
     },
     "tremblay": {
@@ -183,14 +200,15 @@
         "24/12 : Yohann réserve le sam 30/01 pour Alberto via le nouveau statut « réservé à confirmer » (slot d216815d106b). Vérifié : Alberto OFF au 78 ce samedi (Slimane) et absent du 95 (Kokkinos) — aucun doublon. Nouveau bouton 🔒 Réservé dans l'admin (PR #333).",
         "Scan 29/12 : grille janv 93 re-déposée 28/12, LOZANO SATORRES Alberto 09H 19H le sam 30/01 → 30/01 retiré des jours sans ophta. 29/01 relu cellule par cellule : Sebe ABS, Slimane OFF, Adalla ABS AR, Lozano OFF → toujours vacant.",
         "Scan 30/12 : nouveau dans l'app : 29/01 réservé+confirmé Dr Roca Hidalgo le 29/12 16:42, mail CDD parti chez LK Gestion (from direction.tremblayophta93) ; la grille janv 93 le montre encore vacant (Adalla ABS AR) → grille à mettre à jour. 01/02 reste à pourvoir (slot libre dans l'app).",
-        "Scan 31/12 : grille janv 93 re-déposée 30/12, ROCA HIDALGO MERCEDES 09H 19H le ven 29/01 (relu : Sebe OFF, Slimane OFF, Adalla ABS AR, Lozano OFF, Roca 09H 19H) → écart résolu, 29/01 retiré des jours sans ophta. 30/01 Lozano confirmé en grille. Orthos max 3/jour, pas de sureffectif."
+        "Scan 31/12 : grille janv 93 re-déposée 30/12, ROCA HIDALGO MERCEDES 09H 19H le ven 29/01 (relu : Sebe OFF, Slimane OFF, Adalla ABS AR, Lozano OFF, Roca 09H 19H) → écart résolu, 29/01 retiré des jours sans ophta. 30/01 Lozano confirmé en grille. Orthos max 3/jour, pas de sureffectif.",
+        "Scan 01/01 : janv re-modifiee 31/12 08:05 relue : 0 vacant (Adalla lun/mar/jeu/ven/sam, Slimane mercredis, Roca ven 29/01, Lozano sam 30/01), orthos max 3/jour OK. Avril 93 relu : 0 vacant, orthos max 3/jour OK (Bencharfeddine CP 10-24/04, Echi conges naissance jusqu a fin mai)."
       ],
       "alertes": [
         "⚠️ Sureffectif orthoptistes en JUIN : 4 orthos (seuil 3) les 03-05, 10-12, 16-19, 23-26/06 — retour de maternité Echi"
       ],
       "notes_jour": [
-        "Grille janv à jour : Dr Roca Hidalgo couvre le ven 29/01 (plus à pourvoir)",
-        "Lun 01/02 toujours à pourvoir"
+        "Lun 01/02 toujours a pourvoir",
+        "Avril 0 vacant (Slimane mercredis, Adalla le reste)"
       ]
     },
     "sartrouville": {
@@ -202,13 +220,6 @@
           "status": "none",
           "hours": null,
           "note": "Tous OFF (Slimane, Saade, Chahine, Addala) — ouvert aux vacataires dans JARVIS CDD"
-        },
-        {
-          "date": "2027-01-08",
-          "weekday": "vendredi",
-          "status": "none",
-          "hours": null,
-          "note": "NOUVEAU 16/12 : tous OFF, Alberto est à Argenteuil ce vendredi (grille 95) — ouvert aux vacataires (décision Yohann 16/12)"
         }
       ],
       "notes": [
@@ -257,13 +268,14 @@
         "Scan 28/12: grilles DEC (27/12 11H46) et JAN (27/12 13H50) re-déposées — changements admin/paie seulement (Ouhab 14H 19H le 28/12, CP/CSS du 29/12 à déduire sur janvier). Jours sans ophta INCHANGÉS: 04/01 et 08/01 (relus cellule par cellule: Slimane, Saade, Chahine, Addala tous OFF). Alberto en grille les 22, 25, 29/01 (CDI dès le 22/01). Pas de doublon.",
         "Scan 29/12 : grille fév 78 re-déposée 28/12, LOZANO 09H 19H le ven 26/02 (relu : Slimane OFF, Saade OFF, Chahine OFF, Addala OFF) → écart résolu, 26/02 retiré. Janv relu : 04/01 et 08/01 toujours vacants, Ionita 02/01 en rempla Slimane (lui au 93 ce jour, pas un doublon), CDI Alberto en grille dès le 22/01. Déc : 29/12 fermeture confirmée.",
         "Scan 30/12 : grilles 78 inchangées depuis hier. Nouveau dans l'app : 08/01 réservé+confirmé Dr Roca Hidalgo le 29/12 16:42, mail CDD parti chez LK Gestion (from direction.ophta78) ; la grille janv 78 le montre encore vacant → grille à mettre à jour. 04/01 reste à pourvoir.",
-        "30/12 (décision Yohann) : sam 23/01 et sam 20/02 au 78 = Alberto (Dr Lozano Satorres, CDI) 09H-19H à la place de Hadj Slimane, qui passe OFF. Pas de CDD. Les grilles janv et fév 78 montrent encore Slimane 09H 19H et Lozano OFF ces deux samedis : à mettre à jour par Laura. Ne pas ouvrir ces dates aux vacataires."
+        "30/12 (décision Yohann) : sam 23/01 et sam 20/02 au 78 = Alberto (Dr Lozano Satorres, CDI) 09H-19H à la place de Hadj Slimane, qui passe OFF. Pas de CDD. Les grilles janv et fév 78 montrent encore Slimane 09H 19H et Lozano OFF ces deux samedis : à mettre à jour par Laura. Ne pas ouvrir ces dates aux vacataires.",
+        "Scan 01/01 : grille janv re-modifiee 30/12 15:32 (ratee par la recherche du 31/12, rattrapee) : ROCA HIDALGO MERCEDES 09H 19H le ven 08/01 -> ecart resolu, retire de days. Lun 04/01 relu : Slimane OFF, Saade OFF, Chahine OFF, Addala OFF, Roca OFF -> toujours vacant. Nouveaute grille : Alberto aussi sam 23/01 09H 19H (Slimane ABS ce jour) en plus de ven 22. Avril 78 : 0 vacant, Alberto tous lun/ven (02,05,09,12,16,19,23,26,30) = exactement les 9 slots cdi app ; sam Slimane, mar Saade, mer Addala, jeu Chahine."
       ],
       "alertes": [],
       "notes_jour": [
-        "Ven 08/01 réservé Dr Roca Hidalgo (confirmé, mail CDD parti 29/12) : grille à mettre à jour",
-        "Lun 04/01 toujours à pourvoir",
-        "Sam 23/01 et sam 20/02 : Alberto (CDI) à la place de Slimane, pas de CDD : grilles à mettre à jour"
+        "Grille janv a jour : Dr Roca Hidalgo couvre le ven 08/01 (plus a pourvoir)",
+        "Lun 04/01 toujours a pourvoir",
+        "Avril complet : Alberto tous les lundis et vendredis (9 slots CDI = 9 jours grille)"
       ]
     },
     "antony": {
@@ -275,6 +287,13 @@
           "status": "none",
           "hours": null,
           "note": "NOUVEAU 16/12 : Meskini OFF, Sconamiglio OFF, centre ouvert (Fabre, Duflo...) — aucun vacataire positionné"
+        },
+        {
+          "date": "2027-04-10",
+          "weekday": "samedi",
+          "status": "none",
+          "hours": null,
+          "note": "NOUVEAU 01/01 : Meskini OFF, Sconamiglio OFF, aucun ophta ce samedi — centre ouvert (orthos Fabre, Duflo, Mamache)"
         }
       ],
       "notes": [
@@ -322,12 +341,14 @@
         "Scan 28/12: grille JANVIER re-déposée le 27/12 17H16 — 0 jour sans ophta confirmé (02/01 Amade, 04-07/01 Haffaf Amel, 08 Meskini, 09 Ionita, 16 Kokkinos = résa app confirmée, 23 DI CLEMENTE DANIELE (nouveau), 30 Sol Benbunan). Doublons vérifiés sur les nouveaux noms (Haffaf, Di Clemente, Amade absents des autres grilles IDF, Ionita 02/01 au 78 vs 09/01 au 92 jours différents): RAS. Agouni arrêt à suivre, Bedez en rempla.",
         "Scan 29/12 : grille janv 92 re-déposée 28/12 13h03, relue : 0 vacant, nouveau nom SOL BENBUNAN sam 30/01 (aucun doublon IDF ce jour), Haffaf 04-07/01, Ionita 09/01, Kokkinos 16/01, Di Clemente 23/01.",
         "Scan 30/12 : grille janv 92 re-déposée 29/12, relue : 0 vacant, samedis Amade 02/01, Ionita 09/01, Kokkinos 16/01, Di Clemente 23/01, Sol Benbunan 30/01, Haffaf 04-07/01 couvre les ABS Meskini/Sconamiglio. Aucun doublon IDF.",
-        "Scan 31/12 : grille janv 92 re-déposée 30/12 (changements administratifs seulement), relue : 0 vacant. PLANNING AVRIL 2027 ANTONY déposé le 30/12 (id:oIj1feAwgIcAAAAAAABHHw) : entre dans la fenêtre des 4 mois au scan du 01/01."
+        "Scan 31/12 : grille janv 92 re-déposée 30/12 (changements administratifs seulement), relue : 0 vacant. PLANNING AVRIL 2027 ANTONY déposé le 30/12 (id:oIj1feAwgIcAAAAAAABHHw) : entre dans la fenêtre des 4 mois au scan du 01/01.",
+        "Scan 01/01 : avril 92 relu cellule par cellule : sam 10/04 vacant (Meskini OFF, Sconamiglio OFF, Kokkinos absent du bloc cette semaine ; orthos et secretaires presentes). Autres samedis couverts : 03 Kokkinos, 17 Sol Benbunan, 24 Kokkinos ; semaine = Meskini lun-mar+ven, Sconamiglio mer-jeu. Planning juin 92 depose 31/12 (hors fenetre, a scanner quand juin entrera)."
       ],
       "alertes": [],
       "notes_jour": [
-        "Janvier 0 vacant (grille re-déposée 30/12, relue)",
-        "Sam 13/03 toujours à pourvoir ; planning avril déposé (scan demain)"
+        "Sam 10/04 a pourvoir (planning avril scanne)",
+        "Sam 13/03 toujours a pourvoir",
+        "Janvier-fevrier 0 vacant"
       ]
     }
   }
